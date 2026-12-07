@@ -90,6 +90,20 @@ def test_offer_is_limited_to_the_delivery_country():
     assert within["eligibleRegion"] == {"@type": "Country", "name": "TH"}
 
 
+def test_offer_states_that_cosmetics_are_not_returnable():
+    """Косметика возврату не подлежит. Google требует applicableCountry, поэтому
+    без страны политику не ставим."""
+    item = product_items(PRODUCTS, BASE)[0]
+    without = schema.product_node(item, "THB", {"@id": "#business"}, BASE)["offers"]
+    within = schema.product_node(item, "THB", {"@id": "#business"}, BASE, "TH")["offers"]
+    assert "hasMerchantReturnPolicy" not in without
+    assert within["hasMerchantReturnPolicy"] == {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "TH",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+    }
+
+
 def test_category_is_a_google_taxonomy_code_not_russian_text():
     """Вид кириллицей Google в category отмечает как недопустимое значение:
     в разметку идёт код таксономии, русское название — подписью к нему."""

@@ -34,6 +34,7 @@ PRODUCTS_ID = "#products"
 # и eligibleRegion честно ограничивает предложение страной доставки.
 IN_STOCK = "https://schema.org/InStock"
 NEW_CONDITION = "https://schema.org/NewCondition"
+NO_RETURNS = "https://schema.org/MerchantReturnNotPermitted"
 # Таксономия, из которой берутся коды категорий товара. Google принимает
 # в category либо код отсюда, либо свой текст латиницей; русское «Шампунь»
 # он считает недопустимым значением.
@@ -249,7 +250,9 @@ def product_node(item, currency, seller_ref, offer_url, region=None):
     это для робота один товар с двумя ценами. Продавец ссылается на узел
     бизнеса — иначе из графа не следует, у кого этот товар покупают.
     region — страна, в пределах которой предложение действует: товар отдают
-    в салоне или отправляют доставкой, и за её границей его не купить."""
+    в салоне или отправляют доставкой, и за её границей его не купить.
+    Косметика возврату не подлежит — решение владельца 19.11.2026. Доставку
+    (shippingDetails) не заполняем: цену и срок салон не называл."""
     offer = {
         "@type": "Offer",
         "price": item["price_value"],
@@ -261,6 +264,11 @@ def product_node(item, currency, seller_ref, offer_url, region=None):
     }
     if region:
         offer["eligibleRegion"] = {"@type": "Country", "name": region}
+        offer["hasMerchantReturnPolicy"] = {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": region,
+            "returnPolicyCategory": NO_RETURNS,
+        }
     node = {
         "@type": "Product",
         "name": f"{item['brand']} {item['title']}, {item['volume']}",
