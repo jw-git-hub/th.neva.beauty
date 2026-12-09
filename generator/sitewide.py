@@ -1,0 +1,90 @@
+"""Файлы уровня сайта: запись файла, CSS-бандл, ссылки на ассеты, манифест, ключ IndexNow.
+
+Образец — sitewide vn.neva.beauty.
+Отличия th: здесь нет sitemap.xml (его собирает lastmod.py вместе с журналом дат)
+и llms.txt (llms.py); CSS-слои берутся из generator/sources/css, а не из папки сайта;
+запись файла (write) общая для страниц и служебных файлов.
+"""
+import hashlib
+import json
+from pathlib import Path
+
+import rcssmin
+
+GENERATOR_DIR = Path(__file__).resolve().parent
+REPOSITORY_ROOT = GENERATOR_DIR.parent
+CSS_SOURCES = GENERATOR_DIR / "sources" / "css"
+
+# Цвет фона бренда (токен --bg). Один и тот же для meta theme-color и для манифеста:
+# браузер красит им адресную строку и заставку, и оба должны совпадать с реальным
+# фоном страницы, иначе при запуске видна цветная вспышка.
+THEME_COLOR = "#FBF4F0"
+
+# Порядок каскада для единого bundle.min.css. Все CSS сайта склеиваются в один
+# минифицированный файл → один render-blocking запрос вместо шести, общий кэш на
+# весь сайт. fonts первым (@font-face), затем токены/база, затем постраничные слои.
+CSS_BUNDLE_ORDER = ["fonts", "tokens", "base", "components",
+                    "aurora", "reveal", "home", "service", "products", "legal",
+                    "narrow"]
+MANIFEST_ICON_SIZES = (192, 512)
+
+
+def write(path: Path, text: str):
+    """Записывает файл сайта и сообщает его путь от корня репозитория."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    print("→", path.relative_to(REPOSITORY_ROOT) if path.is_relative_to(REPOSITORY_ROOT) else path)
+
+
+def build_css_bundle(out_dir):
+    """Склеивает CSS-слои в порядке каскада и минифицирует в единый bundle.min.css.
+    Один render-blocking запрос вместо шести; относительные url() внутри (../fonts,
+    ../img) работают и на превью по подпути, и на боевом домене.
+
+    Слои-исходники лежат в `sources/css/` и в публикуемую папку не копируются:
+    страницы ссылаются только на бандл, отдельные файлы никто не запрашивает."""
+    parts = [f.read_text(encoding="utf-8")
+             for name in CSS_BUNDLE_ORDER
+             if (f := CSS_SOURCES / f"{name}.css").exists()]
+    bundle = rcssmin.cssmin("\n".join(parts))
+    out = out_dir / "assets" / "css" / "bundle.min.css"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(bundle, encoding="utf-8")
+    print("→", out.relative_to(out_dir.parent), f"({len(bundle) // 1024} KB minified)")
+
+
+def asset_url(base_path, path, out_dir):
+    """Ссылка на ассет с отпечатком содержимого: `?v=1a2b3c4d`.
+
+    Имена файлов постоянные, поэтому без отпечатка вернувшийся посетитель после
+    деплоя получает из кэша старый CSS или JS. Отпечаток меняется вместе с файлом
+    и заставляет браузер скачать новую версию."""
+    digest = hashlib.sha1((out_dir / path.lstrip("/")).read_bytes()).hexdigest()[:8]
+    return f"{base_path}{path}?v={digest}"
+
+
+def build_manifest(site, base_path, url_prefix=""):
+    """site.webmanifest — имя и иконка для «добавить на главный экран» на Android.
+    Собирается, а не лежит статикой: пути внутри должны учитывать base_path, иначе
+    на превью по подпути GitHub Pages манифест уводит на несуществующие иконки.
+    purpose «any maskable» — одна иконка и как есть, и под маску адаптивных иконок:
+    цветок занимает ~58 % кадра и не обрезается ни одной формой маски.
+    url_prefix — префикс языка: манифест языка стартует с его главной (`/en/`), а
+    иконки общие на весь сайт и лежат в корне."""
+    icons = [{"src": f"{base_path}/icon-{size}.png", "sizes": f"{size}x{size}",
+              "type": "image/png", "purpose": "any maskable"} for size in MANIFEST_ICON_SIZES]
+    manifest = {
+        "name": f"{site['brand']} — {site['tagline']}",
+        "short_name": site["brand"],
+        "start_url": f"{base_path}{url_prefix}/",
+        "display": "standalone",
+        "background_color": THEME_COLOR,
+        "theme_color": THEME_COLOR,
+        "icons": icons,
+    }
+    return json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+
+
+def indexnow_key_file(key):
+    """Имя файла с ключом IndexNow в корне сайта — по нему поисковик проверяет ключ."""
+    return f"{key}.txt"

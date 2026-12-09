@@ -17,8 +17,8 @@ from bs4 import BeautifulSoup
 from PIL import Image
 from fontTools.ttLib import TTFont
 
-from build import indexnow_key_file
 from contacts import CHANNELS, PLACES
+from sitewide import indexnow_key_file
 from typography import typograph_html
 
 ROOT = Path(__file__).resolve().parent

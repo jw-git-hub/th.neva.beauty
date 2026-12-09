@@ -4,7 +4,7 @@
 цена шампуня не участвует в AggregateOffer услуги, поэтому расхождение
 не всплывёт нигде, кроме самой карточки. Здесь проверяется то, что связывает
 products.yml со страницей: плоский список, разброс цен, узлы Product
-и адрес страницы.
+и адрес страницы. Выжимка llms.txt — в test_llms.py.
 """
 import sys
 from pathlib import Path
@@ -14,11 +14,10 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import PRODUCTS_URL, build_llms, position_count, product_items, product_span
-from locales import load_locale
+from build import PRODUCTS_URL
+from pricing import product_items, product_span
 
 BASE = "https://th.neva.beauty"
-LOCALE = load_locale("ru")
 SHELF = yaml.safe_load(
     (Path(__file__).resolve().parent.parent / "data/products.yml").read_text(encoding="utf-8"))
 
@@ -137,45 +136,3 @@ def test_product_list_holds_every_position_in_order():
     assert [entry["position"] for entry in node["itemListElement"]] == [1, 2, 3]
     # Своих адресов у товара нет: предложение ведёт на якорь бренда той же страницы.
     assert node["itemListElement"][2]["item"]["offers"]["url"] == url + "#lebel"
-
-
-def test_llms_lists_goods_with_prices():
-    """Ассистента спрашивают «где купить Davines на Самуи» — ответ это список с ценами."""
-    site = {
-        "brand_full": "Neva Beauty — Koh Samui", "base_url": BASE,
-        "location": "о. Самуи, Таиланд", "hours": "Приём по записи",
-        "booking_rule": "Отменить можно за сутки.",
-        "contacts": {"whatsapp_url": "https://wa.me/1", "telegram_url": "https://t.me/x",
-                     "instagram_url": "https://instagram.com/x"},
-        "business": {"currency_sign": "฿", "telephone": "+79990289115",
-                     "address": {"locality": "Koh Samui", "region": "Surat Thani"}},
-    }
-    content = {"llms_description": "Салон.", "home": {"seo_title": "Салон", "faq": []},
-               "categories": [], "services": {}}
-    text = build_llms(site, content, {}, LOCALE, PRODUCTS)
-    assert BASE + PRODUCTS_URL in text
-    assert "OI Oil, 135 ml — 1900 ฿" in text
-    assert "цены 1200–1900 ฿" in text
-
-
-def test_position_count_agrees_with_number():
-    """«24 позиций» — ошибка согласования, которую видно в первой же строке раздела."""
-    assert [position_count(n) for n in (1, 2, 5, 11, 12, 18, 21, 24, 25, 111, 112)] == [
-        "1 позиция", "2 позиции", "5 позиций", "11 позиций", "12 позиций", "18 позиций",
-        "21 позиция", "24 позиции", "25 позиций", "111 позиций", "112 позиций"]
-
-
-def test_llms_stays_silent_without_goods():
-    """Выжимка собирается и без витрины: раздел не должен появляться пустым."""
-    content = {"llms_description": "Салон.", "home": {"seo_title": "Салон", "faq": []},
-               "categories": [], "services": {}}
-    site = {
-        "brand_full": "Neva Beauty — Koh Samui", "base_url": BASE,
-        "location": "о. Самуи, Таиланд", "hours": "Приём по записи",
-        "booking_rule": "Отменить можно за сутки.",
-        "contacts": {"whatsapp_url": "https://wa.me/1", "telegram_url": "https://t.me/x",
-                     "instagram_url": "https://instagram.com/x"},
-        "business": {"currency_sign": "฿", "telephone": "+79990289115",
-                     "address": {"locality": "Koh Samui", "region": "Surat Thani"}},
-    }
-    assert "## Косметика на продажу" not in build_llms(site, content, {}, LOCALE)

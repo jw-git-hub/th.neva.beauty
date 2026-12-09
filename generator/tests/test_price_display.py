@@ -102,7 +102,7 @@ def test_price_from_is_none_without_standalone_prices():
 def test_from_wording_comes_from_locale():
     english = parse_locale({
         "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-        "ui": {"price": {"from": "from {price}"}}}, "test")
+        "months": [], "plural_rule": "english", "ui": {"price": {"from": "from {price}"}}}, "test")
     from_price = [{"section": "Цены", "items": [
         {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"}]}]
     assert price_from(from_price, "฿", english) == f"from 4000{NBSP}฿"

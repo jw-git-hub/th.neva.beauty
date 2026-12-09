@@ -3,6 +3,7 @@
 Модуль знает формат prices.json — «от 2500 ฿», «+500 ฿», «35 ฿/минута», «600 -1200 ฿» —
 и ничего не знает о языке сайта: слова вокруг цены подставляет price_display.py.
 Метки формата вынесены в константы: это данные мастера, а не строки интерфейса.
+Товар витрины (product_items, product_span) читается тем же разбором цены.
 """
 import re
 
@@ -125,12 +126,13 @@ def price_catalog(sections):
     return catalog
 
 
-def service_offer_catalog(service_title, sections, currency, url):
-    """OfferCatalog страницы услуги, или None, если предлагать нечего."""
+def service_offer_catalog(catalog_name, sections, currency, url):
+    """OfferCatalog страницы услуги, или None, если предлагать нечего.
+    catalog_name — готовое название каталога на языке страницы."""
     catalog = price_catalog(sections)
     if not catalog:
         return None
-    return schema.offer_catalog_node(service_title, catalog, currency, url)
+    return schema.offer_catalog_node(catalog_name, catalog, currency, url)
 
 
 def offer_bounds(offer):
@@ -159,3 +161,32 @@ def price_aggregate(sections, currency):
 def open_ended(offer):
     """Цена вида «от 6000 ฿»: нижняя граница есть, верхней нет."""
     return "price" not in offer and "max" not in offer
+
+
+def product_items(products, base_url):
+    """Плоский список товара: бренд рядом с позицией, цена числом, кадр адресом.
+
+    Витрина сгруппирована по брендам, а разметке, выжимке для ИИ и парити-тесту
+    цен нужен ровно плоский список — иначе вложенность разбирал бы каждый сам."""
+    items = []
+    google_categories = products.get("google_categories", {})
+    for brand in products["brands"]:
+        for item in brand["products"]:
+            values = price_values(item["price"])
+            items.append({**item,
+                          "brand": brand["name"],
+                          "brand_slug": brand["slug"],
+                          "google_category": google_categories.get(item["kind"]),
+                          "price_value": values[0] if values else None,
+                          "image_url": f"{base_url}/assets/img/{item['image']}.webp"})
+    return items
+
+
+def product_span(items, currency_sign):
+    """«1100–2100 ฿» — разброс цен витрины одной строкой."""
+    values = sorted(item["price_value"] for item in items if item["price_value"])
+    if not values:
+        return ""
+    if values[0] == values[-1]:
+        return format_price(f"{values[0]} {currency_sign}")
+    return format_price(f"{values[0]}–{values[-1]} {currency_sign}")

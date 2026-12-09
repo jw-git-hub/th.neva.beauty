@@ -6,6 +6,11 @@ code: ru
 html_lang: ru
 og_locale: ru_RU
 url_prefix: ""
+# Месяцы в родительном падеже: «31 августа». Порядок — с января.
+months: ["января", "февраля", "марта", "апреля", "мая", "июня",
+         "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+# Правило склонения слов при числе (plural.py): east_slavic — один/несколько/много.
+plural_rule: east_slavic
 
 ui:
   nav:
@@ -81,6 +86,7 @@ ui:
     booking_lead: "Напишите — уточним, подходит ли вам «{title}», и предложим свободное время."
     related_eyebrow: "Дополните уход"
     related_title: "Что выбирают вместе с услугой «{title}»"
+    catalog_name: "{title} — цены"
   shop:
     eyebrow: "Витрина"
     write: "Написать в WhatsApp"
@@ -112,3 +118,46 @@ ui:
     image_alt: "{title} — {brand}"
   schema:
     sections_name: "Направления салона {brand}"
+    booking_channel: "Запись в мессенджере"
+  # Дата изменения страницы. placeholder стоит в странице, пока журнал не подставит
+  # дату, и его байты входят в отпечаток страницы: менять нельзя, иначе у всех страниц
+  # дата станет сегодняшней. В human пробелы неразрывные: число не отрывается от месяца.
+  date:
+    placeholder: "00 месяца 0000 года"
+    human: "{day}\_{month} {year}\_года"
+  count:
+    position:
+      one: "{count} позиция"
+      few: "{count} позиции"
+      many: "{count} позиций"
+  # llms.txt — простой текст для ИИ-ассистентов (llmstxt.org): разметка markdown
+  # («#», «>», «-») стоит в самих строках, адреса и цены подставляет llms.py.
+  llms:
+    heading: "# {brand}"
+    summary: "> {description}"
+    facts_title: "## Коротко"
+    location: "- Локация: {location}, провинция {region}"
+    hours: "- Как попасть: {hours}"
+    languages: "- Языки обслуживания: русский, английский"
+    currency: "- Валюта прайса: тайский бат ({sign})"
+    phone: "- Телефон и WhatsApp: {phone}"
+    reschedule: "- Правило переноса: {rule}"
+    absent_title: "## Чего на сайте нет"
+    absent_address: "- Точный адрес не публикуется: его сообщают при записи в мессенджере."
+    absent_hours: "- Часы работы не заявлены: салон принимает по предварительной записи."
+    absent_reviews: "- Отзывов и рейтингов на сайте нет, и салон их не собирает."
+    absent_clinic: "- {brand} это салон красоты, а не медицинская клиника."
+    pages_title: "## Страницы"
+    section_with_prices: " — раздел из {count} услуг, цены {span}"
+    section: " — раздел"
+    services_title: "## Услуги"
+    price: "цены {span}"
+    duration: "длительность: {duration}"
+    shop_title: "## Косметика на продажу"
+    shop_summary: " — {positions}, цены {span}"
+    shop_note: "- Корзины на сайте нет: заказ оформляют в мессенджере, товар отдают в салоне или отправляют доставкой по Таиланду."
+    shop_brand: "### {brand}"
+    product: "- {title}, {volume} — {price} — {kind}. {desc}"
+    faq_title: "## Частые вопросы"
+    faq_question: "### {question}"
+    contacts_title: "## Контакты"

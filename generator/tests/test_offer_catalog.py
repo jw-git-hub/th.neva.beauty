@@ -120,7 +120,7 @@ def _catalog(items):
 
 def test_catalog_node_names_service_and_section():
     node = schema.offer_catalog_node(
-        "Лазерная эпиляция",
+        "Лазерная эпиляция — цены",
         _catalog([{"name": "Верхняя губа", "desc": "", "offer": {"price": 500}}]),
         "THB", URL)
     assert node["@type"] == "OfferCatalog"
@@ -181,7 +181,7 @@ def test_service_catalog_is_built_from_price_sections():
         {"name": "Верхняя губа", "desc": "", "price": "500 ฿"},
         {"name": "Доплата за густоту", "desc": "", "price": "+500 ฿"},
     ]}]
-    node = service_offer_catalog("Лазерная эпиляция", sections, "THB", URL)
+    node = service_offer_catalog("Лазерная эпиляция — цены", sections, "THB", URL)
     assert node["name"] == "Лазерная эпиляция — цены"
     assert len(node["itemListElement"][0]["itemListElement"]) == 1
     assert _first_offer(node)["price"] == 500

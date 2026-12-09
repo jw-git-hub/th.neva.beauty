@@ -17,7 +17,8 @@ RU = load_locale("ru")
 
 def make_locale(code, prefix, slugs=None):
     return parse_locale({"code": code, "html_lang": code, "og_locale": code,
-                         "url_prefix": prefix, "ui": {}, "slugs": slugs or {}}, f"{code}.yml")
+                         "url_prefix": prefix, "months": [], "plural_rule": "english",
+                         "ui": {}, "slugs": slugs or {}}, f"{code}.yml")
 
 
 def make_routes(locales=(RU,), base_path=""):

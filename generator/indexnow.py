@@ -18,7 +18,9 @@
 import json, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 import yaml
-from build import OUT, ROOT, indexnow_key_file, page_digest
+from build import OUT, ROOT
+from lastmod import page_digest
+from sitewide import indexnow_key_file
 
 SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 FETCH_TIMEOUT_S = 15

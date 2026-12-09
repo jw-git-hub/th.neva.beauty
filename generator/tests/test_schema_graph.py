@@ -28,6 +28,7 @@ SITE = {
 }
 
 CONTACTS = {"whatsapp_url": "https://wa.me/79990289115"}
+LANGUAGES = ["ru"]
 
 
 def node_of(graph, kind):
@@ -35,17 +36,17 @@ def node_of(graph, kind):
 
 
 def test_webpage_carries_date_modified():
-    node = schema.webpage_node(URL, BASE, "SMAS", "Описание", date_modified="2026-08-31")
+    node = schema.webpage_node(URL, BASE, "SMAS", "Описание", "ru", date_modified="2026-08-31")
     assert node["dateModified"] == "2026-08-31"
 
 
 def test_webpage_without_date_has_no_empty_field():
     """Пустого dateModified быть не должно: дата либо настоящая, либо её нет."""
-    assert "dateModified" not in schema.webpage_node(URL, BASE, "SMAS", "Описание")
+    assert "dateModified" not in schema.webpage_node(URL, BASE, "SMAS", "Описание", "ru")
 
 
 def test_service_carries_image_and_booking_channel():
-    channel = schema.booking_channel_node(CONTACTS, "+79990289115", ["Russian"])
+    channel = schema.booking_channel_node(CONTACTS, "+79990289115", ["Russian"], "Запись в мессенджере")
     node = schema.service_node("SMAS-лифтинг", "Описание", {"@id": BASE + "/#business"},
                                "Koh Samui", page_url=URL,
                                image=BASE + "/assets/img/smas-lifting.webp",
@@ -72,8 +73,24 @@ def test_list_item_without_service_flag_stays_plain_url():
 
 def test_organization_knows_about_comes_from_services():
     site = {**SITE, "business": {**SITE["business"], "knows_about": ["SMAS-лифтинг"]}}
-    assert node_of(schema.business_nodes(site), "Organization")["knowsAbout"] == ["SMAS-лифтинг"]
+    assert node_of(schema.business_nodes(site, LANGUAGES), "Organization")["knowsAbout"] == ["SMAS-лифтинг"]
 
 
 def test_organization_without_topics_has_no_knows_about():
-    assert "knowsAbout" not in node_of(schema.business_nodes(SITE), "Organization")
+    assert "knowsAbout" not in node_of(schema.business_nodes(SITE, LANGUAGES), "Organization")
+
+
+def test_webpage_language_comes_from_caller():
+    assert schema.webpage_node(URL, BASE, "SMAS", "Описание", "en")["inLanguage"] == "en"
+
+
+def test_booking_channel_name_comes_from_caller():
+    channel = schema.booking_channel_node(CONTACTS, "+1", ["English"], "Booking by messenger")
+    assert channel["name"] == "Booking by messenger"
+
+
+def test_in_language_single_and_many():
+    """Один язык сборки — строка, несколько — список: сайт сам называет свои языки."""
+    website = lambda languages: node_of(schema.business_nodes(SITE, languages), "WebSite")
+    assert website(["ru"])["inLanguage"] == "ru"
+    assert website(["ru", "en"])["inLanguage"] == ["ru", "en"]

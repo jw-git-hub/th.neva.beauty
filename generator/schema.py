@@ -68,8 +68,14 @@ def _opening_hours(hours):
     ]
 
 
-def business_nodes(site):
-    """Общие узлы бизнеса — одинаковы на всех страницах (entity consistency)."""
+def _in_language(languages):
+    """inLanguage сайта: один язык сборки — строка, несколько — список."""
+    return languages[0] if len(languages) == 1 else list(languages)
+
+
+def business_nodes(site, languages):
+    """Общие узлы бизнеса — одинаковы на всех страницах (entity consistency).
+    languages — html_lang языков сборки: сайт сам называет свои языки в WebSite.inLanguage."""
     base = site["base_url"]
     # Полная форма — сущность бизнеса для поиска и ИИ должна называться одинаково везде.
     brand = site.get("brand_full", site["brand"])
@@ -132,18 +138,20 @@ def business_nodes(site):
         "@id": base + "/" + WEBSITE_ID,
         "url": base + "/",
         "name": brand,
-        "inLanguage": b.get("language_code", "ru"),
+        "inLanguage": _in_language(languages),
         "publisher": org_ref,
     }
     return [organization, business, website]
 
 
-def webpage_node(url, site_base, name, description, breadcrumb=False,
-                 main_entity_id=None, image=None, language="ru", date_modified=None):
+def webpage_node(url, site_base, name, description, language, breadcrumb=False,
+                 main_entity_id=None, image=None, date_modified=None):
     """WebPage — сама страница как узел графа, к которому крепится всё остальное.
 
     Без неё Service, FAQPage и BreadcrumbList висят в графе без адреса: видно,
     что услуга принадлежит бизнесу, но не видно, на какой странице её искать.
+
+    language — html_lang страницы.
 
     dateModified — та же дата, что уходит в sitemap. Косметология это YMYL-тема:
     поиск и ИИ спрашивают у такой страницы, когда её последний раз проверяли,
@@ -345,14 +353,15 @@ def _offer_node(item, currency, url):
     return offer
 
 
-def offer_catalog_node(service_name, catalog, currency, url):
+def offer_catalog_node(catalog_name, catalog, currency, url):
     """OfferCatalog — прайс услуги в машиночитаемом виде: раздел → позиция → цена.
+    catalog_name — готовое название каталога на языке страницы.
 
     Разделы прайса становятся вложенными каталогами, поэтому структура страницы
     читается роботом так же, как человеком в таблице."""
     return {
         "@type": "OfferCatalog",
-        "name": f"{service_name} — цены",
+        "name": catalog_name,
         "itemListElement": [
             {
                 "@type": "OfferCatalog",
@@ -366,15 +375,15 @@ def offer_catalog_node(service_name, catalog, currency, url):
     }
 
 
-def booking_channel_node(contacts, telephone, languages):
+def booking_channel_node(contacts, telephone, languages, name):
     """ServiceChannel — как записаться на услугу: мессенджер и телефон записи.
 
     Страница отвечает на это блоком записи, разметка до сих пор молчала: из графа
     было видно, что услуга есть и сколько стоит, но не по какому адресу на неё
-    записываются."""
+    записываются. name — название канала на языке страницы."""
     return {
         "@type": "ServiceChannel",
-        "name": "Запись в мессенджере",
+        "name": name,
         "serviceUrl": contacts["whatsapp_url"],
         "availableLanguage": languages,
         "servicePhone": {
@@ -423,9 +432,10 @@ def service_node(name, description, provider_ref, area_name, aggregate_offer=Non
     return node
 
 
-def render(site, extra_nodes=None):
-    """Готовый безопасный JSON-LD для вставки в <script type=application/ld+json>."""
-    graph = business_nodes(site)
+def render(site, languages, extra_nodes=None):
+    """Готовый безопасный JSON-LD для вставки в <script type=application/ld+json>.
+    languages — html_lang языков сборки (см. business_nodes)."""
+    graph = business_nodes(site, languages)
     if extra_nodes:
         graph.extend(extra_nodes)
     doc = {"@context": "https://schema.org", "@graph": graph}
