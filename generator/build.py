@@ -117,7 +117,8 @@ def preview_config(site):
 
 def bind_routes(environment, routes, locale):
     """Адреса страниц в шаблонах: ссылка и canonical берутся из таблицы маршрутов,
-    а не склеиваются из слагов. Все четыре привязаны к языку окружения."""
+    а не склеиваются из слагов. К языку окружения привязаны только href и url;
+    alternates и x_default одинаковы во всех окружениях."""
     environment.globals["href"] = lambda page_id: routes.href(locale, page_id)
     environment.globals["url"] = lambda page_id: routes.url(locale, page_id)
     environment.globals["alternates"] = routes.alternates
@@ -163,7 +164,6 @@ def make_env(locale, routes, cfg):
                               autoescape=select_autoescape(["html", "j2"]))
     environment.filters["handle"] = social_handle
     environment.filters["price"] = lambda item: shown_price(item, locale)
-    environment.tests["match"] = lambda s, pat: re.match(pat, s) is not None
     environment.globals.update(
         icon=icon, contact_marks=tracking_attrs, theme_color=THEME_COLOR,
         base_path=cfg.base_path,
@@ -286,7 +286,8 @@ def main(argv=None):
         build_site(published_config(site))
         return
     cfg = preview_config(site)
-    shutil.rmtree(cfg.out_dir, ignore_errors=True)
+    if cfg.out_dir.exists():
+        shutil.rmtree(cfg.out_dir)
     build_site(cfg)
     print(f"Черновик собран. Просмотр: python -m http.server -d {shlex.quote(str(cfg.out_dir))}")
 

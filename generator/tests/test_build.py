@@ -98,7 +98,7 @@ def test_build_to_tmp_reproduces_published_bytes(tmp_path):
     assert cfg.journal_path.read_bytes() == LASTMOD_PATH.read_bytes()
 
 
-def test_build_is_idempotent_and_pure(tmp_path):
+def test_build_is_idempotent(tmp_path):
     first, second = make_config(tmp_path, "first"), make_config(tmp_path, "second")
     build.build_site(first)
     build.build_site(second)
@@ -143,6 +143,36 @@ def test_preview_without_extra_locales_equals_published(tmp_path, monkeypatch):
     assert (preview_root / "lastmod.json").read_bytes() == LASTMOD_PATH.read_bytes()
     assert fingerprint(PUBLISHED) == published_before
     assert stamp(LASTMOD_PATH) == journal_before
+
+
+@pytest.fixture
+def recorded_builds(tmp_path, monkeypatch):
+    """Конфиги, с которыми main() вызывает build_site; сама сборка не идёт, а каталог
+    черновика — в tmp_path, чтобы main() не стёр настоящий .preview/."""
+    monkeypatch.setattr(build, "PREVIEW_DIR", tmp_path / ".preview" / "th.neva.beauty")
+    monkeypatch.setattr(build, "PREVIEW_JOURNAL", tmp_path / ".preview" / "lastmod.json")
+    configs = []
+    monkeypatch.setattr(build, "build_site", configs.append)
+    return configs
+
+
+def test_main_builds_the_published_config(recorded_builds):
+    build.main([])
+    assert recorded_builds == [build.published_config(build.load().site)]
+
+
+def test_main_with_preview_builds_the_preview_config(recorded_builds):
+    build.main(["--preview"])
+    assert recorded_builds == [build.preview_config(build.load().site)]
+
+
+def test_preview_does_not_swallow_a_real_error_of_clearing_the_old_draft(recorded_builds):
+    """Каталог черновика, который не удаётся стереть, — ошибка, а не молчание."""
+    build.PREVIEW_DIR.parent.mkdir(parents=True)
+    build.PREVIEW_DIR.write_text("не каталог", encoding="utf-8")
+    with pytest.raises(OSError):
+        build.main(["--preview"])
+    assert recorded_builds == []
 
 
 def test_publish_writes_only_published_locales(tmp_path):

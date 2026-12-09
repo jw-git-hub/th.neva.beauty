@@ -4,7 +4,9 @@
 Отличия th: здесь нет sitemap.xml (его собирает lastmod.py вместе с журналом дат)
 и llms.txt (llms.py); CSS-слои берутся из generator/sources/css, а не из папки сайта;
 запись файла (write) общая для страниц и служебных файлов; copy_static кладёт
-опубликованную статику в каталог черновика или теста.
+опубликованную статику в каталог черновика или теста; asset_url принимает
+(base_path, path, out_dir) — в таком порядке; у build_manifest нет параметра
+theme_color: цвет манифеста — константа THEME_COLOR.
 """
 import hashlib
 import json
