@@ -28,8 +28,9 @@ PAGE_TEXT_EPILATION = GENERIC_TEXT + " на: Лазерная эпиляция"
 SHOP_TEXT = "Здравствуйте! Хочу купить косметику"
 PRODUCT_TEXT = "Здравствуйте! Интересует Davines OI Oil, 50 ml"
 
-# Строки атрибутов — с опубликованных страниц th.neva.beauty (index.html, lazernaya-epilyaciya,
-# kosmetika, volosy): место, текст обращения, query адреса.
+# Ожидаемые строки скопированы вручную с опубликованных страниц th.neva.beauty (index.html,
+# lazernaya-epilyaciya, kosmetika, volosy) перед переходом на contact_link; тест не читает
+# страницы, а фиксирует эти значения: место, текст обращения, query адреса.
 WHATSAPP_WITH_TEXT = [
     ("hero", GENERIC_TEXT, GENERIC_QUERY),
     ("strip", GENERIC_TEXT, GENERIC_QUERY),
@@ -111,11 +112,6 @@ class ContactLinkTest(unittest.TestCase):
                 self.assertEqual(
                     contact_link(SITE_CONTACTS, channel, place),
                     f'{href} {NEW_TAB} data-contact="{channel}" data-place="{place}"')
-
-    def test_whatsapp_without_message_has_bare_address(self):
-        self.assertEqual(
-            contact_link(SITE_CONTACTS, "whatsapp", "footer"),
-            f'href="https://wa.me/79990289115" {NEW_TAB} data-contact="whatsapp" data-place="footer"')
 
     def test_telegram_message_raises(self):
         with self.assertRaisesRegex(ValueError, "не принимает текст"):

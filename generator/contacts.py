@@ -50,7 +50,7 @@ def fill_contact_links(html, contacts, place):
     и метки. Плейсхолдер вне href не трогается."""
     for channel in CHANNELS:
         _check(channel, place)
-        url = escape(contacts[f"{channel}_url"])
+        url = escape(contact_url(contacts, channel))
         html = html.replace(f'href="{{{channel}}}"',
                             f'href="{url}" {_attrs(channel, place)}')
     return html
