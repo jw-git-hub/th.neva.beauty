@@ -5,7 +5,7 @@
 """
 import re
 
-from price_display import shown_price
+from price_display import paired_items, shown_price
 
 # Цена позиции прайса прямо в тексте: {price:слаг-услуги:Точное название позиции}.
 # Цифры в content.yml не дублируются — их подставляет сборка из prices.json,
@@ -19,7 +19,16 @@ _PRICE_TOKEN_RE = re.compile(r"\{price:([a-z0-9-]+):([^}|]+)(?:\|([^}]+))?\}")
 AMBIGUOUS_PRICE = None  # название позиции встречается у услуги дважды — цену не выбрать
 
 
-def price_index(prices, locale):
+def _index_keys(slug, master_section, master_item):
+    """Ключи позиции: по названию, затем с уточнением — секцией или подписью строки."""
+    keys = [(slug, master_item["name"])]
+    for qualifier in (master_section["section"], master_item["desc"]):
+        if qualifier:
+            keys.append((slug, master_item["name"], qualifier))
+    return keys
+
+
+def price_index(master_prices, prices, locale):
     """Указатель «слаг услуги + название позиции → цена строкой» по всему прайсу.
 
     Одно название в двух секциях прайса (зоны РФ-лифтинга у Morpheus 8 и Scarlet S,
@@ -27,21 +36,17 @@ def price_index(prices, locale):
     нельзя. Такой ключ помечается и роняет сборку при обращении к нему, а адресовать
     строку можно уточнённым ключом «название + секция» или «название + подпись».
 
-    Прайс здесь — русский мастер: плейсхолдеры в переводе несут русские названия позиций.
-    Слово «от» открытой цены берётся из языка страницы (locale)."""
+    Ключи — русский мастер (master_prices): плейсхолдеры в переводе несут русские названия
+    позиций. Показ — прайс языка (prices): слово-цена переведена только в нём. Слово «от»
+    открытой цены берётся из языка страницы (locale)."""
     index = {}
-    for slug, sections in prices.items():
-        for section in sections:
-            for item in section["items"]:
-                keys = [(slug, item["name"])]
-                for qualifier in (section["section"], item["desc"]):
-                    if qualifier:
-                        keys.append((slug, item["name"], qualifier))
-                # Та же типографика, что в таблице: иначе одна сумма выглядит
-                # «30 000 ฿» в прайсе и «30000 ฿» в тексте на той же странице.
-                price = shown_price(item, locale)
-                for key in keys:
-                    index[key] = AMBIGUOUS_PRICE if key in index else price
+    for slug in master_prices:
+        for master_section, master_item, item in paired_items(master_prices, prices, slug):
+            # Та же типографика, что в таблице: иначе одна сумма выглядит
+            # «30 000 ฿» в прайсе и «30000 ฿» в тексте на той же странице.
+            price = shown_price(item, locale)
+            for key in _index_keys(slug, master_section, master_item):
+                index[key] = AMBIGUOUS_PRICE if key in index else price
     return index
 
 

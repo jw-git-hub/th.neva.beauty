@@ -35,7 +35,7 @@ PRICES = {
 
 @pytest.fixture
 def index():
-    return price_index(PRICES, load_locale("ru"))
+    return price_index(PRICES, PRICES, load_locale("ru"))
 
 
 def test_price_substituted_from_pricelist(index):
@@ -93,5 +93,5 @@ def test_open_ended_price_reads_from_in_english_text():
         "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
         "months": ENGLISH_MONTHS, "plural_rule": "english",
         "ui": {"price": {"from": "from {price}"}}}, "test")
-    text = render_prices("{price:uhod-za-volosami:Tokio Inkarami}", price_index(PRICES, english))
+    text = render_prices("{price:uhod-za-volosami:Tokio Inkarami}", price_index(PRICES, PRICES, english))
     assert text == "from\xa03000\xa0฿"

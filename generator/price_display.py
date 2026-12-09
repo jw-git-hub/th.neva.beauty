@@ -102,16 +102,28 @@ def pricier_variant(sections, name):
                if item["name"].startswith(prefix) and (offer := item_offer(item)))
 
 
-def item_price_label(prices, slug, name, currency_sign, locale):
-    """Подпись цены позиции для карточки: «7000 ฿» или «от 7000 ฿»."""
-    sections = prices.get(slug, [])
-    for section in sections:
-        for item in section["items"]:
-            if item["name"] == name:
-                price = shown_price(item, locale)
-                if not is_from_price(item["price"]) and pricier_variant(sections, name):
-                    price = locale.format_from(price)
-                return price.replace(" ", NBSP)
+def paired_items(master_prices, prices, slug):
+    """Позиции услуги парами «секция мастера, позиция мастера, позиция языка».
+
+    Прайсы мастера и языка идут в одном порядке разделов и позиций: накладка перевода
+    сохраняет структуру мастера. Ключи, «от» и дорогой вариант читаются из позиции
+    мастера, а показ — из позиции языка: слово-цена переведена только в ней."""
+    for master_section, section in zip(master_prices.get(slug, []), prices.get(slug, [])):
+        for master_item, item in zip(master_section["items"], section["items"]):
+            yield master_section, master_item, item
+
+
+def item_price_label(master_prices, prices, slug, name, currency_sign, locale):
+    """Подпись цены позиции для карточки: «7000 ฿» или «от 7000 ฿».
+
+    Позицию ищут по русскому названию мастера (popular[].name)."""
+    for _, master_item, item in paired_items(master_prices, prices, slug):
+        if master_item["name"] != name:
+            continue
+        price = shown_price(item, locale)
+        if not is_from_price(master_item["price"]) and pricier_variant(master_prices[slug], name):
+            price = locale.format_from(price)
+        return price.replace(" ", NBSP)
     raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
 
 
@@ -119,12 +131,10 @@ def item_display_name(master_prices, prices, slug, name):
     """Название позиции прайса на языке страницы.
 
     Карточка «Частое» названа русским названием позиции мастера (popular[].name: по нему
-    ищется цена), а показывает название из прайса языка — прайсы мастера и языка идут
-    в одном порядке разделов и позиций."""
-    for master_section, section in zip(master_prices.get(slug, []), prices.get(slug, [])):
-        for master_item, item in zip(master_section["items"], section["items"]):
-            if master_item["name"] == name:
-                return item["name"]
+    ищется цена), а показывает название из прайса языка."""
+    for _, master_item, item in paired_items(master_prices, prices, slug):
+        if master_item["name"] == name:
+            return item["name"]
     raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
 
 

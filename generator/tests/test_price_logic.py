@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from price_display import item_price_label, price_span, pricier_variant
 from locales import load_locale
 
-NBSP = "\xa0"  # неразрывный пробел, как в build.py
+NBSP = "\xa0"  # неразрывный пробел, как typography.NBSP
 PRICES = json.loads((Path(__file__).resolve().parent.parent / "data" / "prices.json")
                     .read_text(encoding="utf-8"))
 HAIR = PRICES["uhod-za-volosami"]
@@ -57,19 +57,24 @@ def test_pricier_variant_skips_addon_sibling():
 
 
 def test_item_label_gets_ot_when_tier_exists():
-    label = item_price_label(PRICES, "uhod-za-volosami", "Балаяж, шатуш", "฿", LOCALE)
+    label = item_price_label(PRICES, PRICES, "uhod-za-volosami", "Балаяж, шатуш", "฿", LOCALE)
     assert label == f"от{NBSP}8000{NBSP}฿"
 
 
 def test_item_label_stays_exact_without_tier():
-    label = item_price_label(PRICES, "massazh", "Массаж тела", "฿", LOCALE)
+    label = item_price_label(PRICES, PRICES, "massazh", "Массаж тела", "฿", LOCALE)
     assert label == f"1500{NBSP}฿"
 
 
 def test_item_label_does_not_double_ot():
-    """Цена «от 4000 ฿» уже в прайсе — второе «от» приписывать нельзя."""
-    label = item_price_label(PRICES, "tokio-inkarami", "Короткие волосы", "฿", LOCALE)
-    assert label == f"от{NBSP}4000{NBSP}฿"
+    """Цена «от 1000 ฿» уже в прайсе, и строка дороже у неё есть — второе «от» приписывать нельзя."""
+    prices = {"cuts": section("Цены", [
+        {"name": "Стрижка", "desc": "", "price": "от 1000 ฿"},
+        {"name": "Стрижка - Длинные", "desc": "", "price": "1500 ฿"},
+    ])}
+    assert pricier_variant(prices["cuts"], "Стрижка") is True
+    label = item_price_label(prices, prices, "cuts", "Стрижка", "฿", LOCALE)
+    assert label == f"от{NBSP}1000{NBSP}฿"
 
 
 def test_span_collapses_to_ot_when_top_is_open_ended():
@@ -129,5 +134,5 @@ def test_texts_never_call_a_tiered_price_exact():
 
 def test_item_label_of_an_open_ended_price_follows_the_locale_phrase():
     english = replace(LOCALE, ui={**LOCALE.ui, "price.from": "from {price}"})
-    label = item_price_label(PRICES, "tokio-inkarami", "Короткие волосы", "฿", english)
+    label = item_price_label(PRICES, PRICES, "tokio-inkarami", "Короткие волосы", "฿", english)
     assert label == f"from{NBSP}4000{NBSP}฿"

@@ -151,7 +151,7 @@ def bind_prices(environment, site, master_prices, prices, locale):
                           for slug, sections in master_prices.items()}
     environment.globals["price_from"] = price_from_by_slug.get
     environment.globals["item_price"] = lambda slug, name: item_price_label(
-        master_prices, slug, name, currency_sign, locale)
+        master_prices, prices, slug, name, currency_sign, locale)
     environment.globals["item_name"] = lambda slug, name: item_display_name(
         master_prices, prices, slug, name)
 
@@ -196,7 +196,7 @@ def prepare_locale_data(data, locale, routes, locales_dir=LOCALES_DIR):
     # уходит в Organization.knowsAbout и собирается здесь, чтобы не разойтись
     # с составом сайта после добавления или снятия услуги.
     site["business"]["knows_about"] = [svc["title"] for svc in content["services"].values()]
-    prepare_texts(site, content, products, locale, routes, price_index(data.prices, locale))
+    prepare_texts(site, content, products, locale, routes, price_index(data.prices, prices, locale))
     return SiteData(site, content, prices, products)
 
 

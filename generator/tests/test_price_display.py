@@ -7,10 +7,13 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from locales import load_locale, parse_locale
-from price_display import price_from, price_view, shown_price
+from price_display import item_price_label, price_from, price_view, shown_price
+from price_tokens import price_index
 from pricing import format_price, price_name_parts
 from tests.pseudo_translation import ENGLISH_MONTHS
 
@@ -156,3 +159,44 @@ def test_price_name_parts_takes_a_promo_prefix():
 def test_shown_price_of_a_word_starting_with_ot_is_left_as_is():
     """Цена-слово «отдельно» не открытая цена: «от дельно» на странице быть не должно."""
     assert shown_price({"price": "отдельно"}, ENGLISH) == "отдельно"
+
+
+# Прайс мастера и прайс языка идут в одном порядке: перевод слова-цены лежит только
+# в прайсе языка, а ключи, «от» и дорогой вариант читаются из мастера.
+SERVICE = "consultations"
+MASTER_PRICES = {SERVICE: [{"section": "Цены", "items": [
+    {"name": "Консультация", "desc": "", "price": "бесплатно"},
+    {"name": "Стрижка", "desc": "", "price": "2000 ฿"},
+    {"name": "Стрижка - Длинные волосы", "desc": "", "price": "2500 ฿"},
+]}]}
+ENGLISH_PRICES = {SERVICE: [{"section": "Prices", "items": [
+    {"name": "Consultation", "desc": "", "price": "бесплатно", "price_text": "free"},
+    {"name": "Haircut", "desc": "", "price": "2000 ฿"},
+    {"name": "Haircut - Long hair", "desc": "", "price": "2500 ฿"},
+]}]}
+
+
+def test_price_in_text_of_a_translated_price_word_reads_the_language_price_list():
+    index = price_index(MASTER_PRICES, ENGLISH_PRICES, ENGLISH)
+    assert index[(SERVICE, "Консультация")] == "free"
+    assert index[(SERVICE, "Консультация", "Цены")] == "free"
+
+
+def test_price_in_text_keeps_the_russian_keys_and_the_russian_price_word():
+    index = price_index(MASTER_PRICES, MASTER_PRICES, LOCALE)
+    assert index[(SERVICE, "Консультация")] == "бесплатно"
+
+
+def test_item_label_of_a_translated_price_word_reads_the_language_price_list():
+    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Консультация", "฿", ENGLISH)
+    assert label == "free"
+
+
+def test_item_label_takes_the_pricier_variant_from_the_master_in_another_language():
+    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Стрижка", "฿", ENGLISH)
+    assert label == f"from{NBSP}2000{NBSP}฿"
+
+
+def test_item_label_of_an_unknown_position_names_it():
+    with pytest.raises(KeyError, match="Укладка"):
+        item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Укладка", "฿", ENGLISH)

@@ -30,7 +30,7 @@ SITE = {"brand": "Neva Beauty"}
 
 def test_price_in_text_matches_price_in_table():
     """Цена из {price:…} набрана так же, как в прайс-таблице."""
-    index = price_index(PRICES, LOCALE)
+    index = price_index(PRICES, PRICES, LOCALE)
     assert index[("massazh", "Массаж тела")] == f"20{NBSP}000 ฿"
 
 
