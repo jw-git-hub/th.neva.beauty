@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -150,6 +151,17 @@ def test_word_price_without_translation_is_a_prices_problem(english, main, data,
                     encoding="utf-8")
     problems = problems_of(english, main, data, directory)
     assert any(problem.group == "prices" and "бесплатно" in problem for problem in problems)
+
+
+def test_broken_price_mask_is_a_prices_problem_not_a_crash(english, main, data, directory):
+    path = directory / "en" / "prices.yml"
+    catalog = yaml.safe_load(path.read_text(encoding="utf-8"))
+    catalog["prices"]["{0} ฿/минута"] = "{price} ฿/minute"
+    path.write_text(yaml.safe_dump(catalog, allow_unicode=True), encoding="utf-8")
+    problems = problems_of(english, main, data, directory)
+    assert [problem for problem in problems if "допустимы только маски" in problem] == [
+        "prices prices «{0} ฿/минута»: допустимы только маски {0}, {1}…"]
+    assert all(problem.group == "prices" for problem in problems if "маски" in problem)
 
 
 def test_prepare_raises_with_the_whole_list(data, main, tmp_path):

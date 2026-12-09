@@ -106,6 +106,27 @@ def test_lost_mask_is_error():
         descs={"{0} сеансов — курс {1} ฿": "{0} sessions"})
 
 
+@pytest.mark.parametrize("translation", [
+    "{0} sessions — course {1} ฿ {name}",
+    "{0} sessions — course {1} ฿ {",
+    "{0} sessions — course {1} ฿ }",
+    "{0} sessions — course {1} ฿ {}",
+    "{0} sessions — course {1!r} ฿",
+    "{0} sessions — course {1:>5} ฿",
+], ids=["named-field", "lone-open-brace", "lone-close-brace", "empty-field",
+        "conversion", "format-spec"])
+def test_mask_with_anything_but_a_number_is_error_not_a_crash(translation):
+    """Перевод разбирается как строка формата: именованное поле, пустое поле, одиночная
+    скобка, преобразование и формат дали бы KeyError, IndexError или ValueError при сборке."""
+    assert problems(descs={"{0} сеансов — курс {1} ฿": translation}) == [
+        "prices descs «{0} сеансов — курс {1} ฿»: допустимы только маски {0}, {1}…"]
+
+
+def test_word_price_with_a_named_field_is_error_not_a_crash():
+    assert problems(prices={"{0} ฿/минута": "{price} ฿/minute", "бесплатно": "free"}) == [
+        "prices prices «{0} ฿/минута»: допустимы только маски {0}, {1}…"]
+
+
 def test_qualifier_separator_inside_a_translated_name_is_error():
     """Название и уточнение склеиваются « - »: лишний разделитель развалил бы их при разборе."""
     assert ("prices names «Женская»: в переводе « - » — так название разделится "

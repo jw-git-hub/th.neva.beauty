@@ -17,6 +17,7 @@
 Признак комбо считается по русскому названию до перевода (price_display.price_view).
 """
 import re
+import string
 
 from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, is_from_price,
                      price_name_parts)
@@ -26,6 +27,7 @@ MASKED_KINDS = ("descs", "prices")
 OVERRIDES = "overrides"
 NUMBER_RE = re.compile(r"\d+(?: \d{3})*")
 MASK_RE = re.compile(r"\{(\d+)\}")
+MASK_INDEX_RE = re.compile(r"[0-9]+")
 DIGIT_RE = re.compile(r"\d")
 LETTER_RE = re.compile(r"[^\W\d_]")
 
@@ -71,16 +73,33 @@ def _item_keys(item):
         yield "prices", [item["price"]]
 
 
+def _section_keys(section):
+    """(вид, ключ) для каждой строки раздела прайса, которой нужен перевод."""
+    if section.get("section"):
+        yield "sections", section["section"]
+    for item in section["items"]:
+        for kind, sources in _item_keys(item):
+            for source in sources:
+                yield kind, _lookup_key(kind, source)
+
+
 def required_keys(prices):
     """(услуга, вид, ключ) для каждой строки прайса, которой нужен перевод."""
     for service_id, sections in prices.items():
-        for sec in sections:
-            if sec.get("section"):
-                yield service_id, "sections", sec["section"]
-            for item in sec["items"]:
-                for kind, sources in _item_keys(item):
-                    for source in sources:
-                        yield service_id, kind, _lookup_key(kind, source)
+        for section in sections:
+            for kind, key in _section_keys(section):
+                yield service_id, kind, key
+
+
+def _has_only_number_masks(value):
+    """Перевод разбирается как строка формата: допустимы поля-цифры {0}, {1}… без
+    преобразования и формата. Одиночная скобка, пустое и именованное поле — нет."""
+    try:
+        fields = list(string.Formatter().parse(value))
+    except ValueError:
+        return False
+    return all(name is None or (MASK_INDEX_RE.fullmatch(name) and not spec and conversion is None)
+               for _, name, spec, conversion in fields)
 
 
 def _value_problems(kind, key, value, currency_re):
@@ -94,6 +113,8 @@ def _value_problems(kind, key, value, currency_re):
                 "на название и уточнение"]
     if kind not in MASKED_KINDS:
         return []
+    if not _has_only_number_masks(value):
+        return [f"{label}: допустимы только маски {{0}}, {{1}}…"]
     if DIGIT_RE.search(MASK_RE.sub("", value)):
         return [f"{label}: в переводе цифры — числа подставляются масками {{0}}, {{1}}…"]
     if _masks(value) != _masks(key):
