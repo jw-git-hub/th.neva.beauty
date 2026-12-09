@@ -16,11 +16,13 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from build import item_price_label, price_span, pricier_variant
+from locales import load_locale
 
 NBSP = "\xa0"  # неразрывный пробел, как в build.py
 PRICES = json.loads((Path(__file__).resolve().parent.parent / "data" / "prices.json")
                     .read_text(encoding="utf-8"))
 HAIR = PRICES["uhod-za-volosami"]
+LOCALE = load_locale("ru")
 
 
 def section(name, items):
@@ -54,32 +56,32 @@ def test_pricier_variant_skips_addon_sibling():
 
 
 def test_item_label_gets_ot_when_tier_exists():
-    label = item_price_label(PRICES, "uhod-za-volosami", "Балаяж, шатуш", "฿")
+    label = item_price_label(PRICES, "uhod-za-volosami", "Балаяж, шатуш", "฿", LOCALE)
     assert label == f"от{NBSP}8000{NBSP}฿"
 
 
 def test_item_label_stays_exact_without_tier():
-    label = item_price_label(PRICES, "massazh", "Массаж тела", "฿")
+    label = item_price_label(PRICES, "massazh", "Массаж тела", "฿", LOCALE)
     assert label == f"1500{NBSP}฿"
 
 
 def test_item_label_does_not_double_ot():
     """Цена «от 4000 ฿» уже в прайсе — второе «от» приписывать нельзя."""
-    label = item_price_label(PRICES, "tokio-inkarami", "Короткие волосы", "฿")
+    label = item_price_label(PRICES, "tokio-inkarami", "Короткие волосы", "฿", LOCALE)
     assert label == f"от{NBSP}4000{NBSP}฿"
 
 
 def test_span_collapses_to_ot_when_top_is_open_ended():
-    assert price_span([PRICES["tokio-inkarami"]], "฿") == f"от{NBSP}4000{NBSP}฿"
+    assert price_span([PRICES["tokio-inkarami"]], "฿", LOCALE) == f"от{NBSP}4000{NBSP}฿"
 
 
 def test_span_stays_a_range_when_top_is_exact():
-    assert price_span([PRICES["biozavivka-volos"]], "฿") == f"4500–8000{NBSP}฿"
+    assert price_span([PRICES["biozavivka-volos"]], "฿", LOCALE) == f"4500–8000{NBSP}฿"
 
 
 def test_span_ignores_open_ended_below_the_top():
     """«от 2500 ฿» у пилингов не отменяет потолок: дороже есть точная позиция."""
-    assert price_span([PRICES["uhodovaya-kosmetologiya"]], "฿") == f"1000–5000{NBSP}฿"
+    assert price_span([PRICES["uhodovaya-kosmetologiya"]], "฿", LOCALE) == f"1000–5000{NBSP}฿"
 
 
 # --- Правило для текстов, а не для кода ---------------------------------------

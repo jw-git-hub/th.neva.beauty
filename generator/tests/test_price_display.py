@@ -10,8 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from build import format_price, price_from, price_name_parts, price_view
+from locales import load_locale
 
 NBSP = " "
+LOCALE = load_locale("ru")
 
 
 def test_simple_price_unchanged():
@@ -87,10 +89,10 @@ def test_view_keeps_source_untouched():
 
 
 def test_price_from_takes_the_lowest_standalone_price():
-    assert price_from(SECTIONS, "฿") == f"от{NBSP}2500{NBSP}฿"
+    assert price_from(SECTIONS, "฿", LOCALE) == f"от{NBSP}2500{NBSP}฿"
 
 
 def test_price_from_is_none_without_standalone_prices():
     only_addons = [{"section": "Цены", "items": [
         {"name": "Доплата", "desc": "", "price": "+500 ฿"}]}]
-    assert price_from(only_addons, "฿") is None
+    assert price_from(only_addons, "฿", LOCALE) is None

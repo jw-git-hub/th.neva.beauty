@@ -5,6 +5,7 @@ from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import images, schema
 from contacts import fill_contact_links, tracking_attrs
+from locales import load_locale
 from typograph import typograph_html
 
 ROOT = Path(__file__).resolve().parent
@@ -20,11 +21,7 @@ PRODUCTS_URL = "/kosmetika/"
 # Места ссылок связи в тексте из yml (см. contacts.PLACES).
 FAQ_PLACE = "faq"
 TILE_PLACE = "text"
-PRODUCTS_NAV_LABEL = "Косметика"
-# Подпись длинная: в мобильном меню и подвале она отличает витрину от раздела
-# «Косметология». Витрина больше не только про волосы: на ней солнцезащита
-# Ph. Hubby и уход для лица From The Factory (решение владельца 07.12.2026).
-PRODUCTS_NAV_TITLE = "Косметика для дома"
+# Подписи витрины (nav.shop_label, nav.shop_title) — в файле языка.
 # В меню шапки и дровера пункт стоит сразу за «Главной» (задача 131): между
 # разделами услуг витрину не находили. В конец списка его ставить нельзя —
 # там он оказался бы соседом «Косметологии», а «Косметика» и «Косметология»
@@ -425,7 +422,7 @@ def price_aggregate(sections, currency):
             "count": offers, "currency": currency}
 
 
-def price_from(sections, currency_sign):
+def price_from(sections, currency_sign, locale):
     """Нижняя цена услуги строкой «от 2500 ฿» — подпись для карточки услуги.
 
     Карточки на странице раздела и в «Смотрите также» показывают только фото
@@ -436,7 +433,8 @@ def price_from(sections, currency_sign):
               for section in price_catalog(sections) for item in section["items"]]
     if not bounds:
         return None
-    return f"от{NBSP}{format_price(str(min(low for low, _ in bounds)))}{NBSP}{currency_sign}"
+    lowest = format_price(str(min(low for low, _ in bounds)))
+    return locale.format_from(f"{lowest}{NBSP}{currency_sign}")
 
 
 def open_ended(offer):
@@ -444,7 +442,7 @@ def open_ended(offer):
     return "price" not in offer and "max" not in offer
 
 
-def price_span(sections_list, currency_sign):
+def price_span(sections_list, currency_sign, locale):
     """Диапазон цен по нескольким прайсам строкой «300–35 000 ฿», или None.
 
     Границы берутся из того же каталога, что уходит в AggregateOffer, поэтому
@@ -464,7 +462,7 @@ def price_span(sections_list, currency_sign):
     low = format_price(str(min(low for low, _ in bounds)))
     high = format_price(str(top))
     if any(open_ended(offer) for offer, (_, hi) in zip(offers, bounds) if hi == top):
-        return f"от{NBSP}{low}{NBSP}{currency_sign}"
+        return locale.format_from(f"{low}{NBSP}{currency_sign}")
     span = low if low == high else f"{low}–{high}"
     return f"{span}{NBSP}{currency_sign}"
 
@@ -491,7 +489,7 @@ def pricier_variant(sections, name):
                if item["name"].startswith(prefix) and (offer := item_offer(item)))
 
 
-def item_price_label(prices, slug, name, currency_sign):
+def item_price_label(prices, slug, name, currency_sign, locale):
     """Подпись цены позиции для карточки: «7000 ฿» или «от 7000 ฿»."""
     sections = prices.get(slug, [])
     for section in sections:
@@ -499,7 +497,7 @@ def item_price_label(prices, slug, name, currency_sign):
             if item["name"] == name:
                 price = format_price(item["price"])
                 if not price.lower().startswith("от") and pricier_variant(sections, name):
-                    price = f"от {price}"
+                    price = locale.format_from(price)
                 return price.replace(" ", NBSP)
     raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
 
@@ -580,7 +578,7 @@ def position_count(count):
     return f"{count} {word}"
 
 
-def build_llms(site, content, prices, products=None):
+def build_llms(site, content, prices, locale, products=None):
     """llms.txt — выжимка сайта для ИИ-ассистентов (llmstxt.org).
 
     Кроме карты ссылок файл несёт факты, цены, длительность процедур и вопросы
@@ -619,12 +617,12 @@ def build_llms(site, content, prices, products=None):
     for cat in content["categories"]:
         if not cat["is_page"]:
             continue
-        span = price_span([prices.get(slug, []) for slug in cat["services"]], sign)
+        span = price_span([prices.get(slug, []) for slug in cat["services"]], sign, locale)
         note = f" — раздел из {len(cat['services'])} услуг, цены {span}" if span else " — раздел"
         lines.append(f"- [{cat['title']}]({base}{cat['url']}){note}")
     lines += ["", "## Услуги"]
     for slug, svc in content["services"].items():
-        span = price_with_note(svc, price_span([prices.get(slug, [])], sign))
+        span = price_with_note(svc, price_span([prices.get(slug, [])], sign, locale))
         facts = [f"цены {span}" if span else None,
                  f"длительность: {uncapitalize(svc['duration'])}" if svc.get("duration") else None]
         note = " — " + ", ".join(fact for fact in facts if fact) if any(facts) else ""
@@ -756,13 +754,15 @@ def build_sitemap(urls, base_url, journal):
             + rows + '\n</urlset>\n')
 
 
-def shop_nav_item():
+def shop_nav_item(locale):
     """Пункт витрины — один и тот же в меню и в блоке подвала."""
-    return {"label": PRODUCTS_NAV_LABEL, "title": PRODUCTS_NAV_TITLE, "url": PRODUCTS_URL}
+    return {"label": locale.t("nav.shop_label"), "title": locale.t("nav.shop_title"),
+            "url": PRODUCTS_URL}
 
-def build_nav(categories, services):
+def build_nav(categories, services, locale):
     # label — короткая подпись для верхней панели, title — полное название для дровера/страниц
-    nav = [{"label": "Главная", "title": "Главная", "url": "/"}, shop_nav_item()]
+    home_name = locale.t("nav.home")
+    nav = [{"label": home_name, "title": home_name, "url": "/"}, shop_nav_item(locale)]
     for cat in categories:
         item = {"label": cat.get("nav_label", cat["title"]), "title": cat["title"], "url": cat["url"]}
         if cat["is_page"]:
@@ -772,6 +772,7 @@ def build_nav(categories, services):
 
 def main():
     site, content, prices, products = load()
+    locale = load_locale(site["locales"][0])
     e = env()
     # Префикс пути для ссылок на ассеты/страницы: пусто на боевом домене (сайт в корне),
     # "/th.neva.beauty" для превью на GitHub Pages по подпути проекта. SEO-URL (base_url) не трогает.
@@ -788,8 +789,8 @@ def main():
     e.globals["card_image"] = images.related_stem
     enrich_categories(content)
     fill_related(content)
-    site["nav"] = build_nav(content["categories"], content["services"])
-    site["shop"] = shop_nav_item()
+    site["nav"] = build_nav(content["categories"], content["services"], locale)
+    site["shop"] = shop_nav_item(locale)
     # Темы, в которых компетентен салон, — ровно названия его услуг: список
     # уходит в Organization.knowsAbout и собирается здесь, чтобы не разойтись
     # с составом сайта после добавления или снятия услуги.
@@ -801,13 +802,13 @@ def main():
     # «от N ฿» на карточках услуг — считаем один раз на все страницы,
     # карточка одной услуги встречается и в разделе, и в «Смотрите также».
     currency_sign = site["business"]["currency_sign"]
-    price_from_by_slug = {slug: price_from(sections, currency_sign)
+    price_from_by_slug = {slug: price_from(sections, currency_sign, locale)
                           for slug, sections in prices.items()}
     e.globals["price_from"] = price_from_by_slug.get
     # Цена конкретной позиции для карточек «Частое» на главной — той же формой,
     # что и в текстах: «от N ฿», если у позиции есть строка дороже.
     e.globals["item_price"] = lambda slug, name: item_price_label(
-        prices, slug, name, currency_sign)
+        prices, slug, name, currency_sign, locale)
     # главная
     base_url = site["base_url"]
     home = content["home"]
@@ -854,7 +855,7 @@ def main():
         render_page_prices(svc, prices_index)
         url = base_url + f"/{slug}/"
         hero = base_url + f"/assets/img/{svc['hero_image']}.webp"
-        crumbs = [{"name": "Главная", "url": base_url + "/"}]
+        crumbs = [{"name": locale.t("nav.home"), "url": base_url + "/"}]
         if cat["is_page"]:
             crumbs.append({"name": cat["title"], "url": base_url + cat["url"]})
         crumbs.append({"name": svc["title"], "url": url})
@@ -902,7 +903,7 @@ def main():
                                 main_entity_id=url + schema.ITEMLIST_ID,
                                 date_modified=LASTMOD_PLACEHOLDER),
             schema.breadcrumb_node([
-                {"name": "Главная", "url": base_url + "/"},
+                {"name": locale.t("nav.home"), "url": base_url + "/"},
                 {"name": cat["title"], "url": url},
             ], url),
             schema.item_list_node(cat["title"], [
@@ -934,8 +935,8 @@ def main():
                             main_entity_id=url + schema.PRODUCTS_ID,
                             date_modified=LASTMOD_PLACEHOLDER),
         schema.breadcrumb_node([
-            {"name": "Главная", "url": base_url + "/"},
-            {"name": PRODUCTS_NAV_TITLE, "url": url},
+            {"name": locale.t("nav.home"), "url": base_url + "/"},
+            {"name": locale.t("nav.shop_title"), "url": url},
         ], url),
         schema.product_list_node(shop["h1"], items, currency, provider_ref, url,
                                  region=site["business"]["address"]["country"]),
@@ -976,7 +977,7 @@ def main():
     # site.webmanifest — имя и иконка при добавлении на главный экран
     write(OUT/"site.webmanifest", build_manifest(site, base_path))
     # llms.txt — выжимка сайта для ИИ-ассистентов
-    write(OUT/"llms.txt", build_llms(site, content, prices, products))
+    write(OUT/"llms.txt", build_llms(site, content, prices, locale, products))
     # ключ IndexNow — файл в корне, без перевода строки: содержимое сверяется с ключом как есть
     write(OUT/indexnow_key_file(site["indexnow_key"]), site["indexnow_key"])
     # CNAME — боевой домен для GitHub Pages. Кладём в артефакт, иначе workflow-деплой

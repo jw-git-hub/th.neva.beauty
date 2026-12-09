@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 from bs4 import BeautifulSoup
 
+from locales import load_locale
 from build import (PRODUCTS_URL, PROMO_PREFIX, format_price, load, price_from,
                    price_name_parts)
 
@@ -50,7 +51,8 @@ PRODUCT_NAME = ".product-card__body h3"
 PRODUCT_VOLUME = ".product-card__vol"  # объём внутри заголовка: «OI Oil 50 ml»
 PRODUCT_PRICE = ".product-card__price"
 
-_, CONTENT, PRICES, PRODUCTS = load()
+SITE_CONFIG, CONTENT, PRICES, PRODUCTS = load()
+LOCALE = load_locale(SITE_CONFIG["locales"][0])
 
 problems = []
 
@@ -173,7 +175,7 @@ def check_cards(page_name, soup):
         if not shown:
             continue
         slug = card["href"].strip("/").rsplit("/", 1)[-1]
-        expected = clean(price_from(PRICES.get(slug, []), CURRENCY_SIGN) or "")
+        expected = clean(price_from(PRICES.get(slug, []), CURRENCY_SIGN, LOCALE) or "")
         if clean(shown.get_text()) != expected:
             problems.append(f"карточка {page_name} → /{slug}/: показано "
                             f"«{clean(shown.get_text())}», в прайсе «{expected}»")

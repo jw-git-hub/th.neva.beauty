@@ -12,8 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from build import (LASTMOD_PLACEHOLDER, build_llms, format_date_ru, markdown_links,
                    og_title, page_date, page_digest, price_by_name, price_span,
                    uncapitalize)
+from locales import load_locale
 
 NBSP = " "
+LOCALE = load_locale("ru")
 
 PRICES = {
     "massazh": [{"section": "Цены", "items": [
@@ -67,11 +69,11 @@ def test_price_in_text_matches_price_in_table():
 
 
 def test_price_span_skips_addons():
-    assert price_span([PRICES["massazh"]], "฿") == f"1500–20{NBSP}000{NBSP}฿"
+    assert price_span([PRICES["massazh"]], "฿", LOCALE) == f"1500–20{NBSP}000{NBSP}฿"
 
 
 def test_price_span_is_none_without_prices():
-    assert price_span([[]], "฿") is None
+    assert price_span([[]], "฿", LOCALE) is None
 
 
 def test_og_title_comes_from_heading_not_from_seo_title():
@@ -96,7 +98,7 @@ def test_page_digest_reacts_to_content():
 
 
 def test_llms_lists_every_url_once():
-    lines = build_llms(SITE, CONTENT, PRICES).splitlines()
+    lines = build_llms(SITE, CONTENT, PRICES, LOCALE).splitlines()
     urls = [line.split("](")[1].rstrip(")") for line in lines if line.startswith("- [")]
     assert len(urls) == len(set(urls)), urls
     assert "https://th.neva.beauty/" in urls  # главная выведена ссылкой, а не только заголовком
@@ -104,7 +106,7 @@ def test_llms_lists_every_url_once():
 
 
 def test_llms_carries_facts_and_prices():
-    text = build_llms(SITE, CONTENT, PRICES)
+    text = build_llms(SITE, CONTENT, PRICES, LOCALE)
     assert "о. Самуи, Таиланд" in text
     assert "приём по записи" in text
     assert f"20{NBSP}000" in text
@@ -132,13 +134,13 @@ def test_page_digest_ignores_lastmod_placeholder():
 
 def test_llms_names_what_the_site_does_not_publish():
     """Без явной строки про адрес ассистент дописывает адрес сам."""
-    text = build_llms(SITE, CONTENT, PRICES)
+    text = build_llms(SITE, CONTENT, PRICES, LOCALE)
     assert "Точный адрес не публикуется" in text
     assert "Отзывов и рейтингов на сайте нет" in text
 
 
 def test_llms_carries_duration_and_faq():
-    text = build_llms(SITE, CONTENT, PRICES)
+    text = build_llms(SITE, CONTENT, PRICES, LOCALE)
     assert "длительность: массаж тела — 120 минут" in text
     assert "### Как записаться?" in text
 

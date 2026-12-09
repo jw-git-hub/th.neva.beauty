@@ -14,10 +14,12 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import (PRODUCTS_NAV_LABEL, PRODUCTS_URL, build_llms, build_nav,
-                   position_count, product_items, product_span)
+from build import (PRODUCTS_URL, build_llms, build_nav, position_count,
+                   product_items, product_span)
+from locales import load_locale
 
 BASE = "https://th.neva.beauty"
+LOCALE = load_locale("ru")
 SHELF = yaml.safe_load(
     (Path(__file__).resolve().parent.parent / "data/products.yml").read_text(encoding="utf-8"))
 
@@ -150,8 +152,8 @@ NAV_SERVICES = {"uhod-za-volosami": {"title": "Уход за волосами"}}
 def test_shop_stands_right_after_home_not_next_to_cosmetology():
     """В меню витрина идёт сразу за «Главной». «Косметика» и «Косметология» рядом
     различаются одной буквой, поэтому соседями они стоять не должны."""
-    labels = [item["label"] for item in build_nav(NAV_CATEGORIES, NAV_SERVICES)]
-    assert labels == ["Главная", PRODUCTS_NAV_LABEL, "Волосы", "Косметология"]
+    labels = [item["label"] for item in build_nav(NAV_CATEGORIES, NAV_SERVICES, LOCALE)]
+    assert labels == ["Главная", "Косметика", "Волосы", "Косметология"]
 
 
 def test_llms_lists_goods_with_prices():
@@ -167,7 +169,7 @@ def test_llms_lists_goods_with_prices():
     }
     content = {"llms_description": "Салон.", "home": {"seo_title": "Салон", "faq": []},
                "categories": [], "services": {}}
-    text = build_llms(site, content, {}, PRODUCTS)
+    text = build_llms(site, content, {}, LOCALE, PRODUCTS)
     assert BASE + PRODUCTS_URL in text
     assert "OI Oil, 135 ml — 1900 ฿" in text
     assert "цены 1200–1900 ฿" in text
@@ -193,4 +195,4 @@ def test_llms_stays_silent_without_goods():
         "business": {"currency_sign": "฿", "telephone": "+79990289115",
                      "address": {"locality": "Koh Samui", "region": "Surat Thani"}},
     }
-    assert "## Косметика на продажу" not in build_llms(site, content, {})
+    assert "## Косметика на продажу" not in build_llms(site, content, {}, LOCALE)
