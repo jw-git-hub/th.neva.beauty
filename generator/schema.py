@@ -254,8 +254,9 @@ def product_category(item):
 def product_node(item, currency, seller_ref, offer_url, region=None):
     """Product с ценой — одна позиция витрины.
 
-    Название несёт бренд и объём: «OI Oil» есть в двух флаконах, и без объёма
-    это для робота один товар с двумя ценами. Продавец ссылается на узел
+    Название (item["name"], его собирает shop.product_name) несёт бренд и объём:
+    «OI Oil» есть в двух флаконах, и без объёма это для робота один товар с двумя
+    ценами. Продавец ссылается на узел
     бизнеса — иначе из графа не следует, у кого этот товар покупают.
     region — страна, в пределах которой предложение действует: товар отдают
     в салоне или отправляют доставкой, и за её границей его не купить.
@@ -279,7 +280,7 @@ def product_node(item, currency, seller_ref, offer_url, region=None):
         }
     node = {
         "@type": "Product",
-        "name": f"{item['brand']} {item['title']}, {item['volume']}",
+        "name": item["name"],
         "description": _plain(item["desc"]),
         "brand": {"@type": "Brand", "name": item["brand"]},
         "image": item["image_url"],

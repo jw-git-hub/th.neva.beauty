@@ -6,6 +6,7 @@
 products.yml со страницей: плоский список, разброс цен, узлы Product
 и адрес страницы. Выжимка llms.txt — в test_llms.py.
 """
+import copy
 import sys
 from pathlib import Path
 
@@ -14,8 +15,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import PRODUCTS_URL
-from pricing import product_items, product_span
+from build import PRODUCTS_URL, load
+from shop import attach_google_categories, product_items, product_name, product_span
 
 BASE = "https://th.neva.beauty"
 SHELF = yaml.safe_load(
@@ -107,7 +108,8 @@ def test_offer_states_that_cosmetics_are_not_returnable():
 def test_category_is_a_google_taxonomy_code_not_russian_text():
     """Вид кириллицей Google в category отмечает как недопустимое значение:
     в разметку идёт код таксономии, русское название — подписью к нему."""
-    shelf = {**PRODUCTS, "google_categories": {"Масло": 486}}
+    shelf = {**copy.deepcopy(PRODUCTS), "google_categories": {"Масло": 486}}
+    attach_google_categories(shelf)
     item = product_items(shelf, BASE)[0]
     category = schema.product_node(item, "THB", {"@id": "#business"}, BASE)["category"]
     assert category == {"@type": "CategoryCode",
@@ -123,8 +125,38 @@ def test_product_without_a_code_carries_no_category():
 
 def test_every_kind_on_the_shelf_has_a_google_category():
     """Новый вид товара без кода молча остался бы в разметке без категории."""
-    kinds = {item["kind"] for item in product_items(SHELF, BASE)}
-    assert kinds - set(SHELF["google_categories"]) == set()
+    shelf = copy.deepcopy(SHELF)
+    attach_google_categories(shelf)
+    uncategorized = [item["title"] for item in product_items(shelf, BASE)
+                     if item["google_category"] is None]
+    assert uncategorized == []
+
+
+def test_google_category_survives_translated_kind():
+    """Накладка перевода меняет kind, а код категории уже записан в позицию:
+    поиск по переведённому виду вернул бы None, и разметка потеряла бы категорию."""
+    shelf = {**copy.deepcopy(PRODUCTS), "google_categories": {"Масло": 486}}
+    attach_google_categories(shelf)
+    translated = copy.deepcopy(shelf)
+    for brand in translated["brands"]:
+        for item in brand["products"]:
+            item["kind"] = "Oil"
+    item = product_items(translated, BASE)[0]
+    category = schema.product_node(item, "THB", {"@id": "#business"}, BASE)["category"]
+    assert category["codeValue"] == "486"
+    assert category["name"] == "Oil"
+
+
+def test_product_name_is_brand_title_and_volume():
+    """Название с опубликованной страницы витрины: бренд, название, объём."""
+    real = copy.deepcopy(SHELF)["brands"][0]
+    assert product_name(real["name"], real["products"][0]) == "Davines LOVE CURL Shampoo, 250 ml"
+
+
+def test_schema_and_template_name_come_from_the_same_function():
+    item = product_items(PRODUCTS, BASE)[1]
+    assert item["name"] == product_name(item["brand"], item) == "Davines OI Oil, 135 ml"
+    assert schema.product_node(item, "THB", {"@id": "#business"}, BASE)["name"] == item["name"]
 
 
 def test_product_list_holds_every_position_in_order():
@@ -136,3 +168,9 @@ def test_product_list_holds_every_position_in_order():
     assert [entry["position"] for entry in node["itemListElement"]] == [1, 2, 3]
     # Своих адресов у товара нет: предложение ведёт на якорь бренда той же страницы.
     assert node["itemListElement"][2]["item"]["offers"]["url"] == url + "#lebel"
+
+
+def test_loaded_data_already_carries_google_categories():
+    """Коды пишет загрузка, пока данные русские: накладка перевода идёт после неё."""
+    positions = [item for brand in load().products["brands"] for item in brand["products"]]
+    assert all(item["google_category"] for item in positions)

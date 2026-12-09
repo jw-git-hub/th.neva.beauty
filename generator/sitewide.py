@@ -3,10 +3,12 @@
 Образец — sitewide vn.neva.beauty.
 Отличия th: здесь нет sitemap.xml (его собирает lastmod.py вместе с журналом дат)
 и llms.txt (llms.py); CSS-слои берутся из generator/sources/css, а не из папки сайта;
-запись файла (write) общая для страниц и служебных файлов.
+запись файла (write) общая для страниц и служебных файлов; copy_static кладёт
+опубликованную статику в каталог черновика или теста.
 """
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import rcssmin
@@ -27,6 +29,9 @@ CSS_BUNDLE_ORDER = ["fonts", "tokens", "base", "components",
                     "aurora", "reveal", "home", "service", "products", "legal",
                     "narrow"]
 MANIFEST_ICON_SIZES = (192, 512)
+# Что сборка пишет сама и потому не копирует из опубликованного сайта: страницы,
+# sitemap, выжимка для ИИ и манифест.
+BUILT_FILE_PATTERNS = ("*.html", "sitemap.xml", "llms.txt", "site.webmanifest")
 
 
 def write(path: Path, text: str):
@@ -34,6 +39,18 @@ def write(path: Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print("→", path.relative_to(REPOSITORY_ROOT) if path.is_relative_to(REPOSITORY_ROOT) else path)
+
+
+def copy_static(src_dir, dst_dir):
+    """Кладёт в dst_dir статику опубликованного сайта: картинки, шрифты, скрипты,
+    иконки, robots.txt, CNAME — всё, кроме того, что сборка пишет сама
+    (BUILT_FILE_PATTERNS). Сборка в другой каталог (черновик, тест) получает ту же
+    статику, что и боевой сайт, и страницы с ней не расходятся. Тот же каталог —
+    ничего не делает: публикуемый сайт уже лежит на месте."""
+    if src_dir.resolve() == dst_dir.resolve():
+        return
+    shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns(*BUILT_FILE_PATTERNS))
 
 
 def build_css_bundle(out_dir):

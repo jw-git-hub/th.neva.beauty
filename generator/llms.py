@@ -17,8 +17,9 @@
 import re
 
 from price_display import price_span, price_with_note
-from pricing import format_price, product_items, product_span
+from pricing import format_price
 from routes import HOME, SHOP
+from shop import product_items, product_span
 
 # Ссылка в HTML-ответе FAQ → markdown-ссылка для llms.txt. Относительный адрес
 # разворачивается в абсолютный: файл читают в отрыве от сайта, и «/volosy/»

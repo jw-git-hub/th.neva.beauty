@@ -40,7 +40,7 @@
   </div>
   <div class="product-grid" data-reveal-children>
     {% for item in brand.products %}
-    {%- set product = brand.name ~ ' ' ~ item.title ~ ', ' ~ item.volume %}
+    {%- set product = product_name(brand.name, item) %}
     <div class="product-card card">
       <div class="product-card__media">{{ responsive_img(item.image, 'product_card', item.image_alt) }}</div>
       <div class="product-card__body">

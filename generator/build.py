@@ -1,36 +1,92 @@
-import json, re, urllib.parse, yaml
+"""Сборка сайта: данные → страницы каждого языка → файлы уровня сайта.
+
+Образец — build vn.neva.beauty (цикл по языкам, окружение Jinja на язык).
+Отличия th: каталог сборки задаёт BuildConfig, а не глобальная папка сайта, поэтому
+сборка идёт и в боевую папку, и в черновик `.preview/` (--preview, туда же попадают
+языки из preview_locales), и в каталог теста; журнал дат читается из одного файла,
+а пишется в другой, и черновик не трогает боевой журнал.
+
+Сборка меняет данные на месте (адреса разделов, раскрытые цены и FAQ), поэтому каждый
+язык получает собственную копию загруженных данных: язык не видит текстов, которые
+раскрыл предыдущий.
+"""
+import argparse, copy, json, re, shlex, shutil, urllib.parse, yaml
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
+
 from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-import images, schema, taxonomy
-from contacts import contact_link, fill_contact_links, tracking_attrs
+import images, pages, taxonomy
+from contacts import contact_link, tracking_attrs
 from lastmod import (LASTMOD_PATH, LASTMOD_PLACEHOLDER, build_sitemap, lastmod_history,
                      save_lastmod, write_page)
 from llms import build_llms
 from locales import LOCALES_DIR, load_locale
-from price_display import item_price_label, price_from, price_view
-from price_tokens import price_index, render_page_prices, render_prices
-from pricing import format_price, price_aggregate, product_items, service_offer_catalog
-from routes import HOME, NOT_FOUND, PRIVACY, SHOP, Routes
+from price_display import item_price_label, price_from
+from price_tokens import price_index
+from pricing import format_price
+from rich_text import prepare_texts
+from routes import SHOP, Routes
+from shop import attach_google_categories, product_name
 from sitewide import (THEME_COLOR, asset_url, build_css_bundle, build_manifest,
-                      indexnow_key_file, write)
-from typography import typograph_html
+                      copy_static, indexnow_key_file, write)
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "th.neva.beauty"
+TEMPLATES_DIR = ROOT / "templates"
 SOURCES = ROOT / "sources"
 ICONS = SOURCES / "icons"
+# Черновик: языки из preview_locales собираются сюда, рядом с боевой папкой, но вне неё
+# и вне git. Просмотр: python -m http.server -d .preview/th.neva.beauty
+PREVIEW_ROOT = ROOT.parent / ".preview"
+PREVIEW_DIR = PREVIEW_ROOT / "th.neva.beauty"
+PREVIEW_JOURNAL = PREVIEW_ROOT / "lastmod.json"
 
 # Витрина товара. Адрес считает таблица маршрутов (routes.SHOP), подписи — файл языка:
 # страница одна, и её место в меню это решение о структуре сайта, а не данные о товаре.
 PRODUCTS_URL = f"/{SHOP}/"
-# Места ссылок связи в тексте из yml (см. contacts.PLACES).
-FAQ_PLACE = "faq"
-TILE_PLACE = "text"
 # Подписи витрины (nav.shop_label, nav.shop_title) — в файле языка, место в меню — в taxonomy.
 # В подвале у витрины свой блок с заголовком, а не строка в списке «Услуги»
 # (задача 133): косметика — не услуга.
+
+
+class SiteData(NamedTuple):
+    """Данные сайта: site.yml, content.yml, prices.json, products.yml. Распаковывается
+    как четвёрка (site, content, prices, products)."""
+    site: dict
+    content: dict
+    prices: dict
+    products: dict
+
+
+@dataclass(frozen=True)
+class BuildConfig:
+    """Куда и что собирать. Остальное — значения по умолчанию боевой сборки."""
+    out_dir: Path          # каталог собранного сайта
+    history_path: Path     # журнал дат, из которого читается прошлая сборка
+    journal_path: Path     # журнал дат, в который пишется эта сборка
+    locale_codes: tuple    # языки сборки в порядке site.yml; первый — основной
+    base_path: str = ""    # префикс ссылок на ассеты и страницы (превью по подпути)
+    static_dir: Path = OUT  # откуда берётся статика; совпадает с out_dir — не копируется
+    locales_dir: Path = LOCALES_DIR  # файлы языков и тексты политики
+
+
+@dataclass(frozen=True)
+class LocaleBuild:
+    """Результат сборки одного языка: страницы и блок llms.txt."""
+    pages: list
+    llms: str
+
+
+@dataclass
+class Journal:
+    """Журнал дат изменения: history — прошлая сборка, entries — текущая."""
+    history: dict
+    entries: dict
+    today: str
+
 
 def icon(name, cls="icon"):
     svg = (ICONS / f"{name}.svg").read_text(encoding="utf-8")
@@ -49,82 +105,22 @@ def load():
     content = yaml.safe_load((ROOT/"data/content.yml").read_text(encoding="utf-8"))
     prices = json.loads((ROOT/"data/prices.json").read_text(encoding="utf-8"))
     products = yaml.safe_load((ROOT/"data/products.yml").read_text(encoding="utf-8"))
-    return site, content, prices, products
-
-def env():
-    # Второй каталог — тексты языка (locales/<код>/privacy.html.j2), которые подключает шаблон.
-    e = Environment(loader=FileSystemLoader([ROOT/"templates", LOCALES_DIR]),
-                    autoescape=select_autoescape(["html","j2"]))
-    e.filters["handle"] = social_handle
-    e.filters["price"] = format_price
-    e.tests["match"] = lambda s, pat: re.match(pat, s) is not None
-    e.globals["icon"] = icon
-    e.globals["contact_marks"] = tracking_attrs
-    e.globals["theme_color"] = THEME_COLOR
-    # Заглушка даты изменения: настоящую дату подставляет write_page уже в готовый
-    # HTML — иначе подстановка даты сама делала бы страницу изменённой (см. lastmod.py).
-    e.globals["lastmod_placeholder"] = LASTMOD_PLACEHOLDER
-    return e
-
-def render_html(template, lang, **context):
-    """Страница из шаблона, прошедшая типограф по правилам языка lang. Неразрывные
-    пробелы встают в готовую разметку до того, как с неё снимут отпечаток для
-    даты изменения."""
-    return typograph_html(template.render(**context), lang)
+    attach_google_categories(products)  # по русскому виду товара: до накладки перевода
+    return SiteData(site, content, prices, products)
 
 
-def og_image_path(slug):
-    """Превью страницы для мессенджеров: `og-<slug>.jpg`, иначе общая обложка.
-
-    Ссылку на услугу чаще всего пересылают в WhatsApp, и карточка должна
-    показывать именно эту процедуру, а не общий кадр салона."""
-    path = f"/assets/img/og-{slug}.jpg"
-    return path if (OUT / path.lstrip("/")).exists() else None
+def published_config(site):
+    """Боевая сборка: языки из locales, журнал читается и пишется в одно место."""
+    return BuildConfig(OUT, LASTMOD_PATH, LASTMOD_PATH, tuple(site["locales"]),
+                       site.get("base_path", "").rstrip("/"))
 
 
-def og_title(entry, site, locale):
-    """Заголовок карточки ссылки в мессенджере — из h1, а не из title.
-
-    Это разные задачи: title пишется под выдачу и несёт поисковый запрос,
-    а карточку в WhatsApp читает человек, которому ссылку прислали. Заголовок
-    страницы для него понятнее строки с перечислением ключей."""
-    heading = entry.get("h1") or entry["title"]
-    return locale.t("og.title", heading=heading, brand=site["brand"])
-
-
-def render_rich_text(text, contacts, place, routes, locale, prices_index=None):
-    """Финализирует HTML-текст страницы: подставляет URL мессенджеров вместо
-    плейсхолдеров {whatsapp}/{telegram}/{instagram} (единый источник — site.yml),
-    цены из прайса вместо {price:...} и переводит внутренние ссылки href="/<id>/"
-    в адреса языка страницы с base_path — чтобы они работали и на превью по подпути.
-    Ссылки связи в href получают метки для Метрики; place — где в странице стоит
-    текст (contacts.PLACES)."""
-    text = fill_contact_links(text, contacts, place)
-    tokens = {
-        "{whatsapp}": contacts["whatsapp_url"],
-        "{telegram}": contacts["telegram_url"],
-        "{instagram}": contacts["instagram_url"],
-    }
-    for token, url in tokens.items():
-        text = text.replace(token, url)
-    if prices_index:
-        text = render_prices(text, prices_index)
-    return routes.localize_links(locale, text)
-
-
-def render_faq_contacts(faq, contacts, routes, locale, prices_index=None):
-    """Ответы FAQ, готовые к выводу: те же подстановки, что и в остальном тексте."""
-    return [{"q": item["q"],
-             "a": render_rich_text(item["a"], contacts, FAQ_PLACE, routes, locale, prices_index)}
-            for item in faq]
-
-
-def render_tiles(tiles, contacts, routes, locale):
-    """Плитки с иконкой, готовые к выводу: в тексте плитки может стоять ссылка
-    на соседнюю страницу, и она переводится в адрес языка так же, как в FAQ."""
-    return [{**tile, "text": Markup(render_rich_text(tile["text"], contacts, TILE_PLACE,
-                                                     routes, locale))}
-            for tile in tiles]
+def preview_config(site):
+    """Черновик: языки из locales и preview_locales, журнал читается боевой,
+    а пишется рядом с черновиком — боевой журнал остаётся как был."""
+    codes = tuple(site["locales"]) + tuple(site["preview_locales"])
+    return BuildConfig(PREVIEW_DIR, LASTMOD_PATH, PREVIEW_JOURNAL, codes,
+                       site.get("base_path", "").rstrip("/"))
 
 
 def bind_routes(environment, routes, locale):
@@ -152,28 +148,47 @@ def bind_contacts(environment, contacts):
         contacts, channel, place, message)
 
 
-def main():
-    site, content, prices, products = load()
-    locale = load_locale(site["locales"][0])
-    e = env()
-    # Префикс пути для ссылок на ассеты/страницы: пусто на боевом домене (сайт в корне),
-    # "/th.neva.beauty" для превью на GitHub Pages по подпути проекта. SEO-URL (base_url) не трогает.
-    base_path = site.get("base_path", "").rstrip("/")
-    e.globals["base_path"] = base_path
-    prices_index = price_index(prices)  # цены для плейсхолдеров {price:...} в текстах
-    build_css_bundle(OUT)  # единый минифицированный bundle.min.css
-    e.globals["asset"] = lambda path: asset_url(base_path, path, OUT)  # после сборки bundle
-    # адаптивные картинки: ширины и sizes из images.py, один набор на разметку и preload
-    e.globals["srcset"] = lambda stem, slot: images.srcset(stem, slot, base_path)
-    e.globals["img_sizes"] = images.sizes
-    e.globals["img_width"] = images.width
-    e.globals["img_height"] = images.height
-    e.globals["card_image"] = images.related_stem
-    routes = Routes([locale], taxonomy.page_ids(content), site["base_url"],
-                    site["x_default_locale"], base_path)
-    bind_routes(e, routes, locale)
-    bind_locale(e, locale)
-    bind_contacts(e, site["contacts"])
+def bind_prices(environment, site, prices, locale):
+    """Цены «от N ฿» в шаблонах: на карточках услуг (считаем один раз на все страницы —
+    карточка одной услуги встречается и в разделе, и в «Смотрите также») и на карточках
+    «Частое» главной, где цена конкретной позиции показана той же формой, что в текстах."""
+    currency_sign = site["business"]["currency_sign"]
+    price_from_by_slug = {slug: price_from(sections, currency_sign, locale)
+                          for slug, sections in prices.items()}
+    environment.globals["price_from"] = price_from_by_slug.get
+    environment.globals["item_price"] = lambda slug, name: item_price_label(
+        prices, slug, name, currency_sign, locale)
+
+
+def make_env(locale, routes, cfg):
+    """Окружение Jinja одного языка: строки интерфейса и адреса берутся из языка."""
+    # Второй каталог — тексты языка (<код>/privacy.html.j2), которые подключает шаблон.
+    environment = Environment(loader=FileSystemLoader([TEMPLATES_DIR, cfg.locales_dir]),
+                              autoescape=select_autoescape(["html", "j2"]))
+    environment.filters["handle"] = social_handle
+    environment.filters["price"] = format_price
+    environment.tests["match"] = lambda s, pat: re.match(pat, s) is not None
+    environment.globals.update(
+        icon=icon, contact_marks=tracking_attrs, theme_color=THEME_COLOR,
+        base_path=cfg.base_path,
+        # Заглушка даты изменения: настоящую дату подставляет write_page уже в готовый
+        # HTML — иначе подстановка даты сама делала бы страницу изменённой (см. lastmod.py).
+        lastmod_placeholder=LASTMOD_PLACEHOLDER,
+        asset=lambda path: asset_url(cfg.base_path, path, cfg.out_dir),
+        # адаптивные картинки: ширины и sizes из images.py, один набор на разметку и preload
+        srcset=lambda stem, slot: images.srcset(stem, slot, cfg.base_path),
+        img_sizes=images.sizes, img_width=images.width, img_height=images.height,
+        card_image=images.related_stem, product_name=product_name)
+    bind_routes(environment, routes, locale)
+    bind_locale(environment, locale)
+    return environment
+
+
+def prepare_locale_data(data, locale, routes):
+    """Данные одного языка: собственная копия загруженных, дополненная адресами
+    разделов, связанными услугами, меню и раскрытыми текстами. Загруженные данные
+    остаются нетронутыми для следующего языка."""
+    site, content, prices, products = copy.deepcopy(tuple(data))
     taxonomy.enrich_categories(content, routes, locale)
     taxonomy.fill_related(content)
     site["nav"] = taxonomy.build_nav(content, routes, locale)
@@ -182,203 +197,98 @@ def main():
     # уходит в Organization.knowsAbout и собирается здесь, чтобы не разойтись
     # с составом сайта после добавления или снятия услуги.
     site["business"]["knows_about"] = [svc["title"] for svc in content["services"].values()]
-    languages = [locale.html_lang]  # языки сборки — в WebSite.inLanguage
-    base_schema = schema.render(site, languages)  # общий граф бизнеса — на всех страницах
-    # Журнал дат изменения: history — прошлая сборка, journal — текущая.
-    today = date.today().isoformat()
-    history, journal = lastmod_history(LASTMOD_PATH), {}
-    # «от N ฿» на карточках услуг — считаем один раз на все страницы,
-    # карточка одной услуги встречается и в разделе, и в «Смотрите также».
-    currency_sign = site["business"]["currency_sign"]
-    price_from_by_slug = {slug: price_from(sections, currency_sign, locale)
-                          for slug, sections in prices.items()}
-    e.globals["price_from"] = price_from_by_slug.get
-    # Цена конкретной позиции для карточек «Частое» на главной — той же формой,
-    # что и в текстах: «от N ฿», если у позиции есть строка дороже.
-    e.globals["item_price"] = lambda slug, name: item_price_label(
-        prices, slug, name, currency_sign, locale)
-    # главная
-    base_url = site["base_url"]
-    home = content["home"]
-    home_url = routes.url(locale, HOME)
-    # Список направлений: главная показывает пять разделов карточками, а в графе
-    # этого не было — из разметки не следовало, что у салона вообще есть разделы.
-    home_sections = schema.item_list_node(
-        locale.t("schema.sections_name", brand=site["brand_full"]),
-        [{"name": cat["title"], "url": routes.url(locale, cat["page_id"])}
-         for cat in content["categories"]],
-        home_url)
-    home_nodes = [schema.webpage_node(home_url, base_url, home["seo_title"],
-                                      home["seo_desc"], locale.html_lang,
-                                      image=base_url + "/assets/img/hero.webp",
-                                      main_entity_id=home_url + schema.ITEMLIST_ID,
-                                      date_modified=LASTMOD_PLACEHOLDER),
-                  home_sections]
-    home_faq = home.get("faq", [])
-    if home_faq:
-        home["faq"] = render_faq_contacts(home_faq, site["contacts"], routes, locale, prices_index)
-        home_nodes.append(schema.faq_node(home["faq"], home_url))
-    page = {"id": HOME, "url": routes.path(locale, HOME), "seo_title": home["seo_title"],
-            "seo_desc": home["seo_desc"], "og_title": home.get("og_title"),
-            "schema_json": schema.render(site, languages, home_nodes),
-            "hero_image": "/assets/img/hero.webp",  # LCP-элемент → preload в base.html.j2
-            "hero_stem": "hero", "hero_slot": "home_hero",
-            "og_image_alt": site["og_image"]["default_alt"],
-            "verification": locale.code == site["locales"][0]}
-    write_page(OUT/routes.out_file(locale, HOME), routes.path(locale, HOME),
-               render_html(e.get_template("home.html.j2"), locale.html_lang,
-        site=site, page=page, home=content["home"], categories=content["categories"],
-        prices=prices),
-        journal, history, today, locale)
-    # услуги
-    tpl = e.get_template("service.html.j2")
-    provider_ref = {"@id": base_url + "/" + schema.BUSINESS_ID}
-    area_name = site["business"]["address"]["locality"]
-    currency = site["business"].get("currency")
-    # Канал записи один на все услуги: записываются в мессенджер, номер тот же.
-    booking_channel = schema.booking_channel_node(
-        site["contacts"], site["business"]["telephone"], site["business"]["language"],
-        locale.t("schema.booking_channel"))
-    category_by_slug = {slug: cat for cat in content["categories"] for slug in cat["services"]}
-    for slug, svc in content["services"].items():
-        sections = prices.get(slug, [])
-        cat = category_by_slug[slug]
-        render_page_prices(svc, prices_index)
-        url = routes.url(locale, slug)
-        hero = base_url + f"/assets/img/{svc['hero_image']}.webp"
-        crumbs = [{"name": locale.t("nav.home"), "url": home_url}]
-        if cat["is_page"]:
-            crumbs.append({"name": cat["title"], "url": routes.url(locale, cat["page_id"])})
-        crumbs.append({"name": svc["title"], "url": url})
-        nodes = [
-            schema.webpage_node(url, base_url, svc["seo_title"], svc["seo_desc"],
-                                locale.html_lang, breadcrumb=True, image=hero,
-                                main_entity_id=url + schema.SERVICE_ID,
-                                date_modified=LASTMOD_PLACEHOLDER),
-            schema.breadcrumb_node(crumbs, url),
-            schema.service_node(
-                svc["title"], svc["intro"], provider_ref, area_name,
-                price_aggregate(sections, currency),
-                service_offer_catalog(locale.t("service.catalog_name", title=svc["title"]),
-                                      sections, currency, url),
-                page_url=url, image=hero, channel=booking_channel,
-                category=cat["title"]),
-        ]
-        for tiles_field in ("overview", "benefits"):
-            if svc.get(tiles_field):
-                svc[tiles_field] = render_tiles(svc[tiles_field], site["contacts"], routes, locale)
-        if svc.get("faq"):
-            svc["faq"] = render_faq_contacts(svc["faq"], site["contacts"], routes, locale,
-                                             prices_index)
-            nodes.append(schema.faq_node(svc["faq"], url))
-        page = {"id": slug, "url": routes.path(locale, slug), "seo_title": svc["seo_title"], "seo_desc": svc["seo_desc"],
-                "og_title": svc.get("og_title") or og_title(svc, site, locale),
-                "schema_json": schema.render(site, languages, nodes),
-                "hero_image": f"/assets/img/{svc['hero_image']}.webp",  # LCP → preload
-                "hero_stem": svc["hero_image"], "hero_slot": "service_hero",
-                "og_image": og_image_path(slug),
-                "og_image_alt": svc.get("image_alt") or locale.t(
-                    "og.image_alt", title=svc["title"], brand=site["brand_full"])}
-        write_page(OUT/routes.out_file(locale, slug), routes.path(locale, slug), render_html(tpl, locale.html_lang,
-            site=site, page=page, svc=svc, slug=slug, category=cat,
-            sections=price_view(sections), services=content["services"]),
-            journal, history, today, locale)
-    # категории (только группы с несколькими услугами)
-    cat_tpl = e.get_template("category.html.j2")
-    for cat in content["categories"]:
-        if not cat["is_page"]:
-            continue
-        render_page_prices(cat, prices_index)
-        url = routes.url(locale, cat["page_id"])
-        nodes = [
-            schema.webpage_node(url, base_url, cat["seo_title"], cat["seo_desc"],
-                                locale.html_lang, breadcrumb=True,
-                                image=base_url + f"/assets/img/{cat['image']}.webp",
-                                main_entity_id=url + schema.ITEMLIST_ID,
-                                date_modified=LASTMOD_PLACEHOLDER),
-            schema.breadcrumb_node([
-                {"name": locale.t("nav.home"), "url": home_url},
-                {"name": cat["title"], "url": url},
-            ], url),
-            schema.item_list_node(cat["title"], [
-                {"name": content["services"][slug]["title"],
-                 "url": routes.url(locale, slug), "service": True}
-                for slug in cat["services"]
-            ], url),
-        ]
-        if cat.get("faq"):
-            cat["faq"] = render_faq_contacts(cat["faq"], site["contacts"], routes, locale,
-                                             prices_index)
-            nodes.append(schema.faq_node(cat["faq"], url))
-        page = {"id": cat["page_id"], "url": cat["url"], "seo_title": cat["seo_title"], "seo_desc": cat["seo_desc"],
-                "og_title": cat.get("og_title") or og_title(cat, site, locale),
-                "schema_json": schema.render(site, languages, nodes),
-                "og_image": og_image_path(cat["slug"]),
-                "og_image_alt": cat.get("image_alt") or locale.t(
-                    "og.image_alt", title=cat["title"], brand=site["brand_full"])}
-        write_page(OUT/routes.out_file(locale, cat["page_id"]), cat["url"], render_html(cat_tpl, locale.html_lang,
-            site=site, page=page, cat=cat, services=content["services"],
-            categories=content["categories"]),
-            journal, history, today, locale)
-    # витрина товара — единственная страница сайта, где предлагают не услугу, а вещь
-    shop = products["page"]
-    url = routes.url(locale, SHOP)
-    items = product_items(products, base_url)
-    shop["faq"] = render_faq_contacts(shop["faq"], site["contacts"], routes, locale, prices_index)
-    nodes = [
-        schema.webpage_node(url, base_url, shop["seo_title"], shop["seo_desc"],
-                            locale.html_lang, breadcrumb=True, image=items[0]["image_url"],
-                            main_entity_id=url + schema.PRODUCTS_ID,
-                            date_modified=LASTMOD_PLACEHOLDER),
-        schema.breadcrumb_node([
-            {"name": locale.t("nav.home"), "url": home_url},
-            {"name": locale.t("nav.shop_title"), "url": url},
-        ], url),
-        schema.product_list_node(shop["h1"], items, currency, provider_ref, url,
-                                 region=site["business"]["address"]["country"]),
-        schema.faq_node(shop["faq"], url),
-    ]
-    shop_og = og_image_path(SHOP)
-    page = {"id": SHOP, "url": routes.path(locale, SHOP), "seo_title": shop["seo_title"], "seo_desc": shop["seo_desc"],
-            "og_title": og_title(shop, site, locale),
-            "schema_json": schema.render(site, languages, nodes),
-            "og_image": shop_og,
-            # Подпись только к своей карточке: без неё в разметку уходит общая
-            # обложка, и описывать её должен её собственный alt из site.yml.
-            "og_image_alt": locale.t("og.image_alt", title=shop["h1"], brand=site["brand_full"])
-            if shop_og else None}
-    write_page(OUT/routes.out_file(locale, SHOP), routes.path(locale, SHOP),
-               render_html(e.get_template("products.html.j2"), locale.html_lang,
-                   site=site, page=page, page_data=shop, brands=products["brands"],
-                   services=[{"slug": slug, "title": content["services"][slug]["title"]}
-                             for slug in shop["services"]]),
-               journal, history, today, locale)
-    # privacy (служебная — не индексируем; seo_desc нужен для превью ссылки в мессенджере)
-    page = {"id": PRIVACY, "url": routes.path(locale, PRIVACY), "seo_title": locale.t("privacy.seo_title", brand=site["brand"]),
-            "seo_desc": locale.t("privacy.seo_desc", brand=site["brand_full"]),
-            "schema_json": base_schema, "noindex": True}
-    write(OUT/routes.out_file(locale, PRIVACY), render_html(e.get_template("privacy.html.j2"), locale.html_lang, site=site, page=page))
-    # 404 (служебная — не индексируем)
-    page = {"id": NOT_FOUND, "url": routes.path(locale, NOT_FOUND), "seo_title": locale.t("not_found.seo_title", brand=site["brand"]),
-            "seo_desc": locale.t("not_found.seo_desc", brand=site["brand_full"]),
-            "schema_json": base_schema, "noindex": True}
-    write(OUT/routes.out_file(locale, NOT_FOUND), render_html(e.get_template("404.html.j2"), locale.html_lang, site=site, page=page))
-    # sitemap (собирается после страниц: дата берётся из отпечатка готового HTML)
-    category_ids = [cat["page_id"] for cat in content["categories"] if cat["is_page"]]
-    # /privacy/ и /404.html — noindex, в sitemap не включаем
-    page_ids = [HOME] + list(content["services"]) + category_ids + [SHOP]
-    urls = [routes.path(locale, page_id) for page_id in page_ids]
-    save_lastmod(journal, LASTMOD_PATH)
-    write(OUT/"sitemap.xml", build_sitemap(urls, base_url, journal))
-    # site.webmanifest — имя и иконка при добавлении на главный экран
-    write(OUT/"site.webmanifest", build_manifest(site, base_path, locale.url_prefix))
-    # llms.txt — выжимка сайта для ИИ-ассистентов
-    write(OUT/"llms.txt", build_llms(site, content, prices, products, locale, routes))
+    prepare_texts(site, content, products, locale, routes, price_index(prices))
+    return SiteData(site, content, prices, products)
+
+
+def make_routes(cfg, data, locales):
+    return Routes(locales, taxonomy.page_ids(data.content), data.site["base_url"],
+                  data.site["x_default_locale"], cfg.base_path)
+
+
+def build_locale(cfg, locale, data, routes):
+    """Страницы и блок llms.txt одного языка. Ничего не записывает: запись и журнал дат
+    — дело build_site."""
+    language = prepare_locale_data(data, locale, routes)
+    environment = make_env(locale, routes, cfg)
+    bind_contacts(environment, language.site["contacts"])
+    bind_prices(environment, language.site, language.prices, locale)
+    context = pages.BuildContext(
+        language.site, language.content, language.prices, language.products, locale, routes,
+        environment, [item.html_lang for item in routes.locales], cfg.out_dir)
+    return LocaleBuild(pages.build_all(context),
+                       build_llms(language.site, language.content, language.prices,
+                                  language.products, locale, routes))
+
+
+def write_pages(cfg, locale, routes, built_pages, journal):
+    """Индексируемые страницы получают дату из журнала, служебные пишутся как есть."""
+    for page in built_pages:
+        path = cfg.out_dir / routes.out_file(locale, page.page_id)
+        if page.indexable:
+            write_page(path, routes.path(locale, page.page_id), page.html,
+                       journal.entries, journal.history, journal.today, locale)
+        else:
+            write(path, page.html)
+
+
+def write_sitewide(cfg, site, urls, llms_blocks, journal):
+    """Файлы уровня сайта: sitemap (после страниц: дата берётся из отпечатка готового
+    HTML), llms.txt, ключ IndexNow, CNAME."""
+    save_lastmod(journal.entries, cfg.journal_path)
+    write(cfg.out_dir/"sitemap.xml", build_sitemap(urls, site["base_url"], journal.entries))
+    write(cfg.out_dir/"llms.txt", "\n".join(llms_blocks))
     # ключ IndexNow — файл в корне, без перевода строки: содержимое сверяется с ключом как есть
-    write(OUT/indexnow_key_file(site["indexnow_key"]), site["indexnow_key"])
+    write(cfg.out_dir/indexnow_key_file(site["indexnow_key"]), site["indexnow_key"])
     # CNAME — боевой домен для GitHub Pages. Кладём в артефакт, иначе workflow-деплой
     # каждый раз сбрасывает кастомный домен в настройках Pages. Хост берём из base_url.
-    write(OUT/"CNAME", urllib.parse.urlsplit(base_url).netloc + "\n")
+    write(cfg.out_dir/"CNAME", urllib.parse.urlsplit(site["base_url"]).netloc + "\n")
+
+
+def write_manifest(cfg, site, locale):
+    """Манифест языка — имя и иконка при добавлении на главный экран; лежит в префиксе языка."""
+    path = cfg.out_dir / locale.url_prefix.lstrip("/") / "site.webmanifest"
+    write(path, build_manifest(site, cfg.base_path, locale.url_prefix))
+
+
+def build_site(cfg):
+    """Собирает сайт в cfg.out_dir: статика и CSS-бандл кладутся до страниц (asset_url
+    хеширует файлы каталога), затем страницы каждого языка, затем файлы уровня сайта."""
+    data = load()
+    locales = [load_locale(code, cfg.locales_dir) for code in cfg.locale_codes]
+    routes = make_routes(cfg, data, locales)
+    copy_static(cfg.static_dir, cfg.out_dir)
+    build_css_bundle(cfg.out_dir)
+    cfg.journal_path.parent.mkdir(parents=True, exist_ok=True)
+    journal = Journal(lastmod_history(cfg.history_path), {}, date.today().isoformat())
+    urls, llms_blocks = [], []
+    for locale in locales:
+        built = build_locale(cfg, locale, data, routes)
+        write_pages(cfg, locale, routes, built.pages, journal)
+        write_manifest(cfg, data.site, locale)
+        urls += [routes.path(locale, page.page_id) for page in built.pages if page.indexable]
+        llms_blocks.append(built.llms)
+    write_sitewide(cfg, data.site, urls, llms_blocks, journal)
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="Сборка сайта th.neva.beauty")
+    parser.add_argument("--preview", action="store_true",
+                        help="собрать черновик (locales + preview_locales) в .preview/, "
+                             "боевую папку и журнал дат не трогать")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    site = load().site
+    if not args.preview:
+        build_site(published_config(site))
+        return
+    cfg = preview_config(site)
+    shutil.rmtree(cfg.out_dir, ignore_errors=True)
+    build_site(cfg)
+    print(f"Черновик собран. Просмотр: python -m http.server -d {shlex.quote(str(cfg.out_dir))}")
 
 if __name__ == "__main__":
     main()

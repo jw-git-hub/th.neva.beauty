@@ -9,10 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
-import taxonomy
 from llms import build_llms, markdown_links, uncapitalize
 from locales import load_locale
-from price_tokens import price_index, render_page_prices
 from routes import SHOP, Routes
 
 BASE = "https://th.neva.beauty"
@@ -87,16 +85,11 @@ def llms_of(content=CONTENT, products=None):
 
 def prepared_published_data():
     """Данные сборки в том виде, в каком их видит build_llms при настоящей сборке."""
-    site, content, prices, products = build.load()
-    locale = load_locale(site["locales"][0])
-    routes = Routes([locale], taxonomy.page_ids(content), site["base_url"],
-                    site["x_default_locale"], site.get("base_path", ""))
-    taxonomy.enrich_categories(content, routes, locale)
-    index = price_index(prices)
-    for entry in [*content["services"].values(), *content["categories"]]:
-        render_page_prices(entry, index)
-    content["home"]["faq"] = build.render_faq_contacts(
-        content["home"]["faq"], site["contacts"], routes, locale, index)
+    data = build.load()
+    locale = load_locale(data.site["locales"][0])
+    cfg = build.published_config(data.site)
+    routes = build.make_routes(cfg, data, [locale])
+    site, content, prices, products = build.prepare_locale_data(data, locale, routes)
     return site, content, prices, products, locale, routes
 
 

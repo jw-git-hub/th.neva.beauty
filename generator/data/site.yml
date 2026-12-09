@@ -93,3 +93,7 @@ business:
 locales: [ru]
 # Язык для hreflang="x-default" (страница «для всех остальных»). Пока язык один, это он.
 x_default_locale: ru
+# Языки-черновики: собираются только командой `python generator/build.py --preview`
+# в .preview/th.neva.beauty/ и в публикацию (locales) не попадают. Пусто — черновик
+# совпадает с боевым сайтом.
+preview_locales: []

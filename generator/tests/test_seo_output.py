@@ -9,8 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from build import og_title
 from locales import load_locale
+from pages import og_title
 from price_display import price_span
 from price_tokens import price_index
 

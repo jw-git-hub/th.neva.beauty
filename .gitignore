@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.preview/
 .DS_Store
 
 # внутреннее, не для публикации
