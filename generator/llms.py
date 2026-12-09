@@ -16,8 +16,7 @@
 """
 import re
 
-from price_display import price_span, price_with_note
-from pricing import format_price
+from price_display import price_span, price_with_note, shown_price
 from routes import HOME, SHOP
 from shop import product_items, product_span
 
@@ -108,7 +107,8 @@ def _shop_lines(products, site, locale, routes):
     for brand in products["brands"]:
         lines += ["", t("llms.shop_brand", brand=brand["name"])]
         lines += [t("llms.product", title=item["title"], volume=item["volume"],
-                    price=format_price(item["price"]), kind=item["kind"], desc=item["desc"])
+                    price=shown_price(item["price"], locale), kind=item["kind"],
+                    desc=item["desc"])
                   for item in brand["products"]]
     return lines
 

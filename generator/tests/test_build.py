@@ -7,6 +7,7 @@
 опубликованный сайт и журнал тесты только читают.
 """
 import copy
+import dataclasses
 import hashlib
 import json
 import re
@@ -15,14 +16,14 @@ import sys
 from pathlib import Path
 
 import pytest
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
 from lastmod import LASTMOD_PATH
-from locales import LOCALES_DIR, load_locale
+from locales import load_locale
 from sitewide import build_css_bundle, copy_static
+from tests.pseudo_translation import copy_locales, write_pseudo_locale
 
 PUBLISHED = build.OUT
 STUB_CODE = "xx"
@@ -49,24 +50,21 @@ def contents(directory):
 
 
 def make_config(tmp_path, name="site", **overrides):
-    """Сборка в tmp_path: журнал читается из копии боевого, пишется рядом."""
+    """Боевая сборка в tmp_path: языки и base_path берутся из site.yml (published_config),
+    журнал читается из копии боевого и пишется рядом."""
     history = tmp_path / f"{name}-history.json"
     shutil.copy(LASTMOD_PATH, history)
-    settings = dict(out_dir=tmp_path / name, history_path=history,
-                    journal_path=tmp_path / f"{name}-journal.json", locale_codes=("ru",))
-    return build.BuildConfig(**{**settings, **overrides})
+    published = build.published_config(build.load().site)
+    return dataclasses.replace(published, out_dir=tmp_path / name, history_path=history,
+                               journal_path=tmp_path / f"{name}-journal.json", **overrides)
 
 
 def make_locales_dir(tmp_path):
-    """Каталог языков с заглушкой второго языка: ru как есть и xx — его копия
-    с другими кодами. Файлы под generator/data/locales/ тест не создаёт."""
-    directory = tmp_path / "locales"
-    shutil.copytree(LOCALES_DIR, directory)
-    stub = yaml.safe_load((LOCALES_DIR / "ru.yml").read_text(encoding="utf-8"))
-    stub.update(code=STUB_CODE, html_lang=STUB_CODE, og_locale="xx_XX", url_prefix=f"/{STUB_CODE}")
-    (directory / f"{STUB_CODE}.yml").write_text(
-        yaml.safe_dump(stub, allow_unicode=True), encoding="utf-8")
-    (directory / STUB_CODE).mkdir()
+    """Каталог языков с заглушкой второго языка: ru как есть и xx — полный псевдоперевод
+    (tests/pseudo_translation.py) с другими кодами. Файлы под generator/data/locales/
+    тест не создаёт."""
+    directory = write_pseudo_locale(copy_locales(tmp_path), build.load(), code=STUB_CODE,
+                                    html_lang=STUB_CODE, og_locale="xx_XX")
     (directory / STUB_CODE / "privacy.html.j2").write_text(STUB_PRIVACY_MARK, encoding="utf-8")
     return directory
 

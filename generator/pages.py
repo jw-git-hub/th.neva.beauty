@@ -182,7 +182,7 @@ def build_service(ctx, slug):
     sections = ctx.prices.get(slug, [])
     page = _service_page(ctx, slug, svc, _service_nodes(ctx, slug, svc, cat, sections))
     return ctx.render("service.html.j2", site=ctx.site, page=page, svc=svc, slug=slug,
-                      category=cat, sections=price_view(sections),
+                      category=cat, sections=price_view(sections, ctx.locale),
                       services=ctx.content["services"])
 
 

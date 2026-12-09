@@ -10,7 +10,7 @@
 язык получает собственную копию загруженных данных: язык не видит текстов, которые
 раскрыл предыдущий.
 """
-import argparse, copy, json, re, shlex, shutil, urllib.parse, yaml
+import argparse, json, re, shlex, shutil, urllib.parse, yaml
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -18,15 +18,14 @@ from typing import NamedTuple
 
 from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-import images, pages, taxonomy
+import images, pages, taxonomy, translation
 from contacts import contact_link, tracking_attrs
 from lastmod import (LASTMOD_PATH, LASTMOD_PLACEHOLDER, build_sitemap, lastmod_history,
                      save_lastmod, write_page)
 from llms import build_llms
-from locales import LOCALES_DIR, load_locale
-from price_display import item_price_label, price_from
+from locales import LOCALES_DIR, load_locale, localized_site
+from price_display import item_display_name, item_price_label, price_from, shown_price
 from price_tokens import price_index
-from pricing import format_price
 from rich_text import prepare_texts
 from routes import SHOP, Routes
 from shop import attach_google_categories, product_name
@@ -148,16 +147,20 @@ def bind_contacts(environment, contacts):
         contacts, channel, place, message)
 
 
-def bind_prices(environment, site, prices, locale):
+def bind_prices(environment, site, master_prices, prices, locale):
     """Цены «от N ฿» в шаблонах: на карточках услуг (считаем один раз на все страницы —
     карточка одной услуги встречается и в разделе, и в «Смотрите также») и на карточках
-    «Частое» главной, где цена конкретной позиции показана той же формой, что в текстах."""
+    «Частое» главной, где цена конкретной позиции показана той же формой, что в текстах.
+    Позицию карточки ищут по её русскому названию (popular[].name), поэтому цену берут
+    из прайса мастера, а название для показа — из прайса языка (prices)."""
     currency_sign = site["business"]["currency_sign"]
     price_from_by_slug = {slug: price_from(sections, currency_sign, locale)
-                          for slug, sections in prices.items()}
+                          for slug, sections in master_prices.items()}
     environment.globals["price_from"] = price_from_by_slug.get
     environment.globals["item_price"] = lambda slug, name: item_price_label(
-        prices, slug, name, currency_sign, locale)
+        master_prices, slug, name, currency_sign, locale)
+    environment.globals["item_name"] = lambda slug, name: item_display_name(
+        master_prices, prices, slug, name)
 
 
 def make_env(locale, routes, cfg):
@@ -166,7 +169,7 @@ def make_env(locale, routes, cfg):
     environment = Environment(loader=FileSystemLoader([TEMPLATES_DIR, cfg.locales_dir]),
                               autoescape=select_autoescape(["html", "j2"]))
     environment.filters["handle"] = social_handle
-    environment.filters["price"] = format_price
+    environment.filters["price"] = lambda price: shown_price(price, locale)
     environment.tests["match"] = lambda s, pat: re.match(pat, s) is not None
     environment.globals.update(
         icon=icon, contact_marks=tracking_attrs, theme_color=THEME_COLOR,
@@ -184,11 +187,14 @@ def make_env(locale, routes, cfg):
     return environment
 
 
-def prepare_locale_data(data, locale, routes):
-    """Данные одного языка: собственная копия загруженных, дополненная адресами
-    разделов, связанными услугами, меню и раскрытыми текстами. Загруженные данные
-    остаются нетронутыми для следующего языка."""
-    site, content, prices, products = copy.deepcopy(tuple(data))
+def prepare_locale_data(data, locale, routes, locales_dir=LOCALES_DIR):
+    """Данные одного языка: собственная копия загруженных (для неосновного языка — с
+    накладкой перевода), дополненная адресами разделов, связанными услугами, меню
+    и раскрытыми текстами. Загруженные данные остаются нетронутыми для следующего языка.
+    Цены в текстах ({price:слаг:позиция}) ищутся по русским названиям мастера: переводчик
+    сохраняет плейсхолдеры как есть."""
+    site, content, prices, products = translation.prepare(
+        locale, routes.locales[0], data, locales_dir)
     taxonomy.enrich_categories(content, routes, locale)
     taxonomy.fill_related(content)
     site["nav"] = taxonomy.build_nav(content, routes, locale)
@@ -197,7 +203,7 @@ def prepare_locale_data(data, locale, routes):
     # уходит в Organization.knowsAbout и собирается здесь, чтобы не разойтись
     # с составом сайта после добавления или снятия услуги.
     site["business"]["knows_about"] = [svc["title"] for svc in content["services"].values()]
-    prepare_texts(site, content, products, locale, routes, price_index(prices))
+    prepare_texts(site, content, products, locale, routes, price_index(data.prices, locale))
     return SiteData(site, content, prices, products)
 
 
@@ -209,10 +215,10 @@ def make_routes(cfg, data, locales):
 def build_locale(cfg, locale, data, routes):
     """Страницы и блок llms.txt одного языка. Ничего не записывает: запись и журнал дат
     — дело build_site."""
-    language = prepare_locale_data(data, locale, routes)
+    language = prepare_locale_data(data, locale, routes, cfg.locales_dir)
     environment = make_env(locale, routes, cfg)
     bind_contacts(environment, language.site["contacts"])
-    bind_prices(environment, language.site, language.prices, locale)
+    bind_prices(environment, language.site, data.prices, language.prices, locale)
     context = pages.BuildContext(
         language.site, language.content, language.prices, language.products, locale, routes,
         environment, [item.html_lang for item in routes.locales], cfg.out_dir)
@@ -246,7 +252,8 @@ def write_sitewide(cfg, site, urls, llms_blocks, journal):
 
 
 def write_manifest(cfg, site, locale):
-    """Манифест языка — имя и иконка при добавлении на главный экран; лежит в префиксе языка."""
+    """Манифест языка — имя и иконка при добавлении на главный экран; лежит в префиксе языка.
+    site — site.yml языка (localized_site): слоган в имени манифеста на языке страниц."""
     path = cfg.out_dir / locale.url_prefix.lstrip("/") / "site.webmanifest"
     write(path, build_manifest(site, cfg.base_path, locale.url_prefix))
 
@@ -265,7 +272,7 @@ def build_site(cfg):
     for locale in locales:
         built = build_locale(cfg, locale, data, routes)
         write_pages(cfg, locale, routes, built.pages, journal)
-        write_manifest(cfg, data.site, locale)
+        write_manifest(cfg, localized_site(data.site, locale), locale)
         urls += [routes.path(locale, page.page_id) for page in built.pages if page.indexable]
         llms_blocks.append(built.llms)
     write_sitewide(cfg, data.site, urls, llms_blocks, journal)

@@ -55,18 +55,19 @@ NAME_QUALIFIER_SEP = " - "
 PROMO_PREFIX = "Акция"
 
 
-def price_name_parts(name):
+def price_name_parts(name, promo_prefix=PROMO_PREFIX):
     """Название позиции как «услуга + уточнение цены».
 
     В выгрузке Tilda модификатор приклеен к названию дефисом: «Женская -
     Длинные / густые волосы», «Тату - 3x5 см». Это не разные услуги, а варианты
     одной, и читаться они должны строкой меню, а не строкой базы. Отдельный
     случай — префикс «Акция»: там уточнением идёт сама услуга, а слово
-    «Акция» работает меткой."""
+    «Акция» работает меткой. У переведённого названия метка — слово языка
+    (ui.price.promo), его и передают в promo_prefix."""
     head, sep, tail = name.partition(NAME_QUALIFIER_SEP)
     if not sep:
         return {"name": name, "note": "", "promo": False}
-    if head == PROMO_PREFIX:
+    if head == promo_prefix:
         return {"name": tail, "note": "", "promo": True}
     return {"name": head, "note": tail, "promo": False}
 
@@ -84,6 +85,12 @@ def price_values(price):
     return [int(re.sub(r"\D", "", m)) for m in _PRICE_NUMBER_RE.findall(text)]
 
 
+def is_from_price(price):
+    """Цена вида «от 2500 ฿». Метка «от» — слово данных мастера (FROM_MARK): ищется
+    только в русской строке прайса, переведённые строки её не несут."""
+    return price.strip().lower().startswith(FROM_MARK)
+
+
 def price_offer(price):
     """Цена одной позиции прайса как предложение, или None, если она им не является.
 
@@ -95,7 +102,7 @@ def price_offer(price):
         return None
     if len(values) > 1:
         return {"min": values[0], "max": values[-1]}
-    if price.strip().lower().startswith(FROM_MARK):
+    if is_from_price(price):
         return {"min": values[0]}
     return {"price": values[0]}
 

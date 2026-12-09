@@ -1,0 +1,117 @@
+"""Накладка перевода на русский мастер: content.yml и products.yml.
+
+Образец — overlay vn.neva.beauty.
+Отличия th: список переводимых полей задаётся параметром fields — у страниц (CONTENT_FIELDS)
+и у витрины (PRODUCT_FIELDS) он свой, а не одной константой; пустая строка мастера
+допускает пустой перевод; source_strings (тексты для замка перевода) не перенесён — замок
+и автотест пар относятся к этапу 5.
+
+Перевод хранит только переводимые поля и повторяет пути мастера. Всё остальное —
+идентификаторы, картинки, состав разделов, ключи позиций прайса — берётся из мастера,
+поэтому структура языков не может разойтись. Проблемы собираются все сразу: список
+целиком — это задание на перевод, чинить по одной ошибке за сборку нельзя.
+
+Поле мастера, которое видно на странице, но не попало в список, — находка: страница
+осталась бы с русским текстом. Сверка списков с настоящими файлами — tests/test_overlay.py.
+"""
+import copy
+
+# Поля content.yml, которые видит посетитель. Из мастера без перевода остаются slug,
+# services, related, icon, image, hero_image, popular[].name (ключ позиции прайса: цена
+# ищется по нему, а на карточке стоит название позиции из прайса языка) и category
+# (taxonomy перезаписывает его названием раздела).
+CONTENT_FIELDS = (
+    "seo_title", "seo_desc", "og_title", "title", "h1", "nav_label", "intro", "booking_title",
+    "hero_kicker", "hero_title_lines", "hero_sub", "hero_image_alt", "image_alt", "about_lead",
+    "benefits_title", "overview_title", "overview_note", "price_title", "price_note",
+    "duration", "sun", "included", "course", "effect", "q", "a", "text", "label", "columns",
+    "cells", "llms_description",
+)
+# Поля products.yml. Из мастера без перевода остаются slug, services, icon, image, name
+# (бренд), volume, price, source — торговые названия, числа и адреса.
+PRODUCT_FIELDS = (
+    "seo_title", "seo_desc", "h1", "intro", "booking_title", "booking_lead", "booking_eyebrow",
+    "booking_rule", "steps_title", "services_title", "faq_title", "title", "text", "q", "a",
+    "heading", "lead", "kind", "desc", "image_alt",
+)
+
+
+def _join(path, key):
+    return f"{path}.{key}" if path else str(key)
+
+
+def is_container(value):
+    """Словарь или непустой список словарей: внутрь накладка заходит по той же форме."""
+    return isinstance(value, dict) or (
+        isinstance(value, list) and bool(value) and all(isinstance(item, dict) for item in value))
+
+
+def _is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _leaf_problem(source, translation, path):
+    if isinstance(source, list):
+        if isinstance(translation, list) and translation and all(map(_is_text, translation)):
+            return None
+        return f"{path}: перевод должен быть непустым списком строк"
+    if source == "" and translation == "":
+        return None
+    return None if _is_text(translation) else f"{path}: перевод должен быть непустой строкой"
+
+
+def _merge_leaf(source, overlay, key, path, problems):
+    if key not in overlay:
+        problems.append(f"{path}: нет перевода")
+        return copy.deepcopy(source)
+    problem = _leaf_problem(source, overlay[key], path)
+    if problem:
+        problems.append(problem)
+        return copy.deepcopy(source)
+    return copy.deepcopy(overlay[key])
+
+
+def _merge_field(key, value, overlay, path, problems, fields):
+    if key in fields:
+        return _merge_leaf(value, overlay, key, path, problems)
+    if is_container(value):
+        return _merge_node(value, overlay.get(key), path, problems, fields)
+    if key in overlay:
+        problems.append(f"{path}: поле не переводится, в переводе его быть не должно")
+    return copy.deepcopy(value)
+
+
+def _merge_dict(master, overlay, path, problems, fields):
+    if not isinstance(overlay, dict):
+        if overlay is not None:
+            problems.append(f"{path}: в переводе должен быть словарь")
+        overlay = {}
+    problems += [f"{_join(path, key)}: лишний ключ — в мастере его нет"
+                 for key in sorted(set(overlay) - set(master), key=str)]
+    return {key: _merge_field(key, value, overlay, _join(path, key), problems, fields)
+            for key, value in master.items()}
+
+
+def _merge_list(master, overlay, path, problems, fields):
+    if overlay is None:
+        overlay = [None] * len(master)
+    elif not isinstance(overlay, list) or len(overlay) != len(master):
+        size = len(overlay) if isinstance(overlay, list) else "не список"
+        problems.append(f"{path}: в мастере {len(master)} элементов, в переводе {size}")
+        return copy.deepcopy(master)  # элементы без пары не разбираются: проблема уже названа
+    return [_merge_node(item, patch, f"{path}[{index}]", problems, fields)
+            for index, (item, patch) in enumerate(zip(master, overlay))]
+
+
+def _merge_node(master, overlay, path, problems, fields):
+    if isinstance(master, list):
+        return _merge_list(master, overlay, path, problems, fields)
+    return _merge_dict(master, overlay, path, problems, fields)
+
+
+def merge_translation(master, overlay, fields):
+    """Мастер + накладка → (тексты языка, все проблемы перевода). Мастер не меняется.
+    fields — переводимые поля этого мастера (CONTENT_FIELDS или PRODUCT_FIELDS)."""
+    problems = []
+    merged = _merge_node(master, overlay, "", problems, fields)
+    return merged, problems

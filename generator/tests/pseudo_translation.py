@@ -1,0 +1,122 @@
+"""Псевдоперевод для тестов: «EN » и латиница вместо каждой русской строки.
+
+Образец — pseudo_translation vn.neva.beauty.
+Отличия th: русские буквы заменяются латинскими (транслитерация), поэтому любая
+кириллица, оставшаяся на странице языка, — непереведённая строка, а не результат
+псевдоперевода; накладка пишется и для витрины (products.yml), прайс получает словарь
+цен-слов, строки интерфейса переводятся целиком. Подстановки {…} и теги внутри строк
+не трогаются: по ним сборка находит цены и ссылки.
+
+Псевдоязык живёт только во временном каталоге теста: настоящего английского в
+generator/data/locales/ нет.
+"""
+import re
+import shutil
+
+import yaml
+
+import overlay
+import price_translation as pt
+from locales import LOCALES_DIR, SITE_LOCATION_FIELDS, SITE_OG_FIELDS, SITE_TEXT_FIELDS
+from pricing import NAME_QUALIFIER_SEP
+
+PREFIX = "EN "
+FROM_PHRASE = "from {price}"
+PRIVACY_TEXT = "<p>EN privacy</p>"
+ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"]
+CONTENT_FILE, PRODUCTS_FILE, PRICES_FILE = "content.yml", "products.yml", "prices.yml"
+PRIVACY_FILE = "privacy.html.j2"
+
+_LETTERS = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh",
+    "з": "z", "и": "i", "й": "j", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o",
+    "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "c",
+    "ч": "ch", "ш": "sh", "щ": "shh", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "ju",
+    "я": "ja"}
+_TRANSLITERATION = str.maketrans(
+    {**_LETTERS, **{letter.upper(): latin.capitalize() for letter, latin in _LETTERS.items()}})
+# Теги и подстановки ({price:…}, {whatsapp}, {title}) остаются как есть.
+_KEEP_RE = re.compile(r"(<[^>]*>|\{[^}]*\})")
+
+
+def pseudo_text(text):
+    """«EN » + текст латиницей; пустая строка остаётся пустой."""
+    if not text:
+        return text
+    chunks = _KEEP_RE.split(text)
+    return PREFIX + "".join(chunk if index % 2 else chunk.translate(_TRANSLITERATION)
+                            for index, chunk in enumerate(chunks))
+
+
+def _pseudo_leaf(value):
+    return [pseudo_text(line) for line in value] if isinstance(value, list) else pseudo_text(value)
+
+
+def pseudo_overlay(node, fields):
+    """Накладка той же формы, что мастер: только переводимые поля."""
+    if isinstance(node, list):
+        return [pseudo_overlay(item, fields) for item in node]
+    result = {}
+    for key, value in node.items():
+        if key in fields:
+            result[key] = _pseudo_leaf(value)
+        elif overlay.is_container(value):
+            result[key] = pseudo_overlay(value, fields)
+    return result
+
+
+def pseudo_prices(prices):
+    """Словарь прайса: каждая строка, которой нужен перевод, получает псевдоперевод."""
+    catalog = {kind: {} for kind in pt.KINDS}
+    for _, kind, key in pt.required_keys(prices):
+        catalog[kind][key] = pseudo_text(key).replace(NAME_QUALIFIER_SEP, " — ")
+    return catalog
+
+
+def pseudo_site(site):
+    """Переопределения site.yml для языка: «EN » перед каждой строкой, которую язык переводит."""
+    result = {field: pseudo_text(site[field]) for field in SITE_TEXT_FIELDS}
+    result["locations"] = [{field: pseudo_text(place[field]) for field in SITE_LOCATION_FIELDS}
+                           for place in site["locations"]]
+    result["og_image"] = {field: pseudo_text(site["og_image"][field]) for field in SITE_OG_FIELDS}
+    return result
+
+
+def pseudo_ui(tree):
+    """Строки интерфейса: каждая строка псевдопереведена, вложенность та же."""
+    return {key: pseudo_ui(value) if isinstance(value, dict) else pseudo_text(value)
+            for key, value in tree.items()}
+
+
+def pseudo_locale_file(code, html_lang, og_locale, site):
+    """Файл языка data/locales/<код>.yml: русский файл с чужими кодами, строками и слоганом."""
+    russian = yaml.safe_load((LOCALES_DIR / "ru.yml").read_text(encoding="utf-8"))
+    ui = pseudo_ui(russian["ui"])
+    ui["price"]["from"] = FROM_PHRASE
+    return {"code": code, "html_lang": html_lang, "og_locale": og_locale,
+            "url_prefix": f"/{code}", "months": ENGLISH_MONTHS, "plural_rule": "english",
+            "ui": ui, "site": pseudo_site(site)}
+
+
+def _dump(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def write_pseudo_locale(directory, data, code="en", html_lang="en", og_locale="en_GB"):
+    """Кладёт в каталог языков полный псевдоперевод: файл языка, накладки текстов и витрины,
+    словарь прайса и политику. Возвращает каталог для BuildConfig.locales_dir."""
+    _dump(directory / f"{code}.yml", pseudo_locale_file(code, html_lang, og_locale, data.site))
+    _dump(directory / code / CONTENT_FILE, pseudo_overlay(data.content, overlay.CONTENT_FIELDS))
+    _dump(directory / code / PRODUCTS_FILE, pseudo_overlay(data.products, overlay.PRODUCT_FIELDS))
+    _dump(directory / code / PRICES_FILE, pseudo_prices(data.prices))
+    (directory / code / PRIVACY_FILE).write_text(PRIVACY_TEXT, encoding="utf-8")
+    return directory
+
+
+def copy_locales(tmp_path):
+    """Копия каталога языков в tmp_path: ru как есть, к нему дописываются псевдоязыки."""
+    directory = tmp_path / "locales"
+    shutil.copytree(LOCALES_DIR, directory)
+    return directory

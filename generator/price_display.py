@@ -4,11 +4,23 @@
 слова вокруг цены берутся из языка (Locale.format_from), поэтому модуль не знает,
 как «от» звучит на конкретном языке.
 """
-from pricing import (FROM_MARK, NBSP, format_price, item_offer, offer_bounds,
+from pricing import (FROM_MARK, NBSP, format_price, is_from_price, item_offer, offer_bounds,
                      open_ended, price_catalog, price_name_parts, price_offer)
 
 
-def price_view(sections):
+def shown_price(price, locale):
+    """Цена позиции строкой для страницы: «2500 ฿», «300–35 000 ฿», «от 4000 ฿».
+
+    «от» читается только в русской строке прайса, которую сборка языку не переводит:
+    слово для открытой цены берёт Locale.format_from — то же, что у price_from и
+    price_span, поэтому на языке без «от» его в странице нет."""
+    formatted = format_price(price)
+    if not is_from_price(formatted):
+        return formatted
+    return locale.format_from(formatted[len(FROM_MARK):].strip())
+
+
+def price_view(sections, locale):
     """Разделы прайса в виде для показа — исходные данные не меняются.
 
     Флаг combo несут разделы из сетов — «Подмышки + глубокое бикини». Строкой
@@ -18,8 +30,8 @@ def price_view(sections):
     return [{
         "section": sec["section"],
         "combo": bool(sec.get("combo")),
-        "items": [dict(price_name_parts(item["name"]),
-                       desc=item["desc"], price=format_price(item["price"]))
+        "items": [dict(price_name_parts(item["name"], locale.t("price.promo")),
+                       desc=item["desc"], price=shown_price(item["price"], locale))
                   for item in sec["items"]],
     } for sec in sections]
 
@@ -92,10 +104,23 @@ def item_price_label(prices, slug, name, currency_sign, locale):
     for section in sections:
         for item in section["items"]:
             if item["name"] == name:
-                price = format_price(item["price"])
-                if not price.lower().startswith(FROM_MARK) and pricier_variant(sections, name):
+                price = shown_price(item["price"], locale)
+                if not is_from_price(item["price"]) and pricier_variant(sections, name):
                     price = locale.format_from(price)
                 return price.replace(" ", NBSP)
+    raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
+
+
+def item_display_name(master_prices, prices, slug, name):
+    """Название позиции прайса на языке страницы.
+
+    Карточка «Частое» названа русским названием позиции мастера (popular[].name: по нему
+    ищется цена), а показывает название из прайса языка — прайсы мастера и языка идут
+    в одном порядке разделов и позиций."""
+    for master_section, section in zip(master_prices.get(slug, []), prices.get(slug, [])):
+        for master_item, item in zip(master_section["items"], section["items"]):
+            if master_item["name"] == name:
+                return item["name"]
     raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
 
 

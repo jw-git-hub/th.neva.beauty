@@ -66,7 +66,7 @@
     <a class="popular-card card" href="{{ href(p.slug) }}">
       <span class="popular-card__info">
         <span class="popular-card__cat">{{ p.label }}</span>
-        <span class="popular-card__name">{{ p.name }}</span>
+        <span class="popular-card__name">{{ item_name(p.slug, p.name) }}</span>
       </span>
       <span class="popular-card__price">{{ item_price(p.slug, p.name) }}</span>
     </a>

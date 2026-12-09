@@ -8,6 +8,7 @@
 """
 import json
 import re
+from dataclasses import replace
 import sys
 from pathlib import Path
 
@@ -124,3 +125,9 @@ def test_texts_never_call_a_tiered_price_exact():
             unhedged.append(f"{path}: {slug}::{name}")
     assert not unhedged, "сумма названа точной, хотя в прайсе есть строка дороже: " + \
         "; ".join(unhedged)
+
+
+def test_item_label_of_an_open_ended_price_follows_the_locale_phrase():
+    english = replace(LOCALE, ui={**LOCALE.ui, "price.from": "from {price}"})
+    label = item_price_label(PRICES, "tokio-inkarami", "Короткие волосы", "฿", english)
+    assert label == f"from{NBSP}4000{NBSP}฿"

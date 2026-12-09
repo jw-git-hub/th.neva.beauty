@@ -5,7 +5,7 @@
 """
 import re
 
-from pricing import format_price
+from price_display import shown_price
 
 # Цена позиции прайса прямо в тексте: {price:слаг-услуги:Точное название позиции}.
 # Цифры в content.yml не дублируются — их подставляет сборка из prices.json,
@@ -19,13 +19,16 @@ _PRICE_TOKEN_RE = re.compile(r"\{price:([a-z0-9-]+):([^}|]+)(?:\|([^}]+))?\}")
 AMBIGUOUS_PRICE = None  # название позиции встречается у услуги дважды — цену не выбрать
 
 
-def price_index(prices):
+def price_index(prices, locale):
     """Указатель «слаг услуги + название позиции → цена строкой» по всему прайсу.
 
     Одно название в двух секциях прайса (зоны РФ-лифтинга у Morpheus 8 и Scarlet S,
     чистка спины для женщин и мужчин) — цены разные, и выбрать за автора текста
     нельзя. Такой ключ помечается и роняет сборку при обращении к нему, а адресовать
-    строку можно уточнённым ключом «название + секция» или «название + подпись»."""
+    строку можно уточнённым ключом «название + секция» или «название + подпись».
+
+    Прайс здесь — русский мастер: плейсхолдеры в переводе несут русские названия позиций.
+    Слово «от» открытой цены берётся из языка страницы (locale)."""
     index = {}
     for slug, sections in prices.items():
         for section in sections:
@@ -36,7 +39,7 @@ def price_index(prices):
                         keys.append((slug, item["name"], qualifier))
                 # Та же типографика, что в таблице: иначе одна сумма выглядит
                 # «30 000 ฿» в прайсе и «30000 ฿» в тексте на той же странице.
-                price = format_price(item["price"])
+                price = shown_price(item["price"], locale)
                 for key in keys:
                     index[key] = AMBIGUOUS_PRICE if key in index else price
     return index

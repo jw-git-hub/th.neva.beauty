@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from locales import load_locale, parse_locale
-from price_display import price_from, price_view
+from price_display import price_from, price_view, shown_price
 from pricing import format_price, price_name_parts
 
 NBSP = " "
@@ -78,14 +78,14 @@ SECTIONS = [
 
 
 def test_view_splits_name_and_formats_price():
-    view = price_view(SECTIONS)
+    view = price_view(SECTIONS, LOCALE)
     assert view[0]["items"][0] == {
         "name": "Тату", "note": "3x5 см", "promo": False, "desc": "", "price": "2500 ฿"}
     assert view[0]["items"][1]["price"] == f"15{NBSP}000 ฿"
 
 
 def test_view_keeps_source_untouched():
-    price_view(SECTIONS)
+    price_view(SECTIONS, LOCALE)
     assert SECTIONS[0]["items"][0]["name"] == "Тату - 3x5 см"
 
 
@@ -106,3 +106,41 @@ def test_from_wording_comes_from_locale():
     from_price = [{"section": "Цены", "items": [
         {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"}]}]
     assert price_from(from_price, "฿", english) == f"from 4000{NBSP}฿"
+
+
+ENGLISH = parse_locale({
+    "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
+    "months": [], "plural_rule": "english",
+    "ui": {"price": {"from": "from {price}", "promo": "Promo"}}}, "test")
+OPEN_ENDED = [{"section": "Цены", "items": [
+    {"name": "Акция - Окрашивание", "desc": "", "price": "от 4000 ฿"},
+    {"name": "Стрижка", "desc": "", "price": "2000 ฿"}]}]
+
+
+def test_shown_price_of_an_open_ended_master_price_uses_the_locale_phrase():
+    assert shown_price("от 4000 ฿", ENGLISH) == "from 4000 ฿"
+    assert shown_price("от 4000 ฿", LOCALE) == f"от{NBSP}4000 ฿"
+
+
+def test_shown_price_leaves_other_prices_as_formatted():
+    assert shown_price("20000 ฿", ENGLISH) == f"20{NBSP}000 ฿"
+    assert shown_price("35 ฿/min", ENGLISH) == "35 ฿/min"
+
+
+def test_view_cell_of_an_open_ended_price_has_no_russian_word():
+    cell = price_view(OPEN_ENDED, ENGLISH)[0]["items"][0]["price"]
+    assert cell == "from 4000 ฿" and "от" not in cell
+
+
+def test_view_takes_the_promo_word_from_the_locale():
+    """Переведённое название «Promo - Окрашивание»: метку акции задаёт язык, не русское «Акция»."""
+    translated = [{"section": "Prices", "items": [
+        {"name": "Promo - Colouring", "desc": "", "price": "3000 ฿"}]}]
+    assert price_view(translated, ENGLISH)[0]["items"][0]["promo"] is True
+    assert price_view(translated, ENGLISH)[0]["items"][0]["name"] == "Colouring"
+    assert price_view(OPEN_ENDED, LOCALE)[0]["items"][0]["promo"] is True
+
+
+def test_price_name_parts_takes_a_promo_prefix():
+    assert price_name_parts("Promo - Colouring", "Promo")["promo"] is True
+    assert price_name_parts("Акция - Colouring", "Promo")["promo"] is False

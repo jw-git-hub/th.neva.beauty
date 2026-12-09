@@ -1,16 +1,20 @@
 """Язык сайта как сменная деталь: коды, префикс адреса, строки интерфейса.
 
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
-Отличия th: взято только то, что вызывается сборкой сейчас (класс Locale и загрузка
-файла языка); автовыбора языка по браузеру и карточки превью языка нет, а политика —
-Jinja-фрагмент, а не файл языка. Склонение (Locale.count, plural.py) и месяцы
-для даты (months) — только у th.
+Отличия th: автовыбора языка по браузеру и карточки превью языка нет, а политика —
+Jinja-фрагмент (PRIVACY_FILE), а не готовый HTML; склонение (Locale.count, plural.py)
+и месяцы для даты (months) — только у th; переводимые строки site.yml — свои:
+слоган, локация, часы, правило переноса, названия и страны салонов, подпись карточки
+превью (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса
+в site.yml нет.
 
 Ядро сборки не знает языков по имени. Язык описан файлом data/locales/<код>.yml;
 новый язык — новый файл, без правок в коде.
 """
+import copy
 from dataclasses import dataclass, field
 from pathlib import Path
+from string import Formatter
 
 import yaml
 
@@ -19,6 +23,7 @@ from plural import plural_form
 ROOT = Path(__file__).resolve().parent
 LOCALES_DIR = ROOT / "data" / "locales"
 REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plural_rule", "ui")
+PRIVACY_FILE = "privacy.html.j2"  # текст политики языка: data/locales/<код>/privacy.html.j2
 
 
 def _flatten(tree, prefix=""):
@@ -89,3 +94,114 @@ def load_locale(code, directory=LOCALES_DIR):
     if locale.code != code:
         raise ValueError(f"{path.name}: code = {locale.code!r}, ожидался {code!r}")
     return locale
+
+
+_KIND_NAMES = {dict: "словарь", list: "список"}
+
+
+def _kind(value):
+    return _KIND_NAMES.get(type(value), "значение")
+
+
+def _check_same_container(base, override, path):
+    """Словарь или список из site.yml нельзя молча заменить чем-то другим
+    (`business: ~` в файле языка стёр бы весь блок)."""
+    if isinstance(base, (dict, list)) and type(base) is not type(override):
+        raise ValueError(f"{path}: в site.yml {_kind(base)}, в языке {_kind(override)}")
+
+
+def _merge_dicts(base, override, path):
+    merged = copy.deepcopy(base)
+    for key, value in override.items():
+        key_path = f"{path}.{key}" if path else key
+        if key not in base:
+            raise ValueError(f"В настройках языка нет такого поля в site.yml: {key_path}")
+        merged[key] = merge_overrides(base[key], value, key_path)
+    return merged
+
+
+def _merge_lists(base, override, path):
+    both_of_dicts = all(isinstance(item, dict) for item in base + override)
+    if not both_of_dicts or not base:
+        return copy.deepcopy(override)
+    if len(base) != len(override):
+        raise ValueError(f"{path}: в site.yml {len(base)} элементов, в языке {len(override)}")
+    return [merge_overrides(item, patch, f"{path}[{index}]")
+            for index, (item, patch) in enumerate(zip(base, override))]
+
+
+def merge_overrides(base, override, path=""):
+    """Накладывает настройки языка на site.yml, не копируя его целиком.
+
+    Словари сливаются по ключам, списки словарей — поэлементно, остальное
+    заменяется. Ключ, которого нет в основе, — ошибка: опечатка в en.yml не должна
+    молча добавлять лишнее поле. Исходные данные не меняются."""
+    _check_same_container(base, override, path)
+    if isinstance(base, dict) and isinstance(override, dict):
+        return _merge_dicts(base, override, path)
+    if isinstance(base, list) and isinstance(override, list):
+        return _merge_lists(base, override, path)
+    return copy.deepcopy(override)
+
+
+def localized_site(site, locale):
+    """site.yml с переопределениями языка: слоган, локация, названия салонов."""
+    return merge_overrides(site, locale.site, f"locales/{locale.code}.yml site")
+
+
+# Строки site.yml на языке сайта. Пути, а не имена полей: locations[].country —
+# название страны, а business.address.country — код страны, его не переводят.
+SITE_TEXT_FIELDS = ("tagline", "location", "hours", "booking_rule")
+SITE_LOCATION_FIELDS = ("city", "country")
+SITE_OG_FIELDS = ("default_alt",)
+
+
+def _location_strings(places):
+    return {f"locations[{index}].{field}": place[field]
+            for index, place in enumerate(places or []) if isinstance(place, dict)
+            for field in SITE_LOCATION_FIELDS if field in place}
+
+
+def _og_strings(og_image):
+    return {f"og_image.{field}": og_image[field]
+            for field in SITE_OG_FIELDS if field in (og_image or {})}
+
+
+def site_strings(site):
+    """Строки site.yml, которые язык переводит: {путь: текст}."""
+    strings = {field: site[field] for field in SITE_TEXT_FIELDS if field in site}
+    strings.update(_location_strings(site.get("locations")))
+    strings.update(_og_strings(site.get("og_image")))
+    return strings
+
+
+def site_problems(site, locale):
+    """Каждая строка site_strings должна быть в переопределениях site файла языка.
+    Пустая строка мастера допускает пустой перевод."""
+    provided = site_strings(locale.site)
+    return [f"site {path}: нет перевода" for path, source in site_strings(site).items()
+            if source and not (isinstance(provided.get(path), str) and provided[path].strip())]
+
+
+def _params(text):
+    """Имена параметров строки: «от {price}» → {"price"}. Удвоенные скобки — не параметр."""
+    return {name for _, name, _, _ in Formatter().parse(text) if name}
+
+
+def _key_problem(main, other, key):
+    if key not in other.ui:
+        return f"ui {key}: нет перевода"
+    if not isinstance(other.ui[key], str):
+        return f"ui {key}: перевод должен быть строкой, а не {type(other.ui[key]).__name__}"
+    lost = sorted(_params(main.ui[key]) - _params(other.ui[key]))
+    return f"ui {key}: потерян параметр {{{lost[0]}}}" if lost else None
+
+
+def ui_problems(main, other):
+    """Строки интерфейса перевода против основного языка. Ключи совпадают, параметры
+    русской строки сохранены: «from» вместо «от {price}» молча убрал бы цену."""
+    problems = [problem for key in sorted(main.ui)
+                if (problem := _key_problem(main, other, key))]
+    problems += [f"ui {key}: лишний ключ — в основном языке его нет"
+                 for key in sorted(set(other.ui) - set(main.ui))]
+    return problems
