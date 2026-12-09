@@ -15,7 +15,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from build import item_price_label, price_span, pricier_variant
+from price_display import item_price_label, price_span, pricier_variant
 from locales import load_locale
 
 NBSP = "\xa0"  # неразрывный пробел, как в build.py

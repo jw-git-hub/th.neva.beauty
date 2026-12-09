@@ -10,9 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from build import (LASTMOD_PLACEHOLDER, build_llms, format_date_ru, markdown_links,
-                   og_title, page_date, page_digest, price_by_name, price_span,
-                   uncapitalize)
+                   og_title, page_date, page_digest, uncapitalize)
 from locales import load_locale
+from price_display import price_span
+from price_tokens import price_index
 
 NBSP = " "
 LOCALE = load_locale("ru")
@@ -64,7 +65,7 @@ CONTENT = {
 
 def test_price_in_text_matches_price_in_table():
     """Цена из {price:…} набрана так же, как в прайс-таблице."""
-    index = price_by_name(PRICES)
+    index = price_index(PRICES)
     assert index[("massazh", "Массаж тела")] == f"20{NBSP}000 ฿"
 
 

@@ -1,0 +1,74 @@
+"""Плейсхолдеры {price:...} в текстах: указатель позиций прайса и подстановка цены.
+
+Модуль знает только сам плейсхолдер и указатель позиций; разбор строки цены
+и её вид на странице — в pricing.py и price_display.py.
+"""
+import re
+
+from pricing import format_price
+
+# Цена позиции прайса прямо в тексте: {price:слаг-услуги:Точное название позиции}.
+# Цифры в content.yml не дублируются — их подставляет сборка из prices.json,
+# поэтому текст не может разойтись с прайсом.
+# Позицию с неуникальным названием уточняют секцией прайса или подписью строки
+# после «|»: {price:biozavivka-volos:Длинные волосы со стрижкой|До поясницы}.
+# Разделитель не двоеточие: в названиях позиций оно встречается — «Диспорт (1:3)».
+_PRICE_TOKEN_RE = re.compile(r"\{price:([a-z0-9-]+):([^}|]+)(?:\|([^}]+))?\}")
+
+
+AMBIGUOUS_PRICE = None  # название позиции встречается у услуги дважды — цену не выбрать
+
+
+def price_index(prices):
+    """Указатель «слаг услуги + название позиции → цена строкой» по всему прайсу.
+
+    Одно название в двух секциях прайса (зоны РФ-лифтинга у Morpheus 8 и Scarlet S,
+    чистка спины для женщин и мужчин) — цены разные, и выбрать за автора текста
+    нельзя. Такой ключ помечается и роняет сборку при обращении к нему, а адресовать
+    строку можно уточнённым ключом «название + секция» или «название + подпись»."""
+    index = {}
+    for slug, sections in prices.items():
+        for section in sections:
+            for item in section["items"]:
+                keys = [(slug, item["name"])]
+                for qualifier in (section["section"], item["desc"]):
+                    if qualifier:
+                        keys.append((slug, item["name"], qualifier))
+                # Та же типографика, что в таблице: иначе одна сумма выглядит
+                # «30 000 ฿» в прайсе и «30000 ฿» в тексте на той же странице.
+                price = format_price(item["price"])
+                for key in keys:
+                    index[key] = AMBIGUOUS_PRICE if key in index else price
+    return index
+
+
+def render_prices(text, index):
+    """Подставляет цены вместо {price:...}.
+
+    Неизвестная или неоднозначная позиция роняет сборку: молча оставленный
+    плейсхолдер ушёл бы и в текст страницы, и в JSON-LD, а молча выбранная
+    цена разошлась бы с прайсом."""
+    def replace(match):
+        slug, name, qualifier = match.group(1), match.group(2), match.group(3)
+        key = (slug, name, qualifier) if qualifier else (slug, name)
+        label = f"{name}|{qualifier}" if qualifier else name
+        if key not in index:
+            raise KeyError(f"нет позиции прайса {label!r} у услуги {slug!r}")
+        if index[key] is AMBIGUOUS_PRICE:
+            raise KeyError(f"позиция прайса {label!r} у услуги {slug!r} встречается "
+                           "дважды с разными ценами — уточните строку секцией прайса "
+                           "или подписью: {price:слаг:Название|Уточнение}")
+        # Пробелы внутри цены — неразрывные: в потоке текста «2000 ฿» иначе
+        # разрывается переносом строки и знак бата уезжает на следующую строку.
+        return index[key].replace(" ", " ")
+    return _PRICE_TOKEN_RE.sub(replace, text)
+
+
+def render_page_prices(entry, index):
+    """Подставляет цены в тексты страницы — лид первого экрана и описание для поиска.
+
+    Оба уходят дальше по сборке: лид — в описание Service, описание — в сниппет
+    и Open Graph. Цены подставляются здесь, до сборки графа, чтобы во всех трёх
+    местах стояла одна цифра из прайса."""
+    for field in ("intro", "seo_desc"):
+        entry[field] = render_prices(entry[field], index)

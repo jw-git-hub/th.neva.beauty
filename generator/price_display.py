@@ -1,0 +1,112 @@
+"""Подача цены на странице: «от 2500 ฿», «300–35 000 ฿», подписи карточек.
+
+Какие позиции прайса открыты сверху, решает pricing.py по сырой строке мастера;
+слова вокруг цены берутся из языка (Locale.format_from), поэтому модуль не знает,
+как «от» звучит на конкретном языке.
+"""
+from pricing import (FROM_MARK, NBSP, format_price, item_offer, offer_bounds,
+                     open_ended, price_catalog, price_name_parts, price_offer)
+
+
+def price_view(sections):
+    """Разделы прайса в виде для показа — исходные данные не меняются.
+
+    Флаг combo несут разделы из сетов — «Подмышки + глубокое бикини». Строкой
+    прайса такой набор не читается: клиенту важно, что это отдельное
+    предложение, а не ещё одна зона. Шаблон показывает их карточками, как на
+    vn.neva.beauty."""
+    return [{
+        "section": sec["section"],
+        "combo": bool(sec.get("combo")),
+        "items": [dict(price_name_parts(item["name"]),
+                       desc=item["desc"], price=format_price(item["price"]))
+                  for item in sec["items"]],
+    } for sec in sections]
+
+
+def price_from(sections, currency_sign, locale):
+    """Нижняя цена услуги строкой «от 2500 ฿» — подпись для карточки услуги.
+
+    Карточки на странице раздела и в «Смотрите также» показывают только фото
+    и название: выбирая между тремя видами эпиляции, клиент вынужден открыть
+    каждую страницу, чтобы увидеть цену. Берём ту же нижнюю границу, что уходит
+    в AggregateOffer, — расхождение с прайсом невозможно."""
+    bounds = [offer_bounds(item["offer"])
+              for section in price_catalog(sections) for item in section["items"]]
+    if not bounds:
+        return None
+    lowest = format_price(str(min(low for low, _ in bounds)))
+    return locale.format_from(f"{lowest}{NBSP}{currency_sign}")
+
+
+def price_span(sections_list, currency_sign, locale):
+    """Диапазон цен по нескольким прайсам строкой «300–35 000 ฿», или None.
+
+    Границы берутся из того же каталога, что уходит в AggregateOffer, поэтому
+    выжимка для ИИ не может назвать цену, которой нет в прайсе.
+
+    Если самая дорогая позиция сама задана как «от … ฿» — верхней границы у прайса
+    нет, и закрытый диапазон её выдумает. Такой прайс сворачивается в «от … ฿»:
+    у Tokio Inkarami все три длины стоят «от», и «3000–6000 ฿» обещало потолок,
+    которого салон не называл."""
+    offers = [item["offer"]
+              for sections in sections_list
+              for section in price_catalog(sections) for item in section["items"]]
+    if not offers:
+        return None
+    bounds = [offer_bounds(offer) for offer in offers]
+    top = max(high for _, high in bounds)
+    low = format_price(str(min(low for low, _ in bounds)))
+    high = format_price(str(top))
+    if any(open_ended(offer) for offer, (_, hi) in zip(offers, bounds) if hi == top):
+        return locale.format_from(f"{low}{NBSP}{currency_sign}")
+    span = low if low == high else f"{low}–{high}"
+    return f"{span}{NBSP}{currency_sign}"
+
+
+def pricier_variant(sections, name):
+    """Есть ли в прайсе строка «то же название - уточнение» дороже, чем name.
+
+    Прайс волос устроен парами: «Женская — 2000 ฿» и «Женская - Длинные / густые
+    волосы — 2300 ฿». Назвать первую сумму точной значит соврать половине клиентов:
+    для них цена начинается от неё. Правило механическое, чтобы новая пара в прайсе
+    не потребовала помнить про него."""
+    base = None
+    for section in sections:
+        for item in section["items"]:
+            if item["name"] == name:
+                base = price_offer(item["price"])
+                break
+    if not base:
+        return False
+    ceiling = offer_bounds(base)[1]
+    prefix = name + " - "
+    return any(offer_bounds(offer)[0] > ceiling
+               for section in sections for item in section["items"]
+               if item["name"].startswith(prefix) and (offer := item_offer(item)))
+
+
+def item_price_label(prices, slug, name, currency_sign, locale):
+    """Подпись цены позиции для карточки: «7000 ฿» или «от 7000 ฿»."""
+    sections = prices.get(slug, [])
+    for section in sections:
+        for item in section["items"]:
+            if item["name"] == name:
+                price = format_price(item["price"])
+                if not price.lower().startswith(FROM_MARK) and pricier_variant(sections, name):
+                    price = locale.format_from(price)
+                return price.replace(" ", NBSP)
+    raise KeyError(f"нет позиции прайса {name!r} у услуги {slug!r}")
+
+
+def price_with_note(svc, span):
+    """Диапазон услуги с оговоркой price_note, если он охватывает не весь прайс.
+
+    Диапазон складывается из позиций с самостоятельной ценой, а тариф за минуту
+    в него не входит: электроэпиляция выглядела как «300–700 ฿», хотя тело
+    считают поминутно и сеанс стоит кратно больше. Оговорка пишется в content.yml
+    руками — вывести её из прайса нельзя, длительность сеанса там не задана."""
+    note = svc.get("price_note")
+    if not span or not note:
+        return span
+    return f"{span}, {note}"

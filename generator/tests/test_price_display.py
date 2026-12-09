@@ -9,8 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from build import format_price, price_from, price_name_parts, price_view
-from locales import load_locale
+from locales import load_locale, parse_locale
+from price_display import price_from, price_view
+from pricing import format_price, price_name_parts
 
 NBSP = " "
 LOCALE = load_locale("ru")
@@ -96,3 +97,12 @@ def test_price_from_is_none_without_standalone_prices():
     only_addons = [{"section": "Цены", "items": [
         {"name": "Доплата", "desc": "", "price": "+500 ฿"}]}]
     assert price_from(only_addons, "฿", LOCALE) is None
+
+
+def test_from_wording_comes_from_locale():
+    english = parse_locale({
+        "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
+        "ui": {"price": {"from": "from {price}"}}}, "test")
+    from_price = [{"section": "Цены", "items": [
+        {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"}]}]
+    assert price_from(from_price, "฿", english) == f"from 4000{NBSP}฿"

@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import (item_offer, price_aggregate, price_catalog, price_offer,
-                   service_offer_catalog)
+from pricing import (item_offer, price_aggregate, price_catalog, price_offer,
+                     service_offer_catalog)
 
 URL = "https://th.neva.beauty/lazernaya-epilyaciya/"
 

@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from build import price_by_name, render_prices
+from price_tokens import price_index, render_prices
 
 PRICES = {
     "uhod-za-volosami": [
@@ -33,7 +33,7 @@ PRICES = {
 
 @pytest.fixture
 def index():
-    return price_by_name(PRICES)
+    return price_index(PRICES)
 
 
 def test_price_substituted_from_pricelist(index):

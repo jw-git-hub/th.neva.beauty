@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from build import price_aggregate, price_values
+from pricing import price_aggregate, price_values
 
 
 def test_simple_price():

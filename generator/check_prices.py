@@ -23,8 +23,9 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from locales import load_locale
-from build import (PRODUCTS_URL, PROMO_PREFIX, format_price, load, price_from,
-                   price_name_parts)
+from build import PRODUCTS_URL, load
+from price_display import price_from
+from pricing import PROMO_PREFIX, format_price, price_name_parts
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT.parent / "th.neva.beauty"
