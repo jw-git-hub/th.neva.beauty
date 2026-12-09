@@ -196,6 +196,28 @@ def test_english_pages_in_the_published_directory_are_reported(built, monkeypatc
     assert any("лишняя страница" in error and "en/" in error for error in report.errors)
 
 
+def test_russian_html_lang_under_the_english_folder_is_reported(built, tmp_path):
+    directory = copy_site(built, tmp_path)
+    edit_file(directory / "en" / "index.html",
+              lambda text: text.replace('<html lang="en"', '<html lang="ru"', 1))
+    errors = errors_of(built, directory)
+    assert any("en/index.html" in error and "'ru'" in error and "для en ожидается 'en'" in error
+               for error in errors), errors
+
+
+def test_english_html_lang_in_the_russian_root_is_reported(built, tmp_path):
+    directory = copy_site(built, tmp_path)
+    edit_file(directory / "index.html",
+              lambda text: text.replace('<html lang="ru"', '<html lang="en"', 1))
+    errors = errors_of(built, directory)
+    assert any(error.startswith("index.html") and "'en'" in error and "для ru ожидается 'ru'" in error
+               for error in errors), errors
+
+
+def test_html_lang_that_matches_its_folder_has_no_such_error(built):
+    assert not [error for error in errors_of(built, built.out) if "язык страницы" in error]
+
+
 def test_expected_language_without_a_folder_is_reported(built, tmp_path, monkeypatch):
     """preview_locales: [en], а в каталоге черновика английской папки нет."""
     site = draft_config(built, monkeypatch, ["en"])

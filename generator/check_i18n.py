@@ -4,8 +4,9 @@
 Отличия th: проверяемый каталог задаёт --site (по умолчанию опубликованный; ждём locales)
 или --preview (черновик build.py --preview; ждём locales и preview_locales), а языки
 берутся из настроек site.yml, а не из того, что нашлось в каталоге (site_languages.py):
-ожидаемый язык без папки, страница на неожиданном языке (черновик в боевом каталоге) и
-файл языка, не названный в site.yml, — ошибки; hreflang стоит и на закрытых страницах (политика, 404),
+ожидаемый язык без папки, страница на неожиданном языке (черновик в боевом каталоге),
+<html lang> страницы не по языку её папки (русский в en/) и файл языка, не названный
+в site.yml, — ошибки; hreflang стоит и на закрытых страницах (политика, 404),
 пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов собранных языков, а не только страница под префиксом
@@ -303,10 +304,34 @@ def page_language_of(path):
     return found.group(1) if found else ""
 
 
-def foreign_language_errors(site_dir, locales):
-    """Страницы каталога на языке вне ожидаемых: черновой язык не должен попасть в публикацию."""
-    errors = (foreign_language_error(str(path.relative_to(site_dir)), page_language_of(path),
-                                     locales)
+def folder_locale(relative_path, locales):
+    """Язык папки страницы: тот, чей префикс — первая папка пути; иначе основной (корень)."""
+    first = "/" + relative_path.parts[0]
+    prefixed = {locale.url_prefix: locale for locale in locales}
+    return prefixed.get(first, prefixed[""])
+
+
+def folder_language_error(page_name, lang, locale):
+    """<html lang> страницы не тот, что у языка её папки (русский в en/ или наоборот)."""
+    if lang == locale.html_lang:
+        return None
+    return (f"{page_name}: язык страницы {lang!r} не совпадает с языком папки — "
+            f"для {locale.code} ожидается {locale.html_lang!r}")
+
+
+def page_language_error(site_dir, path, locales):
+    """Язык страницы вне ожидаемых или не по её папке; ошибки языка вне ожидаемых — первые,
+    чтобы одна страница не давала двух замечаний о том же."""
+    page_name, lang = str(path.relative_to(site_dir)), page_language_of(path)
+    return (foreign_language_error(page_name, lang, locales)
+            or folder_language_error(page_name, lang,
+                                     folder_locale(path.relative_to(site_dir), locales)))
+
+
+def language_errors(site_dir, locales):
+    """Языки страниц каталога: черновой язык не должен попасть в публикацию, а язык страницы
+    должен совпадать с языком её папки."""
+    errors = (page_language_error(site_dir, path, locales)
               for path in sorted(site_dir.rglob("*" + HTML_EXTENSION)))
     return [error for error in errors if error]
 
@@ -334,7 +359,7 @@ def check_pages(setup):
         checked += 1
     errors += stale_page_errors(setup.site_dir, expected_files)
     errors += language_file_errors(setup.site_dir, setup.routes.locales)
-    errors += foreign_language_errors(setup.site_dir, setup.routes.locales)
+    errors += language_errors(setup.site_dir, setup.routes.locales)
     return PageReport(errors, signatures, checked, urls)
 
 
