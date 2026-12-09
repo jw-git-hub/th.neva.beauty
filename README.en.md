@@ -197,7 +197,8 @@ flowchart LR
 │  ├─ build.py                #   build orchestrator
 │  ├─ schema.py               #   JSON-LD (schema.org) assembly
 │  ├─ images.py               #   width ladder and sizes for responsive images
-│  ├─ typograph.py            #   non-breaking spaces: prepositions, dashes, numbers
+│  ├─ typography.py           #   non-breaking spaces: prepositions, dashes, numbers
+│  ├─ typography_rules.py     #   per-language prepositions and particles
 │  ├─ indexnow.py             #   changed pages for Bing and Yandex after deploy
 │  ├─ check_prices.py         #   price-parity test
 │  ├─ check_content.py        #   end-to-end page quality checks

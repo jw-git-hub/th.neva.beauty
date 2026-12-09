@@ -1,0 +1,121 @@
+"""Типограф: неразрывные пробелы там, где перенос строки портит чтение.
+
+Браузер переносит строку по любому пробелу: предлог остаётся в конце строки,
+тире уезжает в начало следующей, число отрывается от слова. На телефоне таких
+мест сотни — 621 перенос после короткого слова на ширине 390 px (замер задачи
+141). Шаг работает по готовой разметке страницы и трогает только текст между
+тегами: атрибуты, <head>, скрипты и JSON-LD остаются как есть, поэтому поиск,
+превью ссылок и разметка читают прежние строки.
+"""
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Optional
+
+from typography_rules import RULES_BY_LANGUAGE
+
+NBSP = " "
+
+# Элементы, чьё содержимое не текст для чтения: служебная часть документа, код,
+# иконки. <time> здесь из-за сборки: в нём стоит заглушка даты, которую подменяют
+# уже после типографа, и склеенную заглушку подмена бы не нашла.
+PROTECTED_TAGS = ("head", "script", "style", "pre", "code", "textarea", "time", "svg")
+# Строчные теги: слово перед таким тегом и слово внутри него стоят в одной строке.
+INLINE_TAGS = frozenset(("a", "strong", "em", "b", "i", "span"))
+
+_BEFORE_DASH_RE = re.compile(r" (?=—)")
+_NUMBER_WORD_RE = re.compile(r"(?<=\d) (?=[^\W\d_])")
+
+_PROTECTED_RE = re.compile(
+    rf"<!--.*?-->|<({'|'.join(PROTECTED_TAGS)})\b[^>]*>.*?</\1\s*>",
+    re.DOTALL | re.IGNORECASE)
+_TAG_RE = re.compile(r"(<[^>]+>)")
+_OPENING_TAG_NAME_RE = re.compile(r"<([a-zA-Z][a-zA-Z0-9]*)")
+
+
+@dataclass(frozen=True)
+class _LanguagePatterns:
+    """Выражения языка; None — у языка нет такого правила."""
+    after_short: Optional[re.Pattern]
+    short_at_end: Optional[re.Pattern]
+    before_particle: Optional[re.Pattern]
+
+
+def _alternation(words):
+    return "|".join(re.escape(word) for word in words)
+
+
+def _build_patterns(rules):
+    """Пустой список слов не строит правило: пустая альтернатива «(?:)»
+    совпала бы с каждым пробелом текста."""
+    after_short = short_at_end = before_particle = None
+    if rules.short_words:
+        short = _alternation(rules.short_words)
+        # Слово целиком: перед ним не буква и не дефис («что-то» — не союз «то»).
+        after_short = re.compile(rf"(?<![\w-])({short}) (?=\S)", re.IGNORECASE)
+        short_at_end = re.compile(rf"(?<![\w-])({short}) $", re.IGNORECASE)
+    if rules.trailing_particles:
+        particles = _alternation(rules.trailing_particles)
+        before_particle = re.compile(rf" (?=(?:{particles})(?![\w-]))", re.IGNORECASE)
+    return _LanguagePatterns(after_short, short_at_end, before_particle)
+
+
+@lru_cache(maxsize=None)
+def _patterns_for(lang):
+    """Выражения языка страницы; None — правил языка нет, текст не трогаем."""
+    rules = RULES_BY_LANGUAGE.get(lang)
+    return _build_patterns(rules) if rules else None
+
+
+def _glue_rule(pattern, text):
+    return pattern.sub(rf"\1{NBSP}", text) if pattern else text
+
+
+def _glue_with(patterns, text):
+    text = _glue_rule(patterns.after_short, text)
+    text = _BEFORE_DASH_RE.sub(NBSP, text)
+    text = _NUMBER_WORD_RE.sub(NBSP, text)
+    if patterns.before_particle:
+        text = patterns.before_particle.sub(NBSP, text)
+    return text
+
+
+def glue_text(text, lang):
+    """Текст, в котором обычный пробел заменён неразрывным в четырёх положениях:
+    после короткого слова, перед тире, между числом и словом, перед частицей.
+    Слова берутся из правил языка lang; языка без правил — текст как есть."""
+    patterns = _patterns_for(lang)
+    return _glue_with(patterns, text) if patterns else text
+
+
+def _opens_inline(tag):
+    name = _OPENING_TAG_NAME_RE.match(tag)
+    return bool(name) and name.group(1).lower() in INLINE_TAGS
+
+
+def _glue_markup(markup, patterns):
+    """Кусок разметки без защищённых элементов: теги как есть, текст склеен."""
+    tokens = _TAG_RE.split(markup)  # чётные — текст, нечётные — теги
+    for index in range(0, len(tokens), 2):
+        text = _glue_with(patterns, tokens[index])
+        next_tag = tokens[index + 1] if index + 1 < len(tokens) else ""
+        if _opens_inline(next_tag):
+            # «или <a>Instagram</a>»: слово после предлога уже внутри тега.
+            text = _glue_rule(patterns.short_at_end, text)
+        tokens[index] = text
+    return "".join(tokens)
+
+
+def typograph_html(html, lang):
+    """Страница с типографикой по правилам языка lang: текст между тегами склеен,
+    защищённое не тронуто. Язык без правил — страница без изменений."""
+    patterns = _patterns_for(lang)
+    if patterns is None:
+        return html
+    parts, position = [], 0
+    for protected in _PROTECTED_RE.finditer(html):
+        parts.append(_glue_markup(html[position:protected.start()], patterns))
+        parts.append(protected.group(0))
+        position = protected.end()
+    parts.append(_glue_markup(html[position:], patterns))
+    return "".join(parts)

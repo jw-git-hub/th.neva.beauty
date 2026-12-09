@@ -19,7 +19,7 @@ from fontTools.ttLib import TTFont
 
 from build import indexnow_key_file
 from contacts import CHANNELS, PLACES
-from typograph import typograph_html
+from typography import typograph_html
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT.parent / "th.neva.beauty"
@@ -150,12 +150,18 @@ def check_placeholders(path, text):
         report(rel(path), f"нераскрытый плейсхолдер в тексте: {token}")
 
 
-def check_typography(path, text):
+def page_language(soup):
+    """Язык страницы по <html lang>; пустая строка — язык не указан."""
+    return soup.html.get("lang", "") if soup.html else ""
+
+
+def check_typography(path, text, lang):
     """Страница прошла типограф: повторный проход ничего в ней не меняет.
+    Правила берутся по языку страницы (<html lang>).
 
     Страница, собранная в обход render_html, выходит с обычными пробелами —
     предлоги снова повисают в конце строк, а глазами в коде этого не видно."""
-    if typograph_html(text) != text:
+    if typograph_html(text, lang) != text:
         report(rel(path), "страница не прошла типограф: остались обычные пробелы "
                           "после предлогов, перед тире или после чисел")
 
@@ -654,7 +660,7 @@ def main():
         check_entity_spelling(path, plain(text))
         check_placeholders(path, text)
         check_placeholder_leak(path, text)
-        check_typography(path, text)
+        check_typography(path, text, page_language(soup))
         check_doubled_words(path, soup)
         check_headings(path, soup)
         check_heading_order(path, soup)
