@@ -4,7 +4,7 @@ from pathlib import Path
 from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import images, schema, taxonomy
-from contacts import fill_contact_links, tracking_attrs
+from contacts import contact_link, fill_contact_links, tracking_attrs
 from locales import load_locale
 from price_display import item_price_label, price_from, price_span, price_view, price_with_note
 from price_tokens import price_index, render_page_prices, render_prices
@@ -61,7 +61,6 @@ def load():
 def env():
     e = Environment(loader=FileSystemLoader(ROOT/"templates"),
                     autoescape=select_autoescape(["html","j2"]))
-    e.filters["urlencode"] = lambda s: urllib.parse.quote(str(s))
     e.filters["handle"] = social_handle
     e.filters["price"] = format_price
     e.tests["match"] = lambda s, pat: re.match(pat, s) is not None
@@ -413,6 +412,14 @@ def bind_routes(environment, routes, locale):
     environment.globals["x_default"] = routes.x_default
 
 
+def bind_contacts(environment, contacts, locale):
+    """Ссылки связи и тексты обращения в шаблонах: contact(канал, место, текст) собирает
+    атрибуты ссылки по адресам из site.yml, t(ключ) берёт строку из файла языка."""
+    environment.globals["contact"] = lambda channel, place, message=None: contact_link(
+        contacts, channel, place, message)
+    environment.globals["t"] = locale.t
+
+
 def main():
     site, content, prices, products = load()
     locale = load_locale(site["locales"][0])
@@ -433,6 +440,7 @@ def main():
     routes = Routes([locale], taxonomy.page_ids(content), site["base_url"],
                     site["x_default_locale"], base_path)
     bind_routes(e, routes, locale)
+    bind_contacts(e, site["contacts"], locale)
     taxonomy.enrich_categories(content, routes, locale)
     taxonomy.fill_related(content)
     site["nav"] = taxonomy.build_nav(content, routes, locale)

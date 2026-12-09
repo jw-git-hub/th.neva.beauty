@@ -16,14 +16,14 @@
    Подпись блока и это правило страница может переопределить: на витрине
    покупают, а не записываются, и «отменить запись за сутки» там неверно. #}
 {% macro booking(site, title, lead, subject=None, eyebrow=None, rule=None) %}
-{%- set message = ('Здравствуйте! Хочу записаться на: ' ~ subject) if subject else 'Здравствуйте! Хочу записаться' %}
+{%- set message = t('contact.text_page', title=subject) if subject else t('contact.text_generic') %}
 <section class="section">
   <div class="container booking">
     <div class="section-head" data-reveal><p class="eyebrow">{{ eyebrow | default('Запись', true) }}</p><h2>{{ title }}</h2><p>{{ lead }}</p></div>
     <div class="booking__actions">
-      <a class="btn btn--primary" href="{{ site.contacts.whatsapp_url }}?text={{ message | urlencode }}" target="_blank" rel="noopener" {{ contact_marks('whatsapp', 'booking') }}>{{ icon('message-circle') }} WhatsApp</a>
-      <a class="btn btn--ghost" href="{{ site.contacts.telegram_url }}" target="_blank" rel="noopener" {{ contact_marks('telegram', 'booking') }}>{{ icon('send') }} Telegram</a>
-      <a class="btn btn--ghost" href="{{ site.contacts.instagram_url }}" target="_blank" rel="noopener" {{ contact_marks('instagram', 'booking') }}>{{ icon('instagram') }} Instagram</a>
+      <a class="btn btn--primary" {{ contact('whatsapp', 'booking', message) }}>{{ icon('message-circle') }} WhatsApp</a>
+      <a class="btn btn--ghost" {{ contact('telegram', 'booking') }}>{{ icon('send') }} Telegram</a>
+      <a class="btn btn--ghost" {{ contact('instagram', 'booking') }}>{{ icon('instagram') }} Instagram</a>
     </div>
     {#- Правило переноса — про запись на процедуру. Страница, где ничего
         не записывают, отдаёт пустую строку и обходится без него. #}
@@ -40,9 +40,9 @@
    `wide` — когда сверху лежит блок во всю ширину контейнера (сетки главной):
    плашка должна совпадать с ним по краям, иначе выглядит съехавшей. #}
 {% macro cta_inline(site, text, subject=None, wide=false) %}
-{%- set message = ('Здравствуйте! Хочу записаться на: ' ~ subject) if subject else 'Здравствуйте! Хочу записаться' %}
+{%- set message = t('contact.text_page', title=subject) if subject else t('contact.text_generic') %}
 <p class="cta-inline{{ ' cta-inline--wide' if wide }}">
   <span class="cta-inline__text">{{ text }}</span>
-  <a class="btn btn--primary" href="{{ site.contacts.whatsapp_url }}?text={{ message | urlencode }}" target="_blank" rel="noopener" {{ contact_marks('whatsapp', 'inline') }}>{{ icon('message-circle') }} Записаться</a>
+  <a class="btn btn--primary" {{ contact('whatsapp', 'inline', message) }}>{{ icon('message-circle') }} Записаться</a>
 </p>
 {% endmacro %}
