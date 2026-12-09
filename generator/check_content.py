@@ -8,7 +8,7 @@
 и написание сущностей берутся по нему, а дубли title, description и h2 ищутся внутри языка —
 перевод не может «продублировать» русскую страницу. Каталог проверки задаёт --site,
 языки в нём — site_languages.py.
-Запуск: .venv/bin/python generator/check_content.py [--site КАТАЛОГ]
+Запуск: .venv/bin/python generator/check_content.py [--site DIR | --preview]
 """
 import argparse
 import json
@@ -24,6 +24,7 @@ from PIL import Image
 from fontTools.ttLib import TTFont
 
 from contacts import CHANNELS, PLACES
+from lastmod import LASTMOD_PLACEHOLDER
 from site_languages import (add_site_options, checked_directory, expected_locales,
                             foreign_language_error, missing_language_errors)
 from sitewide import indexnow_key_file
@@ -86,9 +87,6 @@ DOUBLED_WORD_RE = re.compile(r"\b(\w+)[  ]+\1\b", re.IGNORECASE)
 TITLE_MIN, TITLE_MAX = 45, 65
 TITLE_PREFIX = 20  # по такому началу заголовка поиск схлопывает похожие страницы
 BRAND_SUFFIX = " — Neva Beauty"  # единая связка названия салона с заголовком
-# Заглушка даты в JSON-LD и sitemap; у видимой даты заглушка своя у каждого языка
-# (lastmod.py, ui.date.placeholder в его файле): в собранной странице их быть не должно.
-LASTMOD_PLACEHOLDER = "0000-00-00"
 DESC_MIN, DESC_MAX = 120, 170
 
 # Знаки, которых нет ни в Manrope, ни в Cormorant, — их рисует системный шрифт.
@@ -763,6 +761,7 @@ def parse_args(argv):
 
 
 def main(argv=None):
+    problems.clear()  # находки прошлого запуска в этом же процессе — не наши
     args = parse_args(argv)
     use_site(checked_directory(args))
     locales = expected_locales(SITE_CONFIG, args.preview)

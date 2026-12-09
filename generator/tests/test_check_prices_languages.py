@@ -209,6 +209,11 @@ def test_main_passes_on_the_english_build(english_site, capsys):
     assert "языки: ru, en" in output and "PRICE PARITY OK" in output
 
 
+def test_second_run_in_one_process_does_not_inherit_the_first_findings(english_site):
+    assert check_prices.main(["--site", str(english_site.out)]) == 1
+    assert check_prices.main(["--preview"]) == 0
+
+
 def test_site_argument_expects_only_the_published_languages(english_site, capsys):
     assert check_prices.main(["--site", str(english_site.out)]) == 1
     output = capsys.readouterr().out

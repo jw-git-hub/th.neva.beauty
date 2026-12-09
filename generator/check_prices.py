@@ -22,7 +22,7 @@
 Карточки и суммы в прозе (уровни 2 и 3) читаются на страницах всех языков. Адреса страниц
 берутся из таблицы маршрутов: у переводных страниц свои слаги.
 
-Запуск: cd generator && ../.venv/bin/python check_prices.py [--site КАТАЛОГ]"""
+Запуск: cd generator && ../.venv/bin/python check_prices.py [--site DIR | --preview]"""
 import argparse
 import re
 import sys
@@ -373,6 +373,7 @@ def parse_args(argv):
 
 
 def main(argv=None):
+    problems.clear()  # находки прошлого запуска в этом же процессе — не наши
     args = parse_args(argv)
     use_site(checked_directory(args), args.preview)
     problems.extend(missing_language_errors(SITE, LOCALES))

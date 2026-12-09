@@ -270,6 +270,13 @@ def test_english_pages_are_a_finding_when_only_the_published_languages_are_expec
     assert "языки: ru" in output and "язык страницы 'en' вне ожидаемых (ru)" in output
 
 
+def test_second_run_in_one_process_does_not_inherit_the_first_findings(built, monkeypatch):
+    monkeypatch.setattr(check_content, "SITE", check_content.SITE)
+    use_pseudo_english(monkeypatch, check_content.SITE_CONFIG, built)
+    assert check_content.main(["--site", str(built.out)]) == 1
+    assert check_content.main(["--preview"]) == 0
+
+
 def test_expected_language_without_a_folder_is_reported(built, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(check_content, "SITE", check_content.SITE)
     directory = copy_site(built, tmp_path)
