@@ -16,15 +16,15 @@ PAGE_IDS = [SERVICE, "volosy"]
 RU = load_locale("ru")
 
 
-def make_locale(code, prefix, slugs=None):
-    return parse_locale({"code": code, "html_lang": code, "og_locale": code,
+def make_locale(code, prefix, slugs=None, html_lang=None):
+    return parse_locale({"code": code, "html_lang": html_lang or code, "og_locale": code,
                          "url_prefix": prefix, "months": ENGLISH_MONTHS,
                          "plural_rule": "english",
                          "ui": {}, "slugs": slugs or {}}, f"{code}.yml")
 
 
-def make_routes(locales=(RU,), base_path=""):
-    return Routes(list(locales), PAGE_IDS, BASE_URL, "ru", base_path)
+def make_routes(locales=(RU,), base_path="", x_default_locale="ru"):
+    return Routes(list(locales), PAGE_IDS, BASE_URL, x_default_locale, base_path)
 
 
 def test_paths():
@@ -103,3 +103,89 @@ def test_first_locale_must_live_in_root():
 def test_unknown_x_default_locale_raises():
     with pytest.raises(ValueError, match="x_default_locale"):
         Routes([RU], PAGE_IDS, BASE_URL, "de")
+
+
+def test_alternates_are_keyed_by_html_lang_not_by_code():
+    en_us = make_locale("en", "/en", {SERVICE: "laser-hair-removal"}, html_lang="en-US")
+    assert make_routes([RU, en_us]).alternates(SERVICE) == {
+        "ru": "https://th.neva.beauty/lazernaya-epilyaciya/",
+        "en-US": "https://th.neva.beauty/en/laser-hair-removal/"}
+
+
+def test_x_default_points_to_the_configured_language_not_the_first():
+    english = make_locale("en", "/en", {SERVICE: "laser-hair-removal"})
+    routes = make_routes([RU, english], x_default_locale="en")
+    assert routes.x_default(SERVICE) == "https://th.neva.beauty/en/laser-hair-removal/"
+    assert make_routes([RU, english]).x_default(SERVICE) == \
+        "https://th.neva.beauty/lazernaya-epilyaciya/"
+
+
+def test_empty_locale_list_is_error():
+    with pytest.raises(ValueError, match="языков"):
+        make_routes([])
+
+
+def test_url_prefixes_must_be_unique():
+    with pytest.raises(ValueError, match="de.*префикс.*en"):
+        make_routes([RU, make_locale("en", "/en"), make_locale("de", "/en")])
+
+
+def test_slug_of_unknown_page_is_error():
+    typo = make_locale("en", "/en", {"lazernaya-epilyacia": "laser"})
+    with pytest.raises(ValueError, match="en.*lazernaya-epilyacia"):
+        make_routes([RU, typo])
+
+
+@pytest.mark.parametrize("page_id", [HOME, NOT_FOUND])
+def test_slug_of_page_without_own_path_is_error(page_id):
+    ignored = make_locale("en", "/en", {page_id: "start"})
+    with pytest.raises(ValueError, match=f"en.*{page_id}.*собственного"):
+        make_routes([RU, ignored])
+
+
+@pytest.mark.parametrize("bad", [
+    "", "Body", "body shaping", "a/b", "-body", "body-", "body--shaping", "тело"])
+def test_slug_must_be_lowercase_latin_digits_and_hyphens(bad):
+    malformed = make_locale("en", "/en", {SERVICE: bad})
+    with pytest.raises(ValueError, match=f"en.*слаг.*{SERVICE}"):
+        make_routes([RU, malformed])
+
+
+def test_well_formed_slug_passes():
+    fine = make_locale("en", "/en", {SERVICE: "laser-2-removal"})
+    assert make_routes([RU, fine]).path(fine, SERVICE) == "/en/laser-2-removal/"
+
+
+def test_slugs_must_be_unique_within_language():
+    clash = make_locale("en", "/en", {SERVICE: "hair", "volosy": "hair"})
+    with pytest.raises(ValueError, match="en.*hair"):
+        make_routes([RU, clash])
+
+
+def test_slug_equal_to_id_of_another_page_is_error():
+    clash = make_locale("en", "/en", {SERVICE: "volosy"})
+    with pytest.raises(ValueError, match="en.*volosy"):
+        make_routes([RU, clash])
+
+
+def test_html_lang_must_be_unique():
+    with pytest.raises(ValueError, match="html_lang"):
+        make_routes([RU, make_locale("en", "/en", html_lang="ru")])
+
+
+def test_base_path_loses_trailing_slash():
+    assert make_routes(base_path="/th.neva.beauty/").href(RU, HOME) == "/th.neva.beauty/"
+
+
+def test_localize_links_home_link():
+    english = make_locale("en", "/en")
+    assert make_routes([RU, english]).localize_links(english, '<a href="/">home</a>') == \
+        '<a href="/en/">home</a>'
+
+
+@pytest.mark.parametrize("tail", ["#ceny", "?utm=1", "?utm=1#ceny"])
+def test_localize_links_keeps_anchor_and_query(tail):
+    english = make_locale("en", "/en", {SERVICE: "laser-hair-removal"})
+    html = f'<a href="/lazernaya-epilyaciya/{tail}">x</a>'
+    assert make_routes([RU, english]).localize_links(english, html) == \
+        f'<a href="/en/laser-hair-removal/{tail}">x</a>'

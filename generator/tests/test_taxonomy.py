@@ -70,6 +70,23 @@ def test_related_count_is_three():
                for svc in content["services"].values())
 
 
+def test_fill_related_drops_self_link_and_unknown_service():
+    content = make_content()
+    content["services"]["uhod-za-volosami"]["related"] = [
+        "uhod-za-volosami", "net-takoy-uslugi", "biozavivka-volos"]
+    taxonomy.fill_related(content)
+    assert content["services"]["uhod-za-volosami"]["related"] == [
+        "biozavivka-volos", "uhodovaya-kosmetologiya"]
+
+
+def test_fill_related_counts_a_repeated_curated_item_once():
+    content = make_content()
+    content["services"]["uhod-za-volosami"]["related"] = ["biozavivka-volos", "biozavivka-volos"]
+    taxonomy.fill_related(content)
+    assert content["services"]["uhod-za-volosami"]["related"] == [
+        "biozavivka-volos", "uhodovaya-kosmetologiya"]
+
+
 def test_nav_has_shop_second():
     nav = taxonomy.build_nav(*enriched_with_routes(), RU)
     assert [item["label"] for item in nav] == [
