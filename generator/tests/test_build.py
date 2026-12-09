@@ -186,14 +186,21 @@ def test_publish_writes_only_published_locales(tmp_path):
     assert not (cfg.out_dir / STUB_CODE).exists()
 
 
+def stub_routes(cfg):
+    """(таблица маршрутов, заглушка второго языка) сборки cfg."""
+    locales = [load_locale(code, cfg.locales_dir) for code in cfg.locale_codes]
+    return build.make_routes(cfg, build.load(), locales), locales[1]
+
+
 def test_second_language_builds_under_its_prefix(two_languages):
     out = two_languages.out_dir
+    routes, stub = stub_routes(two_languages)
     assert (out / STUB_CODE / "index.html").exists()
-    assert (out / STUB_CODE / "massazh" / "index.html").exists()
+    assert (out / routes.out_file(stub, "massazh")).exists()
     assert (out / STUB_CODE / "404.html").exists()
     assert (out / STUB_CODE / "site.webmanifest").exists()
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "https://th.neva.beauty/xx/massazh/" in sitemap
+    assert routes.url(stub, "massazh") in sitemap
     assert "https://th.neva.beauty/xx/privacy/" not in sitemap
 
 

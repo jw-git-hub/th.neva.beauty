@@ -219,7 +219,8 @@ def test_missing_pages_of_the_pair_are_reported(built, tmp_path):
     english_page(directory, PAGE, built).unlink()
     (directory / "en" / "404.html").unlink()
     errors = errors_of(built, directory)
-    assert any(error.startswith("нет пары") and f"en/{PAGE}/index.html" in error
+    missing_file = built.routes.out_file(built.english, PAGE)
+    assert any(error.startswith("нет пары") and missing_file in error
                for error in errors), errors
     assert any(error.startswith("нет пары") and "en/404.html" in error for error in errors)
 
@@ -244,9 +245,10 @@ def test_russian_in_the_english_manifest_is_reported(built, tmp_path):
 
 def test_sitemap_without_an_english_page_is_reported(built, tmp_path):
     directory = copy_site(built, tmp_path)
+    address = built.routes.url(built.english, PAGE)
     edit_file(directory / "sitemap.xml",
-              lambda text: re.sub(rf"<url><loc>{BASE_URL}/en/{PAGE}/</loc>.*?</url>\n", "", text))
-    assert any("sitemap: нет адреса" in error and f"/en/{PAGE}/" in error
+              lambda text: re.sub(rf"<url><loc>{re.escape(address)}</loc>.*?</url>\n", "", text))
+    assert any("sitemap: нет адреса" in error and address in error
                for error in errors_of(built, directory))
 
 

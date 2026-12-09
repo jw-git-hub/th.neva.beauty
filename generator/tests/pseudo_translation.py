@@ -24,6 +24,10 @@ PREFIX = "EN "
 FROM_PHRASE = "from {price}"
 ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July",
                   "August", "September", "October", "November", "December"]
+# Страницы трёх видов — раздел, услуга, витрина — получают слаг «<код>-<идентификатор>»,
+# остальные остаются с слагом = идентификатор: сквозные тесты идут и по пути «слаг ≠ id»,
+# и по пути «слаг = id».
+SLUGGED_PAGES = ("volosy", "massazh", "kosmetika")
 CONTENT_FILE, PRODUCTS_FILE, PRICES_FILE = "content.yml", "products.yml", "prices.yml"
 PRIVACY_FILE = "privacy.html.j2"
 
@@ -108,12 +112,14 @@ def pseudo_ui(tree):
 
 
 def pseudo_locale_file(code, html_lang, og_locale, site):
-    """Файл языка data/locales/<код>.yml: русский файл с чужими кодами, строками и слоганом."""
+    """Файл языка data/locales/<код>.yml: русский файл с чужими кодами, строками, слоганом
+    и слагами трёх страниц."""
     russian = yaml.safe_load((LOCALES_DIR / "ru.yml").read_text(encoding="utf-8"))
     ui = pseudo_ui(russian["ui"])
     ui["price"]["from"] = FROM_PHRASE
     return {"code": code, "html_lang": html_lang, "og_locale": og_locale,
             "url_prefix": f"/{code}", "months": ENGLISH_MONTHS, "plural_rule": "english",
+            "slugs": {page_id: f"{code}-{page_id}" for page_id in SLUGGED_PAGES},
             "ui": ui, "site": pseudo_site(site)}
 
 

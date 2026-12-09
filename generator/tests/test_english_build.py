@@ -25,7 +25,7 @@ from locales import load_locale
 from price_display import item_price_label
 from routes import HOME, NOT_FOUND, PRIVACY, SHOP
 from test_build import contents, make_config
-from tests.pseudo_translation import PREFIX, copy_locales, write_pseudo_locale
+from tests.pseudo_translation import PREFIX, SLUGGED_PAGES, copy_locales, write_pseudo_locale
 
 ENGLISH = "en"
 CYRILLIC_RE = re.compile("[А-Яа-яЁё]")
@@ -117,6 +117,14 @@ def test_llms_addresses_of_the_english_block_are_under_en(site):
     assert all(address.startswith(f"{BASE_URL}/{ENGLISH}/") for address in addresses), addresses
     for page_id in (HOME, SHOP, "massazh", "volosy"):
         assert site.routes.url(site.english, page_id) in addresses
+
+
+def test_pseudo_english_walks_both_ways_through_the_slugs(site):
+    """Раздел, услуга и витрина — со слагом «en-<id>», остальные — слаг = id."""
+    for page_id in SLUGGED_PAGES:
+        assert site.routes.path(site.english, page_id) == f"/{ENGLISH}/{ENGLISH}-{page_id}/"
+        assert (site.out / site.routes.out_file(site.english, page_id)).exists()
+    assert site.routes.path(site.english, SERVICE_WITH_PROMO) == f"/{ENGLISH}/{SERVICE_WITH_PROMO}/"
 
 
 def test_llms_of_the_russian_block_has_no_english_addresses(site):
