@@ -152,7 +152,7 @@ def bind_prices(environment, site, master_prices, prices, locale):
                           for slug, sections in master_prices.items()}
     environment.globals["price_from"] = price_from_by_slug.get
     environment.globals["item_price"] = lambda slug, name: item_price_label(
-        master_prices, prices, slug, name, currency_sign, locale)
+        master_prices, prices, slug, name, locale)
     environment.globals["item_name"] = lambda slug, name: item_display_name(
         master_prices, prices, slug, name)
 

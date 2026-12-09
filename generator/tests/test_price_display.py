@@ -188,15 +188,15 @@ def test_price_in_text_keeps_the_russian_keys_and_the_russian_price_word():
 
 
 def test_item_label_of_a_translated_price_word_reads_the_language_price_list():
-    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Консультация", "฿", ENGLISH)
+    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Консультация", ENGLISH)
     assert label == "free"
 
 
 def test_item_label_takes_the_pricier_variant_from_the_master_in_another_language():
-    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Стрижка", "฿", ENGLISH)
+    label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Стрижка", ENGLISH)
     assert label == f"from{NBSP}2000{NBSP}฿"
 
 
 def test_item_label_of_an_unknown_position_names_it():
     with pytest.raises(KeyError, match="Укладка"):
-        item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Укладка", "฿", ENGLISH)
+        item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Укладка", ENGLISH)

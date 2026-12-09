@@ -112,7 +112,7 @@ def paired_items(master_prices, prices, slug):
             yield master_section, master_item, item
 
 
-def item_price_label(master_prices, prices, slug, name, currency_sign, locale):
+def item_price_label(master_prices, prices, slug, name, locale):
     """Подпись цены позиции для карточки: «7000 ฿» или «от 7000 ฿».
 
     Позицию ищут по русскому названию мастера (popular[].name)."""

@@ -162,8 +162,7 @@ def test_open_ended_price_reads_from_in_the_cell_and_never_ot(site):
 
 def test_open_ended_price_in_the_item_label_reads_from(site):
     prices = site.data.prices
-    label = item_price_label(prices, prices, SERVICE_WITH_OPEN_PRICES, OPEN_ENDED_ITEM,
-                             "฿", site.english)
+    label = item_price_label(prices, prices, SERVICE_WITH_OPEN_PRICES, OPEN_ENDED_ITEM, site.english)
     assert label == f"from{NBSP}4000{NBSP}฿"
 
 

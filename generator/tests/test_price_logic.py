@@ -57,12 +57,12 @@ def test_pricier_variant_skips_addon_sibling():
 
 
 def test_item_label_gets_ot_when_tier_exists():
-    label = item_price_label(PRICES, PRICES, "uhod-za-volosami", "Балаяж, шатуш", "฿", LOCALE)
+    label = item_price_label(PRICES, PRICES, "uhod-za-volosami", "Балаяж, шатуш", LOCALE)
     assert label == f"от{NBSP}8000{NBSP}฿"
 
 
 def test_item_label_stays_exact_without_tier():
-    label = item_price_label(PRICES, PRICES, "massazh", "Массаж тела", "฿", LOCALE)
+    label = item_price_label(PRICES, PRICES, "massazh", "Массаж тела", LOCALE)
     assert label == f"1500{NBSP}฿"
 
 
@@ -73,7 +73,7 @@ def test_item_label_does_not_double_ot():
         {"name": "Стрижка - Длинные", "desc": "", "price": "1500 ฿"},
     ])}
     assert pricier_variant(prices["cuts"], "Стрижка") is True
-    label = item_price_label(prices, prices, "cuts", "Стрижка", "฿", LOCALE)
+    label = item_price_label(prices, prices, "cuts", "Стрижка", LOCALE)
     assert label == f"от{NBSP}1000{NBSP}฿"
 
 
@@ -134,5 +134,5 @@ def test_texts_never_call_a_tiered_price_exact():
 
 def test_item_label_of_an_open_ended_price_follows_the_locale_phrase():
     english = replace(LOCALE, ui={**LOCALE.ui, "price.from": "from {price}"})
-    label = item_price_label(PRICES, PRICES, "tokio-inkarami", "Короткие волосы", "฿", english)
+    label = item_price_label(PRICES, PRICES, "tokio-inkarami", "Короткие волосы", english)
     assert label == f"from{NBSP}4000{NBSP}฿"
