@@ -201,6 +201,7 @@ flowchart LR
 │  ├─ indexnow.py             #   изменённые страницы для Bing и Яндекса после деплоя
 │  ├─ check_prices.py         #   парити-тест цен
 │  ├─ check_content.py        #   сквозные проверки качества страниц
+│  ├─ check_i18n.py           #   проверка языков: пары страниц, hreflang, ссылки, алфавит
 │  ├─ make_images.py          #   нарезка WebP-производных (запуск вручную)
 │  ├─ make_product_images.py  #   мастер-кадры товара из рендеров брендов (вручную)
 │  ├─ make_fonts.py           #   инстансы и сабсеты шрифтов (запуск вручную)
@@ -243,6 +244,7 @@ python generator/build.py
 # 3. Ворота: точность цен, качество страниц, unit-тесты
 cd generator && python check_prices.py && cd ..
 python generator/check_content.py
+python generator/check_i18n.py
 pytest generator/tests -q
 
 # 4. Локальный просмотр

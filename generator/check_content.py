@@ -3,8 +3,14 @@
 Ловит то, что парити-тест цен не видит: следы старого бренда, битые внутренние
 ссылки, отсутствующие изображения, дубли метатегов, невалидный JSON-LD.
 Падает (exit 1) при любом нарушении.
-Запуск: .venv/bin/python generator/check_content.py
+
+Языки. Страницы языков проверяются каждая по своему языку (<html lang>): правила типографа
+и написание сущностей берутся по нему, а дубли title, description и h2 ищутся внутри языка —
+перевод не может «продублировать» русскую страницу. Каталог проверки задаёт --site,
+языки в нём — site_languages.py.
+Запуск: .venv/bin/python generator/check_content.py [--site КАТАЛОГ]
 """
+import argparse
 import json
 import re
 import sys
@@ -18,14 +24,19 @@ from PIL import Image
 from fontTools.ttLib import TTFont
 
 from contacts import CHANNELS, PLACES
+from site_languages import built_locales
 from sitewide import indexnow_key_file
 from typography import typograph_html
+from typography_rules import RULES_BY_LANGUAGE
+from unresolved_tokens import unresolved_in_page
 
 ROOT = Path(__file__).resolve().parent
-SITE = ROOT.parent / "th.neva.beauty"
-BASE_URL = "https://th.neva.beauty"
+DEFAULT_SITE = ROOT.parent / "th.neva.beauty"
+SITE = DEFAULT_SITE
 OG_SIZE = ("1200", "630")  # формат карточки в WhatsApp, Telegram и Facebook
 SITE_YML = ROOT / "data" / "site.yml"
+SITE_CONFIG = yaml.safe_load(SITE_YML.read_text(encoding="utf-8"))
+BASE_URL = SITE_CONFIG["base_url"]
 # Мета-теги подтверждения прав: ключ в site.yml → имя тега в разметке.
 VERIFICATION_TAGS = {"google": "google-site-verification", "yandex": "yandex-verification"}
 
@@ -35,8 +46,9 @@ FORBIDDEN = ["Avocado", "avocado", "doctor-cosmetolog.pro", "Дананг", "Da 
 
 # Аппараты и методики — поисковые сущности: их ищут точным написанием, и «РФ лифтинг»
 # без дефиса или кириллическая «М22» для поиска и ИИ уже другие слова.
-# Слева — что нашли на странице, справа — единственно верная форма.
-ENTITY_SPELLING = {
+# Слева — что нашли на странице, справа — единственно верная форма; ключ верхнего
+# уровня — язык страницы (<html lang>), у языка без записи правил написания нет.
+RUSSIAN_ENTITY_SPELLING = {
     "RF-лифтинг": "РФ-лифтинг",
     "RF лифтинг": "РФ-лифтинг",
     "РФ лифтинг": "РФ-лифтинг",
@@ -58,9 +70,7 @@ ENTITY_SPELLING = {
     "Loreal": "L’Oréal",
     "Лореал": "L’Oréal",  # ловит и «Лореаль»
 }
-
-# Плейсхолдеры контента, которые обязана раскрыть сборка (rich_text.py: render_rich_text).
-PLACEHOLDER_RE = re.compile(r"\{(?:whatsapp|telegram|instagram|price:[^}]*)\}")
+ENTITY_SPELLING = {"ru": RUSSIAN_ENTITY_SPELLING}
 
 # Хосты ссылок связи: по ним проверка узнаёт ссылку, которой нужны метки для Метрики.
 CONTACT_HOST_RE = re.compile(r"(^|\.)(wa\.me|t\.me|instagram\.com)$")
@@ -71,8 +81,9 @@ DOUBLED_WORD_RE = re.compile(r"\b(\w+)[  ]+\1\b", re.IGNORECASE)
 TITLE_MIN, TITLE_MAX = 45, 65
 TITLE_PREFIX = 20  # по такому началу заголовка поиск схлопывает похожие страницы
 BRAND_SUFFIX = " — Neva Beauty"  # единая связка названия салона с заголовком
-# Заглушки даты изменения (lastmod.py, ui.date.placeholder в файле языка): в собранной странице их быть не должно.
-LASTMOD_PLACEHOLDERS = ("0000-00-00", "00 месяца 0000 года")
+# Заглушка даты в JSON-LD и sitemap; у видимой даты заглушка своя у каждого языка
+# (lastmod.py, ui.date.placeholder в его файле): в собранной странице их быть не должно.
+LASTMOD_PLACEHOLDER = "0000-00-00"
 DESC_MIN, DESC_MAX = 120, 170
 
 # Знаки, которых нет ни в Manrope, ни в Cormorant, — их рисует системный шрифт.
@@ -131,12 +142,12 @@ def check_forbidden(path, text):
             report(rel(path), f"след старого бренда или города: {needle!r}")
 
 
-def check_entity_spelling(path, text):
-    """Написание аппаратов и методик — одно на весь сайт.
+def check_entity_spelling(path, text, lang):
+    """Написание аппаратов и методик — одно на весь сайт, по правилам языка страницы.
 
     Разнобой рассыпает одну поисковую сущность на несколько: «M22» латиницей
     и «М22» кириллицей для поиска и ИИ — разные слова."""
-    for wrong, right in ENTITY_SPELLING.items():
+    for wrong, right in ENTITY_SPELLING.get(lang, {}).items():
         if wrong in text:
             report(rel(path), f"написание сущности: {wrong!r} → нужно {right!r}")
 
@@ -144,9 +155,10 @@ def check_entity_spelling(path, text):
 def check_placeholders(path, text):
     """Нераскрытый плейсхолдер — это цена или ссылка, которых посетитель не увидит.
 
-    Опечатка в имени позиции прайса или в токене оставляет «{price:...}» прямо
-    в тексте страницы и в JSON-LD, а сборка при этом проходит молча."""
-    for token in sorted(set(PLACEHOLDER_RE.findall(text))):
+    Опечатка в имени позиции прайса или в токене оставляет «{price:...}» или «{whatsap}»
+    прямо в тексте страницы и в JSON-LD, а сборка при этом проходит молча. Определение
+    нераскрытого — то же, что у сборки (unresolved_tokens.py)."""
+    for token in unresolved_in_page(text):
         report(rel(path), f"нераскрытый плейсхолдер в тексте: {token}")
 
 
@@ -160,7 +172,14 @@ def check_typography(path, text, lang):
     Правила берутся по языку страницы (<html lang>).
 
     Страница, собранная в обход BuildContext.render (pages.py), выходит с обычными пробелами —
-    предлоги снова повисают в конце строк, а глазами в коде этого не видно."""
+    предлоги снова повисают в конце строк, а глазами в коде этого не видно.
+
+    Страница без <html lang> или с языком без правил типографа — тоже находка: типограф
+    такую страницу не трогает, и проверка «ничего не меняется» прошла бы вхолостую."""
+    if lang not in RULES_BY_LANGUAGE:
+        report(rel(path), f"типограф не проверен: язык страницы {lang!r} "
+                          f"без правил в typography_rules.py (нет <html lang> или он чужой)")
+        return
     if typograph_html(text, lang) != text:
         report(rel(path), "страница не прошла типограф: остались обычные пробелы "
                           "после предлогов, перед тире или после чисел")
@@ -185,7 +204,7 @@ def check_headings(path, soup):
 
 
 def collect_h2(path, soup, headings):
-    """Копит h2 по всему сайту — дубли ловит check_shared_headings()."""
+    """Копит h2 языка страницы — дубли ловит check_shared_headings()."""
     for h2 in soup.select("main h2"):
         headings[h2.get_text(strip=True)].append(rel(path))
 
@@ -530,13 +549,15 @@ def check_meta(path, soup, titles, descriptions):
 
 
 def check_verification(files):
-    """Мета-теги подтверждения прав стоят на главной и только на ней.
+    """Мета-теги подтверждения прав стоят на главной основного языка и только на ней.
 
     Панель вебмастера снимает подтверждение, если тег пропал, — а пропасть он может
     молча при любой правке шаблонов. На внутренних страницах тег бесполезен и
-    выдаёт токен лишний раз, поэтому лишние вхождения тоже считаем ошибкой.
+    выдаёт токен лишний раз, поэтому лишние вхождения тоже считаем ошибкой; главная
+    переводного языка (/en/) к ним относится: подтверждён домен, а не язык.
+    Основной язык живёт в корне домена, поэтому его главная — SITE/index.html.
     """
-    tokens = yaml.safe_load(SITE_YML.read_text(encoding="utf-8")).get("verification") or {}
+    tokens = SITE_CONFIG.get("verification") or {}
     for key, tag in VERIFICATION_TAGS.items():
         token = (tokens.get(key) or "").strip()
         for path in files:
@@ -556,7 +577,7 @@ def check_indexnow_key():
     Без него Bing и Яндекс отклоняют сообщения деплоя об изменённых страницах,
     а сайт при этом выкладывается как обычно — сбой видно только в задаче отправки.
     """
-    key = (yaml.safe_load(SITE_YML.read_text(encoding="utf-8")).get("indexnow_key") or "").strip()
+    key = (SITE_CONFIG.get("indexnow_key") or "").strip()
     key_file = SITE / indexnow_key_file(key)
     if not key or not key_file.is_file() or key_file.read_text(encoding="utf-8") != key:
         report(key_file.name, "нет файла ключа IndexNow с ключом из site.yml")
@@ -614,12 +635,18 @@ def check_price_question(path, soup):
                           f"{heading.get_text(strip=True) if heading else None!r}")
 
 
-def check_placeholder_leak(path, text):
+def lastmod_placeholders(locales):
+    """Заглушки даты изменения: общая для разметки и по одной видимой у каждого языка."""
+    return (LASTMOD_PLACEHOLDER, *(locale.t("date.placeholder") for locale in locales))
+
+
+def check_placeholder_leak(path, text, placeholders):
     """Заглушка даты не должна доехать до страницы.
 
     Настоящую дату подставляет write_page уже в готовый HTML. Страница, собранная
-    мимо него (служебная, новая), унесла бы в прод «0000-00-00» видимым текстом."""
-    for placeholder in LASTMOD_PLACEHOLDERS:
+    мимо него (служебная, новая), унесла бы в прод «0000-00-00» видимым текстом
+    или заглушку своего языка — «00 месяца 0000 года»."""
+    for placeholder in placeholders:
         if placeholder in text:
             report(rel(path), f"незаменённая заглушка даты {placeholder!r}")
 
@@ -646,53 +673,93 @@ def check_duplicates(label, groups):
             problems.append(f"дубль {label} на страницах {', '.join(where)}: {value!r}")
 
 
-def main():
-    titles, descriptions, headings = defaultdict(list), defaultdict(list), defaultdict(list)
+def language_groups():
+    """Накопитель «язык → значение → страницы»: дубли ищутся внутри языка."""
+    return defaultdict(lambda: defaultdict(list))
+
+
+def check_language_duplicates(titles, descriptions, headings):
+    """Дубли title, description, h2 и начал title — по каждому языку отдельно."""
+    for lang in sorted(set(titles) | set(descriptions) | set(headings)):
+        check_duplicates("title", titles[lang])
+        check_title_prefixes(titles[lang])
+        check_duplicates("meta description", descriptions[lang])
+        check_shared_headings(headings[lang])
+
+
+def check_language_rules(path, text, soup, lang, placeholders):
+    """Проверки текста страницы: правила берутся по языку страницы."""
+    check_forbidden(path, plain(text))
+    check_entity_spelling(path, plain(text), lang)
+    check_placeholders(path, text)
+    check_placeholder_leak(path, text, placeholders)
+    check_typography(path, text, lang)
+    check_doubled_words(path, soup)
+
+
+def check_structure(path, text, soup, brand_full):
+    """Проверки разметки страницы: заголовки, картинки, ссылки, метатеги, дата."""
+    check_headings(path, soup)
+    check_heading_order(path, soup)
+    check_brand_in_title(path, soup)
+    check_brand_in_lead(path, soup, brand_full)
+    check_og_title(path, soup)
+    check_images(path, soup)
+    check_brand_assets(path, soup)
+    check_srcset(path, soup)
+    check_stylesheet_first(path, text)
+    check_reveal_fallback(path, soup)
+    check_h1_shown_at_once(path, soup)
+    check_font_coverage(path, soup)
+    check_preloaded_image(path, soup)
+    check_links(path, soup)
+    check_contact_marks(path, soup)
+    check_schema(path, soup)
+    check_open_graph(path, soup)
+    check_faq(path, soup)
+    check_visible_date(path, soup)
+    check_price_question(path, soup)
+
+
+def check_pages(files, placeholders):
+    """Все страницы: проверки каждой и накопленные по языкам title, description, h2."""
+    titles, descriptions, headings = language_groups(), language_groups(), language_groups()
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        soup = BeautifulSoup(text, "html.parser")
+        lang = page_language(soup)
+        check_language_rules(path, text, soup, lang, placeholders)
+        check_structure(path, text, soup, SITE_CONFIG["brand_full"])
+        collect_h2(path, soup, headings[lang])
+        check_meta(path, soup, titles[lang], descriptions[lang])
+    check_language_duplicates(titles, descriptions, headings)
+
+
+def use_site(path):
+    """Каталог проверки: SITE читают почти все проверки модуля."""
+    global SITE
+    SITE = path
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="Проверки качества собранных страниц")
+    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
+                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    use_site(parse_args(argv).site)
     files = pages()
     if not files:
         print("Сайт не собран — нечего проверять. Запустите generator/build.py")
         return 1
-    brand_full = yaml.safe_load(SITE_YML.read_text(encoding="utf-8"))["brand_full"]
-    for path in files:
-        text = path.read_text(encoding="utf-8")
-        soup = BeautifulSoup(text, "html.parser")
-        check_forbidden(path, plain(text))
-        check_entity_spelling(path, plain(text))
-        check_placeholders(path, text)
-        check_placeholder_leak(path, text)
-        check_typography(path, text, page_language(soup))
-        check_doubled_words(path, soup)
-        check_headings(path, soup)
-        check_heading_order(path, soup)
-        collect_h2(path, soup, headings)
-        check_brand_in_title(path, soup)
-        check_brand_in_lead(path, soup, brand_full)
-        check_og_title(path, soup)
-        check_images(path, soup)
-        check_brand_assets(path, soup)
-        check_srcset(path, soup)
-        check_stylesheet_first(path, text)
-        check_reveal_fallback(path, soup)
-        check_h1_shown_at_once(path, soup)
-        check_font_coverage(path, soup)
-        check_preloaded_image(path, soup)
-        check_links(path, soup)
-        check_contact_marks(path, soup)
-        check_schema(path, soup)
-        check_meta(path, soup, titles, descriptions)
-        check_open_graph(path, soup)
-        check_faq(path, soup)
-        check_visible_date(path, soup)
-        check_price_question(path, soup)
+    check_pages(files, lastmod_placeholders(built_locales(SITE, SITE_CONFIG)))
     check_css_variables()
     check_no_visibility_visible()
     check_verification(files)
     check_indexnow_key()
     check_page_dates()
-    check_duplicates("title", titles)
-    check_title_prefixes(titles)
-    check_duplicates("meta description", descriptions)
-    check_shared_headings(headings)
 
     if problems:
         print(f"НАЙДЕНО ПРОБЛЕМ: {len(problems)}")

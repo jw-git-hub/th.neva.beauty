@@ -15,7 +15,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import PRODUCTS_URL, load
+from build import load
+from routes import SHOP
 from shop import attach_google_categories, product_items, product_name, product_span
 
 BASE = "https://th.neva.beauty"
@@ -160,7 +161,7 @@ def test_schema_and_template_name_come_from_the_same_function():
 
 
 def test_product_list_holds_every_position_in_order():
-    url = BASE + PRODUCTS_URL
+    url = f"{BASE}/{SHOP}/"
     node = schema.product_list_node("Витрина", product_items(PRODUCTS, BASE),
                                     "THB", {"@id": "#business"}, url)
     assert node["@id"] == url + schema.PRODUCTS_ID

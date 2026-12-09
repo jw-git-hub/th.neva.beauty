@@ -27,7 +27,7 @@ from locales import LOCALES_DIR, load_locale, localized_site
 from price_display import item_display_name, item_price_label, price_from, shown_price
 from price_tokens import price_index
 from rich_text import prepare_texts
-from routes import SHOP, Routes
+from routes import Routes
 from shop import attach_google_categories, product_name
 from sitewide import (THEME_COLOR, asset_url, build_css_bundle, build_manifest,
                       copy_static, indexnow_key_file, write)
@@ -42,13 +42,6 @@ ICONS = SOURCES / "icons"
 PREVIEW_ROOT = ROOT.parent / ".preview"
 PREVIEW_DIR = PREVIEW_ROOT / "th.neva.beauty"
 PREVIEW_JOURNAL = PREVIEW_ROOT / "lastmod.json"
-
-# Витрина товара. Адрес считает таблица маршрутов (routes.SHOP), подписи — файл языка:
-# страница одна, и её место в меню это решение о структуре сайта, а не данные о товаре.
-PRODUCTS_URL = f"/{SHOP}/"
-# Подписи витрины (nav.shop_label, nav.shop_title) — в файле языка, место в меню — в taxonomy.
-# В подвале у витрины свой блок с заголовком, а не строка в списке «Услуги»
-# (задача 133): косметика — не услуга.
 
 
 class SiteData(NamedTuple):

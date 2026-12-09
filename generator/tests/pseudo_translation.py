@@ -22,22 +22,32 @@ from pricing import NAME_QUALIFIER_SEP
 
 PREFIX = "EN "
 FROM_PHRASE = "from {price}"
-PRIVACY_TEXT = "<p>EN privacy</p>"
 ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July",
                   "August", "September", "October", "November", "December"]
 CONTENT_FILE, PRODUCTS_FILE, PRICES_FILE = "content.yml", "products.yml", "prices.yml"
 PRIVACY_FILE = "privacy.html.j2"
 
+# Одна русская буква — не больше одной латинской: перевод не длиннее оригинала, и заголовок
+# или описание в границах длины остаются в них (проверки check_content их читают).
 _LETTERS = {
-    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh",
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "z",
     "з": "z", "и": "i", "й": "j", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o",
     "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "c",
-    "ч": "ch", "ш": "sh", "щ": "shh", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "ju",
-    "я": "ja"}
+    "ч": "c", "ш": "s", "щ": "s", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "u",
+    "я": "a"}
 _TRANSLITERATION = str.maketrans(
     {**_LETTERS, **{letter.upper(): latin.capitalize() for letter, latin in _LETTERS.items()}})
 # Теги и подстановки ({price:…}, {whatsapp}, {title}) остаются как есть.
 _KEEP_RE = re.compile(r"(<[^>]*>|\{[^}]*\})")
+# Предлог «с» рядом с латинской «S» («Scarlet S с кожей») дал бы «S s» — повтор слова,
+# которого в настоящем переводе нет: проверка двойных слов приняла бы его за находку.
+_PREPOSITION_RE = re.compile(r"(?<!\w)с(?!\w)")
+# Подпись ячейки таблицы политики — атрибут, который тоже читает человек.
+_LABEL_RE = re.compile(r'(data-label=")([^"]*)(")')
+
+
+def _transliterate(chunk):
+    return _PREPOSITION_RE.sub("so", chunk).translate(_TRANSLITERATION)
 
 
 def pseudo_text(text):
@@ -45,7 +55,7 @@ def pseudo_text(text):
     if not text:
         return text
     chunks = _KEEP_RE.split(text)
-    return PREFIX + "".join(chunk if index % 2 else chunk.translate(_TRANSLITERATION)
+    return PREFIX + "".join(chunk if index % 2 else _transliterate(chunk)
                             for index, chunk in enumerate(chunks))
 
 
@@ -99,6 +109,14 @@ def pseudo_locale_file(code, html_lang, og_locale, site):
             "ui": ui, "site": pseudo_site(site)}
 
 
+def pseudo_privacy():
+    """Политика на псевдоязыке: те же блоки в том же порядке, что у русской, —
+    проверки сверяют структуру страницы пары."""
+    source = (LOCALES_DIR / "ru" / PRIVACY_FILE).read_text(encoding="utf-8")
+    return pseudo_text(_LABEL_RE.sub(
+        lambda match: match[1] + _transliterate(match[2]) + match[3], source))
+
+
 def _dump(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
@@ -111,7 +129,7 @@ def write_pseudo_locale(directory, data, code="en", html_lang="en", og_locale="e
     _dump(directory / code / CONTENT_FILE, pseudo_overlay(data.content, overlay.CONTENT_FIELDS))
     _dump(directory / code / PRODUCTS_FILE, pseudo_overlay(data.products, overlay.PRODUCT_FIELDS))
     _dump(directory / code / PRICES_FILE, pseudo_prices(data.prices))
-    (directory / code / PRIVACY_FILE).write_text(PRIVACY_TEXT, encoding="utf-8")
+    (directory / code / PRIVACY_FILE).write_text(pseudo_privacy(), encoding="utf-8")
     return directory
 
 

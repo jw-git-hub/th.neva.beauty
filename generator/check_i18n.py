@@ -1,0 +1,366 @@
+"""Проверка языков сайта во всех собранных страницах. Падает (exit 1) при нарушении.
+
+Копия модуля vn.neva.beauty: правку переносить в оба сайта.
+Отличия th: проверяемый каталог задаёт --site (по умолчанию опубликованный), а языки
+берутся из того, что в нём собрано (site_languages.py): в боевом каталоге это русский,
+в черновом — ещё и английский; hreflang стоит и на закрытых страницах (политика, 404),
+пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
+и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
+которой нет в таблице маршрутов собранных языков, а не только страница под префиксом
+языка; урезаны проверка base_path и переключатель языков — их на сайте ещё нет.
+
+Английская версия ломается тихо: страница открывается и выглядит правильно, а поисковик
+видит лишний hreflang, ссылка ведёт на несуществующий файл или в русский раздел, а в
+разметку попала кириллица. Здесь это ловится по собранным файлам:
+  - hreflang и canonical каждой страницы сверены с одной таблицей маршрутов, поэтому
+    взаимность пар следует сама: обе страницы пары читают одни и те же адреса;
+  - структура страницы (заголовки, вопросы FAQ, строки прайса, типы JSON-LD)
+    одинакова на всех языках;
+  - ссылки, картинки и манифест неосновных языков указывают на существующие файлы,
+    а ссылки на страницы — внутрь своего языка;
+  - в неосновных языках нет кириллицы вне тел <script> (кроме JSON-LD): ни в тексте, ни
+    в атрибутах, ни в раскодированном ?text= ссылок WhatsApp, ни в служебных файлах
+    под префиксом языка (манифест, json, txt, xml, js, css, svg);
+  - sitemap содержит canonical каждой собранной страницы без noindex, без повторов и
+    без лишнего; ожидаемый список берётся из самих страниц, а не из функции сборки sitemap;
+  - у каждой страницы языка есть собранный файл, а в каталоге нет страниц,
+    которых таблица маршрутов не знает (остались от прежнего адреса или чужого языка).
+Запуск: python generator/check_i18n.py [--site КАТАЛОГ]"""
+import argparse
+import json
+import re
+import sys
+import urllib.parse
+from collections import Counter, namedtuple
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+import taxonomy
+from build import OUT, load
+from price_markup import PRICE_ROW_SELECTOR
+from routes import FIXED_PAGES, INDEX_FILE
+from site_languages import built_locales, make_routes
+
+DEFAULT_SITE = OUT
+SITEMAP_FILE = "sitemap.xml"
+X_DEFAULT = "x-default"
+NOINDEX_TOKEN = "noindex"
+HTML_EXTENSION = ".html"
+# Служебные текстовые файлы под префиксом языка: в них тоже не должно быть кириллицы.
+LANGUAGE_TEXT_SUFFIXES = (".webmanifest", ".json", ".txt", ".xml", ".js", ".css", ".svg")
+JSON_LD_TYPE = "application/ld+json"
+JSON_LD_SELECTOR = f'script[type="{JSON_LD_TYPE}"]'
+# Код страницы, а не текст для чтения: его кириллицу (комментарии скриптов) уберёт этап 8.
+# JSON-LD в код не входит: его читают поиск и ИИ как текст страницы.
+CODE_RE = re.compile(r"<style\b.*?</style\s*>"
+                     r"|<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script\s*>",
+                     re.DOTALL | re.IGNORECASE)
+# Всё, что тянется с адреса: ссылки, подключения, картинки, карточка превью.
+ADDRESSED_SELECTOR = "a[href], link[href], img[src], meta[property='og:image'][content]"
+ADDRESS_ATTRIBUTES = ("href", "src", "content")
+# Сообщение, с которого начнётся разговор: wa.me/номер?text=…
+MESSAGE_PARAMETER = "text"
+# Кириллица буквой или записью \\uXXXX (так |tojson пишет её в скриптах): весь блок
+# U+0400–U+04FF, включая расширенную кириллицу U+0460–U+04FF (ѣ, ҙ, ӏ и подобные).
+CYRILLIC_PATTERN = r"(?:[\u0400-\u04FF]|\\u04[0-9a-fA-F]{2})"
+# Фрагмент вокруг кириллицы: 20 знаков до буквы, сама буква и 39 после — всего до 60.
+FRAGMENT_RE = re.compile(r"[^\n]{0,20}" + CYRILLIC_PATTERN + r"[^\n]{0,39}")
+FRAGMENT_LIMIT = 3
+FRAGMENT_SEPARATOR = " | "
+SITEMAP_LOC_RE = re.compile(r"<loc>([^<]+)</loc>")
+
+# Всё, что проверкам страницы нужно знать о сайте: каталог и страницы, которые в нём ждут.
+Setup = namedtuple("Setup", "routes base_url base_path site_dir page_ids")
+Signature = namedtuple("Signature", "headings faq_questions price_rows json_ld_types")
+# Итог обхода страниц: ошибки, отпечатки {страница: {язык: Signature}}, число прочитанных
+# страниц и адреса, которые обязаны быть в sitemap.
+PageReport = namedtuple("PageReport", "errors signatures checked indexable_urls")
+SiteReport = namedtuple("SiteReport", "errors checked")
+SIGNATURE_LABELS = {"headings": "уровни заголовков", "faq_questions": "вопросов FAQ",
+                    "price_rows": "строк прайса", "json_ld_types": "типы JSON-LD"}
+
+
+def is_noindex(soup):
+    """Страница закрыта от индексации своим meta robots, а не списком в проверке."""
+    robots = soup.find("meta", attrs={"name": "robots"})
+    return bool(robots) and NOINDEX_TOKEN in robots.get("content", "").lower()
+
+
+def alternate_pairs(soup):
+    """Все (hreflang, href) страницы; повтор остаётся повтором."""
+    return [(link["hreflang"], link.get("href", ""))
+            for link in soup.select("link[rel~=alternate][hreflang]")]
+
+
+def expected_alternates(page_id, routes):
+    pairs = [(locale.html_lang, routes.url(locale, page_id)) for locale in routes.locales]
+    return pairs + [(X_DEFAULT, routes.x_default(page_id))]
+
+
+def hreflang_errors(soup, page_id, locale, routes):
+    """Своя canonical и полный набор hreflang со всеми языками и x-default — на любой
+    странице, закрытой от индексации тоже (так сейчас собирает сайт)."""
+    return canonical_errors(soup, page_id, locale, routes) \
+        + alternate_errors(alternate_pairs(soup), page_id, locale, routes)
+
+
+def canonical_errors(soup, page_id, locale, routes):
+    canonical = soup.find("link", rel="canonical")
+    actual = canonical.get("href") if canonical else None
+    expected = routes.url(locale, page_id)
+    if actual == expected:
+        return []
+    return [f"{page_id} [{locale.code}]: canonical {actual!r}, ожидался {expected!r}"]
+
+
+def alternate_errors(found, page_id, locale, routes):
+    expected = sorted(expected_alternates(page_id, routes))
+    if sorted(found) == expected:
+        return []
+    return [f"{page_id} [{locale.code}]: hreflang {sorted(found)}, ожидались {expected}"]
+
+
+def json_ld_nodes(soup):
+    """Узлы JSON-LD страницы: из @graph, из списка или сам объект."""
+    nodes = []
+    for script in soup.select(JSON_LD_SELECTOR):
+        data = json.loads(script.string or "null")
+        nodes += data.get("@graph", [data]) if isinstance(data, dict) else list(data or [])
+    return nodes
+
+
+def count_type(data, type_name):
+    """Сколько узлов указанного @type во вложенной структуре."""
+    if isinstance(data, dict):
+        own = 1 if data.get("@type") == type_name else 0
+        return own + sum(count_type(value, type_name) for value in data.values())
+    if isinstance(data, list):
+        return sum(count_type(item, type_name) for item in data)
+    return 0
+
+
+def node_type_name(node):
+    node_type = node.get("@type", "")
+    return "+".join(sorted(node_type)) if isinstance(node_type, list) else str(node_type)
+
+
+def signature(soup):
+    """Отпечаток структуры страницы: он обязан совпасть на всех языках."""
+    nodes = json_ld_nodes(soup)
+    headings = tuple(int(tag.name[1]) for tag in soup.find_all(re.compile(r"^h[1-6]$")))
+    return Signature(headings=headings,
+                     faq_questions=count_type(nodes, "Question"),
+                     price_rows=len(soup.select(PRICE_ROW_SELECTOR)),
+                     json_ld_types=tuple(sorted(node_type_name(node) for node in nodes)))
+
+
+def signature_errors(page_id, signatures, main_code):
+    """Отпечаток страницы каждого языка против основного. signatures: {код языка: Signature}."""
+    if main_code not in signatures:
+        return []
+    main = signatures[main_code]
+    errors = []
+    for code, current in signatures.items():
+        for field in Signature._fields:
+            if getattr(current, field) != getattr(main, field):
+                errors.append(f"{page_id} [{code}]: {SIGNATURE_LABELS[field]} "
+                              f"{getattr(current, field)}, у {main_code}: {getattr(main, field)}")
+    return errors
+
+
+def site_path(address, base_url, base_path):
+    """Путь внутри сайта (без base_path, запроса и якоря) или None для чужих адресов."""
+    address = address.strip()
+    if address.startswith(base_url):
+        address = address[len(base_url):] or "/"
+    if not address.startswith("/") or address.startswith("//"):
+        return None
+    path = urllib.parse.unquote(urllib.parse.urlsplit(address).path)
+    if base_path and (path == base_path or path.startswith(base_path + "/")):
+        path = path[len(base_path):] or "/"
+    return path
+
+
+def is_page_path(path):
+    """Каталог или .html — страница; файл с другим расширением (css, jpg, xml) — нет."""
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    return path.endswith("/") or path.endswith(HTML_EXTENSION) or "." not in last
+
+
+def file_exists(site_dir, path):
+    target = site_dir / path.lstrip("/")
+    return (target / INDEX_FILE).is_file() if target.is_dir() else target.is_file()
+
+
+def link_problem(tag, path, locale, site_dir):
+    if not file_exists(site_dir, path):
+        return f"нет файла {path}"
+    prefix = locale.url_prefix + "/"
+    if tag.name == "a" and is_page_path(path) and not (path + "/").startswith(prefix):
+        return f"ссылка {path} ведёт за пределы {prefix}"
+    return None
+
+
+def link_errors(soup, page_name, locale, site_dir, base_url, base_path=""):
+    """Ссылки, подключения и картинки страницы неосновного языка: файл существует,
+    страница лежит под префиксом языка."""
+    errors = []
+    for tag in soup.select(ADDRESSED_SELECTOR):
+        address = next(tag[name] for name in ADDRESS_ATTRIBUTES if tag.has_attr(name))
+        path = site_path(address, base_url, base_path)
+        problem = link_problem(tag, path, locale, site_dir) if path is not None else None
+        if problem:
+            errors.append(f"{page_name}: <{tag.name}> {address!r}: {problem}")
+    return errors
+
+
+def fragment_errors(text, name):
+    """Одна строка о кириллице в тексте: число мест и до трёх коротких фрагментов."""
+    fragments = [match.group().strip() for match in FRAGMENT_RE.finditer(text)]
+    if not fragments:
+        return []
+    shown = FRAGMENT_SEPARATOR.join(fragments[:FRAGMENT_LIMIT])
+    return [f"{name}: кириллица ({len(fragments)} мест): {shown}"]
+
+
+def message_texts(soup):
+    """Раскодированный ?text= ссылок: сообщение, с которого начнётся разговор в мессенджере.
+    В адресе оно записано процентами, поэтому кириллицы в разметке не видно."""
+    texts = []
+    for link in soup.select("a[href]"):
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(link["href"]).query)
+        texts += query.get(MESSAGE_PARAMETER, [])
+    return texts
+
+
+def cyrillic_errors(html, soup, page_name):
+    """Кириллица неосновного языка: текст, атрибуты, JSON-LD и сообщения ссылок.
+    Тела <script> (кроме JSON-LD) и <style> не читаются."""
+    return fragment_errors(CODE_RE.sub("", html), page_name) \
+        + fragment_errors("\n".join(message_texts(soup)), f"{page_name} ?text=")
+
+
+def language_file_errors(site_dir, locales):
+    """Кириллица в служебных текстовых файлах под префиксом неосновного языка
+    (манифест языка и подобные): не HTML, поэтому страничная проверка их не видит."""
+    errors = []
+    for locale in locales[1:]:
+        root = site_dir / locale.url_prefix.lstrip("/")
+        for found in sorted(root.rglob("*")):
+            if found.is_file() and found.suffix in LANGUAGE_TEXT_SUFFIXES:
+                shown = str(found.relative_to(site_dir))
+                errors += fragment_errors(found.read_text(encoding="utf-8"), shown)
+    return errors
+
+
+def sitemap_errors(sitemap_text, expected_urls):
+    """<loc> sitemap равны ожидаемым адресам без повторов."""
+    found = Counter(SITEMAP_LOC_RE.findall(sitemap_text))
+    errors = [f"sitemap: нет адреса {url}" for url in expected_urls if url not in found]
+    errors += [f"sitemap: лишний адрес {url}" for url in found if url not in expected_urls]
+    errors += [f"sitemap: адрес {url} повторён {count} раз"
+               for url, count in found.items() if count > 1]
+    return errors
+
+
+def indexable_urls_of(soup):
+    """canonical страницы, если она открыта для индексации; иначе пусто. Список — чтобы
+    складывать результаты страниц."""
+    canonical = soup.find("link", rel="canonical")
+    if is_noindex(soup) or not canonical or not canonical.get("href"):
+        return []
+    return [canonical["href"]]
+
+
+def page_errors(html, soup, name, page_id, locale, setup):
+    """Проверки одной страницы (html — её текст, soup — разбор), не требующие
+    сравнения с другими языками."""
+    errors = hreflang_errors(soup, page_id, locale, setup.routes)
+    if locale.code != setup.routes.locales[0].code:
+        errors += link_errors(soup, name, locale, setup.site_dir, setup.base_url, setup.base_path)
+        errors += cyrillic_errors(html, soup, name)
+    return errors
+
+
+def stale_page_errors(site_dir, expected_files):
+    """Страницы каталога, которых нет среди ожидаемых файлов: после смены адреса старый
+    файл остался бы в сборке, а черновой язык мог бы уехать в публикацию."""
+    return [f"лишняя страница: {found.relative_to(site_dir)}"
+            for found in sorted(site_dir.rglob("*" + HTML_EXTENSION))
+            if found not in expected_files]
+
+
+def expected_pages(setup):
+    """(язык, идентификатор страницы, файл) всех страниц всех собранных языков."""
+    return [(locale, page_id, setup.site_dir / setup.routes.out_file(locale, page_id))
+            for locale in setup.routes.locales for page_id in setup.page_ids]
+
+
+def check_pages(setup):
+    """Обход всех ожидаемых страниц: PageReport. Нет файла пары — ошибка, а не сбой."""
+    errors, signatures, urls, expected_files, checked = [], {}, [], set(), 0
+    for locale, page_id, path in expected_pages(setup):
+        expected_files.add(path)
+        shown = str(path.relative_to(setup.site_dir))
+        if not path.is_file():
+            errors.append(f"нет пары: {shown}")
+            continue
+        html = path.read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        errors += page_errors(html, soup, shown, page_id, locale, setup)
+        signatures.setdefault(page_id, {})[locale.code] = signature(soup)
+        urls += indexable_urls_of(soup)
+        checked += 1
+    errors += stale_page_errors(setup.site_dir, expected_files)
+    errors += language_file_errors(setup.site_dir, setup.routes.locales)
+    return PageReport(errors, signatures, checked, urls)
+
+
+def sitemap_report(setup, indexable_urls):
+    path = setup.site_dir / SITEMAP_FILE
+    if not path.is_file():
+        return [f"нет файла {SITEMAP_FILE}"]
+    return sitemap_errors(path.read_text(encoding="utf-8"), indexable_urls)
+
+
+def check_site(setup):
+    """Все проверки каталога: SiteReport (ошибки и число прочитанных страниц)."""
+    report = check_pages(setup)
+    errors = list(report.errors)
+    main_code = setup.routes.locales[0].code
+    for page_id, by_locale in report.signatures.items():
+        errors += signature_errors(page_id, by_locale, main_code)
+    errors += sitemap_report(setup, report.indexable_urls)
+    return SiteReport(errors, report.checked)
+
+
+def make_setup(site, content, locales, site_dir):
+    return Setup(make_routes(site, content, locales), site["base_url"],
+                 site.get("base_path", "").rstrip("/"), site_dir,
+                 (*FIXED_PAGES, *taxonomy.page_ids(content)))
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="Проверка языков сайта по собранным страницам")
+    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
+                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    site, content, _, _ = load()
+    locales = built_locales(args.site, site)
+    report = check_site(make_setup(site, content, locales, args.site))
+    print(f"языки: {', '.join(locale.code for locale in locales)}; "
+          f"страниц проверено: {report.checked}")
+    if report.errors:
+        print("\n".join(report.errors))
+        return 1
+    print("I18N OK — пары языков, hreflang, ссылки и алфавит в порядке")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

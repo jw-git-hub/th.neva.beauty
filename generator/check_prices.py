@@ -15,34 +15,40 @@
 в тексте, устаревшую подпись на карточке и две разные цены одной услуги.
 Уровень 5 держит товар под той же гарантией, что и услуги: цена на витрине
 не может разойтись со своим источником.
-Запуск: cd generator && ../.venv/bin/python check_prices.py"""
+
+Языки. Уровни 1, 4 и 5 сверяют русский текст с данными мастера. Страницы другого языка
+сверяются с русскими позиционно (уровень 6): n-я строка прайса переводной страницы несёт
+те же числа, что n-я русская, — слова вокруг цены переводчик меняет, цену не может.
+Карточки и суммы в прозе (уровни 2 и 3) читаются на страницах всех языков. Адреса страниц
+берутся из таблицы маршрутов: у переводных страниц свои слаги.
+
+Запуск: cd generator && ../.venv/bin/python check_prices.py [--site КАТАЛОГ]"""
+import argparse
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 from bs4 import BeautifulSoup
 
-from locales import load_locale
-from build import PRODUCTS_URL, load
+from build import load
 from price_display import price_from
+from price_markup import COMBO_ITEM, COMBO_VALUE, PRICE_CELL_SELECTOR, PRICE_ROW, PRICE_VALUE
 from pricing import PROMO_PREFIX, format_price, price_name_parts
+from routes import SHOP
+from site_languages import built_locales, make_routes
 
 ROOT = Path(__file__).resolve().parent
-SITE = ROOT.parent / "th.neva.beauty"
+DEFAULT_SITE = ROOT.parent / "th.neva.beauty"
 LLMS_TXT = "llms.txt"  # выжимка для ИИ: не HTML, но суммы в ней те же
 CURRENCY_SIGN = "฿"
 
-PRICE_ROW = "tr.pricelist__row"
 PRICE_NAME = ".pricelist__name"
 PRICE_DESC = ".pricelist__desc"
-PRICE_VALUE = ".pricelist__price"
 PRICE_TABLE = ".pricelist"
 # Сеты показываются карточками, а не строкой таблицы, но сверять их надо так же:
 # для парити-теста это те же «название → цена».
-COMBO_ITEM = "li.combo"
 COMBO_NAME = ".combo__name"
 COMBO_DESC = ".combo__desc"
-COMBO_VALUE = ".combo__price"
 CARD = "a.related-card"
 CARD_PRICE = ".related-card__price"
 ROBOT_MARKUP = "script, style"
@@ -53,9 +59,20 @@ PRODUCT_VOLUME = ".product-card__vol"  # объём внутри заголов�
 PRODUCT_PRICE = ".product-card__price"
 
 SITE_CONFIG, CONTENT, PRICES, PRODUCTS = load()
-LOCALE = load_locale(SITE_CONFIG["locales"][0])
 
 problems = []
+
+
+def use_site(path):
+    """Каталог проверки и собранные в нём языки: LOCALE — основной, ROUTES — адреса страниц."""
+    global SITE, LOCALES, LOCALE, ROUTES
+    SITE = path
+    LOCALES = built_locales(path, SITE_CONFIG)
+    LOCALE = LOCALES[0]
+    ROUTES = make_routes(SITE_CONFIG, CONTENT, LOCALES)
+
+
+use_site(DEFAULT_SITE)
 
 
 def clean(text):
@@ -89,7 +106,8 @@ def price_items():
 # Сумма — это цифры перед знаком бата. Диапазон пишется без пробелов вокруг тире
 # («600–1200 ฿»), поэтому «Morpheus 8 — 15 000 ฿» читается как одно число,
 # а не как два: тире с пробелами разделяет, тире без пробелов связывает.
-DIGITS = r"\d[\d  ]*"
+# Группы разрядов через запятую («4,000 ฿») — запись переводных страниц.
+DIGITS = r"\d[\d  ]*(?:,\d{3}[\d  ]*)*"
 PRICE_RUN_RE = re.compile(rf"{DIGITS}(?:[–-]{DIGITS})?(?={CURRENCY_SIGN})")
 NUMBER_RE = re.compile(DIGITS)
 
@@ -149,7 +167,7 @@ def rendered_rows():
     """Факт — позиции прайса из собранных страниц услуг: строки и карточки сетов."""
     rows = Counter()
     for slug in PRICES:
-        soup = page_soup(SITE / slug / "index.html")
+        soup = page_soup(SITE / ROUTES.out_file(LOCALE, slug))
         for row in soup.select(PRICE_ROW):
             rows[(slug, *rendered_entry(row, PRICE_NAME, PRICE_DESC, PRICE_VALUE))] += 1
         for card in soup.select(COMBO_ITEM):
@@ -169,16 +187,33 @@ def check_table_rows():
 
 # ── Уровни 2 и 3: один проход по собранным страницам ──────────────────────────
 
-def check_cards(page_name, soup):
+def card_page_id(href, locale):
+    """Страница с прайсом, на которую ведёт карточка: адрес читается через таблицу маршрутов
+    языка карточки, а не отрезается от строки — у переводных страниц свои слаги."""
+    return next((page_id for page_id in PRICES if ROUTES.href(locale, page_id) == href), None)
+
+
+def card_price_matches(shown, expected, locale):
+    """Русская карточка сверяется текстом слово в слово; переводная — числами: слова
+    вокруг цены («from», «от») и запись разрядов у языка свои."""
+    if locale.code == LOCALE.code:
+        return clean(shown) == clean(expected)
+    return integers(shown) == integers(expected)
+
+
+def check_cards(page_name, soup, locale):
     """Уровень 3: «от … ฿» на карточке равно минимуму прайса своей услуги."""
     for card in soup.select(CARD):
         shown = card.select_one(CARD_PRICE)
         if not shown:
             continue
-        slug = card["href"].strip("/").rsplit("/", 1)[-1]
-        expected = clean(price_from(PRICES.get(slug, []), CURRENCY_SIGN, LOCALE) or "")
-        if clean(shown.get_text()) != expected:
-            problems.append(f"карточка {page_name} → /{slug}/: показано "
+        page_id = card_page_id(card["href"], locale)
+        if page_id is None:
+            problems.append(f"карточка {page_name} → {card['href']}: нет такой страницы с прайсом")
+            continue
+        expected = clean(price_from(PRICES.get(page_id, []), CURRENCY_SIGN, LOCALE) or "")
+        if not card_price_matches(shown.get_text(), expected, locale):
+            problems.append(f"карточка {page_name} → /{page_id}/: показано "
                             f"«{clean(shown.get_text())}», в прайсе «{expected}»")
 
 
@@ -207,13 +242,19 @@ def check_pages():
     allowed = catalogue_numbers()
     # Витрина и выжимка для ИИ называют ещё и цены товара — им список шире.
     with_products = allowed | product_numbers()
-    shop_page = Path(PRODUCTS_URL.strip("/")) / "index.html"
+    shop_pages = {Path(ROUTES.out_file(locale, SHOP)) for locale in LOCALES}
+    locale_by_lang = {locale.html_lang: locale for locale in LOCALES}
     for path in sorted(SITE.rglob("*.html")):
         page_name = path.relative_to(SITE)
         soup = page_soup(path)
-        check_cards(page_name, soup)
+        locale = locale_by_lang.get(soup.html.get("lang", "") if soup.html else "")
+        if locale is None:
+            problems.append(f"{page_name}: язык страницы не среди собранных "
+                            f"({', '.join(locale_by_lang)})")
+            continue
+        check_cards(page_name, soup, locale)
         check_prose(page_name, prose_text(soup),
-                    with_products if page_name == shop_page else allowed)
+                    with_products if page_name in shop_pages else allowed)
     check_prose(LLMS_TXT, (SITE / LLMS_TXT).read_text(encoding="utf-8"), with_products)
 
 
@@ -227,7 +268,7 @@ def expected_products():
 
 def rendered_products():
     """Факт — карточки с собранной страницы витрины."""
-    path = SITE / PRODUCTS_URL.strip("/") / "index.html"
+    path = SITE / ROUTES.out_file(LOCALE, SHOP)
     rows = Counter()
     if not path.exists():
         return rows
@@ -280,15 +321,70 @@ def check_cross_page():
                             f"на своей странице — {own}")
 
 
-def main():
+# ── Уровень 6: переводные страницы против русских ────────────────────────────
+
+GROUP_SEPARATOR_RE = re.compile(r"(?<=\d)[ \u00a0\u202f,](?=\d)")
+INTEGER_RE = re.compile(r"\d+")
+
+
+def integers(text):
+    """Все целые числа текста; разряды склеены: «от 4 000 ฿» и «from 4,000 ฿» дают [4000],
+    «35 ฿/минута» и «35 ฿ per minute» — [35], «бесплатно» и «free» — []."""
+    return [int(number) for number in INTEGER_RE.findall(GROUP_SEPARATOR_RE.sub("", text))]
+
+
+def price_cells(soup):
+    """Тексты цен страницы услуги в порядке строк: цена строки таблицы или карточки сета."""
+    return [clean(cell.get_text()) for cell in soup.select(PRICE_CELL_SELECTOR)]
+
+
+def check_page_prices(page_id, locale):
+    """Цены страницы услуги на языке locale против русской страницы, строка за строкой.
+    Возвращает число сверенных строк."""
+    path = SITE / ROUTES.out_file(locale, page_id)
+    if not path.is_file():
+        problems.append(f"прайс {page_id} [{locale.code}]: нет страницы {path.relative_to(SITE)}")
+        return 0
+    main_cells = price_cells(page_soup(SITE / ROUTES.out_file(LOCALE, page_id)))
+    cells = price_cells(page_soup(path))
+    if len(cells) != len(main_cells):
+        problems.append(f"прайс {page_id} [{locale.code}]: строк {len(cells)}, "
+                        f"у {LOCALE.code}: {len(main_cells)}")
+        return 0
+    for number, (main_cell, cell) in enumerate(zip(main_cells, cells), start=1):
+        if integers(cell) != integers(main_cell):
+            problems.append(f"прайс {page_id} [{locale.code}], строка {number}: «{cell}» "
+                            f"≠ «{main_cell}» у {LOCALE.code}")
+    return len(cells)
+
+
+def check_language_prices():
+    """Уровень 6. Возвращает число строк, сверенных с русскими, по всем неосновным языкам."""
+    return sum(check_page_prices(page_id, locale)
+               for locale in LOCALES[1:] for page_id in PRICES)
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="Парити-тест цен собранного сайта")
+    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
+                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    use_site(parse_args(argv).site)
     expected_total, rendered_total = check_table_rows()
     check_pages()
     check_cross_page()
     products_expected, products_rendered = check_products()
+    compared = check_language_prices()
     for problem in problems:
         print("  ", problem)
     print(f"позиций в прайсах: {expected_total}, на страницах: {rendered_total}")
     print(f"позиций на витрине: {products_expected}, в products.yml: {products_rendered}")
+    if len(LOCALES) > 1:
+        print(f"строк прайса сверено с {LOCALE.code} по языкам "
+              f"{', '.join(locale.code for locale in LOCALES[1:])}: {compared}")
     print("PRICE PARITY OK" if not problems
           else f"PRICE PARITY FAILED: расхождений {len(problems)}")
     return 0 if not problems else 1

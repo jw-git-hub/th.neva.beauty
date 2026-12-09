@@ -95,20 +95,23 @@ def card_prices(monkeypatch):
 
 def test_card_matching_minimum_passes(card_prices):
     check_cards("раздел", BeautifulSoup(CARD_HTML.format(shown=f"от 3000{NBSP}฿"),
-                                        "html.parser"))
+                                        "html.parser"),
+                check_prices.LOCALE)
     assert check_prices.problems == []
 
 
 def test_card_with_stale_price_caught(card_prices):
     check_cards("раздел", BeautifulSoup(CARD_HTML.format(shown=f"от 2500{NBSP}฿"),
-                                        "html.parser"))
+                                        "html.parser"),
+                check_prices.LOCALE)
     assert len(check_prices.problems) == 1
     assert "tokio-inkarami" in check_prices.problems[0]
 
 
 def test_card_showing_maximum_instead_of_minimum_caught(card_prices):
     check_cards("раздел", BeautifulSoup(CARD_HTML.format(shown=f"от 6000{NBSP}฿"),
-                                        "html.parser"))
+                                        "html.parser"),
+                check_prices.LOCALE)
     assert len(check_prices.problems) == 1
 
 

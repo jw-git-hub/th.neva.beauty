@@ -50,6 +50,18 @@ jobs:
       - name: Unit tests
         run: pytest generator/tests -q
 
+      # Черновик английского (generator/data/locales/en.yml) собирается рядом с боевым
+      # сайтом, в .preview/, и проходит те же проверки по каждому языку. Пока файла
+      # языка нет, шаг пропускается; в публикацию черновик не попадает: артефакт Pages —
+      # только th.neva.beauty.
+      - name: Check English draft
+        if: hashFiles('generator/data/locales/en.yml') != ''
+        run: |
+          python generator/build.py --preview
+          python generator/check_prices.py --site .preview/th.neva.beauty
+          python generator/check_content.py --site .preview/th.neva.beauty
+          python generator/check_i18n.py --site .preview/th.neva.beauty
+
       # Какие страницы изменились, видно только сейчас: после выкладки на сайте уже
       # новые. Сбой здесь не должен остановить деплой — отправка лишь ускоряет обход.
       - name: Changed pages for IndexNow

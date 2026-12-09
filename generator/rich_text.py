@@ -8,19 +8,18 @@
 Порядок подстановок в одном тексте: метки ссылок связи, затем цены, затем перевод
 внутренних ссылок в адреса языка. Плейсхолдер, который никто не раскрыл, — ошибка
 сборки: иначе фигурная скобка уезжает в текст страницы, и её видит посетитель.
+Что считается нераскрытым — unresolved_tokens.py, то же определение у check_content.
 """
-import re
-
 from markupsafe import Markup
 
 from contacts import fill_contact_links
 from price_tokens import render_page_prices, render_prices
+from unresolved_tokens import UNRESOLVED_RE
 
 # Места ссылок связи в тексте из yml (см. contacts.PLACES).
 FAQ_PLACE = "faq"
 TILE_PLACE = "text"
 TILE_FIELDS = ("overview", "benefits")
-UNRESOLVED_RE = re.compile(r"\{(?:whatsapp|telegram|instagram|price:[^}]*)\}")
 
 
 def render_rich_text(text, contacts, place, locale, routes, prices_index=None):

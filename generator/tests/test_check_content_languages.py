@@ -1,0 +1,238 @@
+"""check_content по языкам и общее определение нераскрытой подстановки.
+
+Страницы разных языков не мешают друг другу: дубли ищутся внутри языка, правила написания
+и типографа берутся по <html lang>, заглушка даты — у каждого языка своя. Нераскрытой
+считается любая оставшаяся «{…}» вне кода страницы, в том числе опечатка в имени.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import check_content
+import rich_text
+import unresolved_tokens
+from checked_site import use_pseudo_english
+
+PAGE = "massazh"
+
+
+@pytest.fixture(autouse=True)
+def clear_problems():
+    check_content.problems.clear()
+    yield
+    check_content.problems.clear()
+
+
+def page_path(name="index.html"):
+    return check_content.SITE / name
+
+
+def json_ld(data):
+    return f'<script type="application/ld+json">{data}</script>'
+
+
+# ── Нераскрытые подстановки ───────────────────────────────────────────────────
+
+@pytest.mark.parametrize("text", [
+    "{whatsapp}", "{telegram}", "{instagram}", "{price:massazh:Массаж}", "{whatsap}",
+    "{Price:massazh}", "{title}", "{}",
+])
+def test_any_leftover_braces_are_unresolved(text):
+    assert unresolved_tokens.UNRESOLVED_RE.search(f"абзац {text} конец")
+
+
+@pytest.mark.parametrize("text", ["{{a}", "a } b", "{ a\nb }", "{a{b}c"])
+def test_braces_with_nesting_or_a_line_break_do_not_form_one_token(text):
+    assert not unresolved_tokens.UNRESOLVED_RE.fullmatch(text)
+
+
+def test_build_and_check_share_one_definition():
+    assert rich_text.UNRESOLVED_RE is unresolved_tokens.UNRESOLVED_RE
+
+
+def test_build_fails_on_a_misspelled_token(built):
+    text = '<p><a href="{whatsap}">Написать</a></p>'
+    with pytest.raises(ValueError, match="whatsap"):
+        rich_text.render_rich_text(text, built.data.site["contacts"], "faq", built.locales[0],
+                                   built.routes)
+
+
+def test_misspelled_token_in_the_page_is_reported():
+    check_content.check_placeholders(page_path(), "<p>Пишите в {whatsap}</p>")
+    assert len(check_content.problems) == 1
+    assert "{whatsap}" in check_content.problems[0]
+
+
+def test_unresolved_price_in_the_page_is_reported():
+    check_content.check_placeholders(page_path(), "<p>от {price:massazh:Массаж}</p>")
+    assert "{price:massazh:Массаж}" in check_content.problems[0]
+
+
+def test_braces_in_scripts_and_styles_are_code_not_tokens():
+    html = ("<style>.a{color:red}</style>"
+            "<script>function f(){return {a: 1}}</script><p>текст</p>")
+    check_content.check_placeholders(page_path(), html)
+    assert check_content.problems == []
+
+
+def test_token_inside_json_ld_text_is_reported():
+    html = json_ld('{"@graph": [{"@type": "Offer", "description": "от {price:massazh:Массаж}"}]}')
+    check_content.check_placeholders(page_path(), html)
+    assert any("{price:massazh:Массаж}" in problem for problem in check_content.problems)
+
+
+def test_json_ld_objects_are_not_tokens():
+    check_content.check_placeholders(page_path(), json_ld('{"@graph": [{"@type": "Offer"}]}'))
+    assert check_content.problems == []
+
+
+def test_clean_russian_site_has_no_unresolved_tokens():
+    for path in sorted(check_content.DEFAULT_SITE.rglob("*.html")):
+        assert unresolved_tokens.unresolved_in_page(path.read_text(encoding="utf-8")) == []
+
+
+# ── Типограф ──────────────────────────────────────────────────────────────────
+
+def test_page_without_html_lang_is_a_typography_problem():
+    check_content.check_typography(page_path(), "<p>a b</p>", "")
+    assert len(check_content.problems) == 1
+    assert "html lang" in check_content.problems[0]
+
+
+def test_language_without_rules_is_a_typography_problem():
+    check_content.check_typography(page_path(), "<p>a b</p>", "xx")
+    assert len(check_content.problems) == 1
+    assert "'xx'" in check_content.problems[0]
+
+
+def test_typographed_english_page_passes():
+    check_content.check_typography(page_path(), "<p>a\u00a0cat</p>", "en")
+    assert check_content.problems == []
+
+
+def test_unglued_english_page_is_reported():
+    check_content.check_typography(page_path(), "<p>a cat</p>", "en")
+    assert len(check_content.problems) == 1
+
+
+# ── Написание сущностей по языку ──────────────────────────────────────────────
+
+def test_russian_entity_spelling_is_checked_on_russian_pages():
+    check_content.check_entity_spelling(page_path(), "аппарат М22", "ru")
+    assert len(check_content.problems) == 1
+
+
+def test_russian_spelling_rules_do_not_apply_to_other_languages():
+    check_content.check_entity_spelling(page_path(), "аппарат М22", "en")
+    assert check_content.problems == []
+
+
+# ── Заглушка даты каждого языка ───────────────────────────────────────────────
+
+def test_placeholders_come_from_every_built_language(built):
+    placeholders = check_content.lastmod_placeholders(built.locales)
+    assert "0000-00-00" in placeholders
+    assert all(locale.t("date.placeholder") in placeholders for locale in built.locales)
+    assert len(placeholders) == 3
+
+
+def test_english_placeholder_leaking_into_a_page_is_reported(built):
+    placeholders = check_content.lastmod_placeholders(built.locales)
+    english = built.english.t("date.placeholder")
+    check_content.check_placeholder_leak(page_path(), f"<time>{english}</time>", placeholders)
+    assert len(check_content.problems) == 1
+
+
+# ── Подтверждение прав только на корне основного языка ────────────────────────
+
+TOKEN = "token-123"
+GOOGLE_TAG = '<meta name="google-site-verification" content="token-123">'
+
+
+@pytest.fixture
+def verified_site(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_content, "SITE", tmp_path)
+    monkeypatch.setitem(check_content.SITE_CONFIG, "verification", {"google": TOKEN})
+    (tmp_path / "en").mkdir()
+    (tmp_path / "index.html").write_text(f"<html><head>{GOOGLE_TAG}</head></html>",
+                                         encoding="utf-8")
+    (tmp_path / "en" / "index.html").write_text("<html><head></head></html>", encoding="utf-8")
+    return tmp_path
+
+
+def test_tag_on_the_primary_root_only_passes(verified_site):
+    check_content.check_verification(sorted(verified_site.rglob("*.html")))
+    assert check_content.problems == []
+
+
+def test_tag_on_the_english_home_is_reported(verified_site):
+    (verified_site / "en" / "index.html").write_text(
+        f"<html><head>{GOOGLE_TAG}</head></html>", encoding="utf-8")
+    check_content.check_verification(sorted(verified_site.rglob("*.html")))
+    assert len(check_content.problems) == 1
+    assert "en/index.html" in check_content.problems[0]
+
+
+def test_missing_tag_on_the_primary_root_is_reported(verified_site):
+    (verified_site / "index.html").write_text("<html><head></head></html>", encoding="utf-8")
+    check_content.check_verification(sorted(verified_site.rglob("*.html")))
+    assert len(check_content.problems) == 1
+
+
+# ── Дубли внутри языка ────────────────────────────────────────────────────────
+
+def groups(**by_language):
+    result = check_content.language_groups()
+    for language, values in by_language.items():
+        for value, pages in values.items():
+            result[language][value] = pages
+    return result
+
+
+def test_same_title_in_two_languages_is_not_a_duplicate():
+    titles = groups(ru={"Массаж — Neva Beauty": ["massazh/index.html"]},
+                    en={"Массаж — Neva Beauty": ["en/massazh/index.html"]})
+    check_content.check_language_duplicates(titles, check_content.language_groups(),
+                                            check_content.language_groups())
+    assert check_content.problems == []
+
+
+def test_same_title_on_two_pages_of_a_language_is_a_duplicate():
+    titles = groups(en={"Massage — Neva Beauty": ["en/a/index.html", "en/b/index.html"]})
+    check_content.check_language_duplicates(titles, check_content.language_groups(),
+                                            check_content.language_groups())
+    assert len(check_content.problems) == 1
+    assert "en/a/index.html" in check_content.problems[0]
+
+
+def test_same_h2_on_two_pages_of_a_language_is_reported():
+    headings = groups(en={"Frequently asked": ["en/a/index.html", "en/b/index.html"]})
+    check_content.check_language_duplicates(check_content.language_groups(),
+                                            check_content.language_groups(), headings)
+    assert len(check_content.problems) == 1
+    assert "h2" in check_content.problems[0]
+
+
+def test_title_beginnings_are_compared_inside_a_language():
+    titles = groups(ru={"Массаж лица и тела — A": ["a"]},
+                    en={"Массаж лица и тела — B": ["b"]})
+    check_content.check_language_duplicates(titles, check_content.language_groups(),
+                                            check_content.language_groups())
+    assert check_content.problems == []
+
+
+# ── Прогон целиком ────────────────────────────────────────────────────────────
+
+def test_main_passes_on_the_ru_and_english_build(built, monkeypatch, capsys):
+    monkeypatch.setattr(check_content, "SITE", check_content.SITE)
+    use_pseudo_english(monkeypatch, check_content.SITE_CONFIG, built)
+    assert check_content.main(["--site", str(built.out)]) == 0
+    assert "CONTENT CHECKS OK" in capsys.readouterr().out
+
+
+def test_default_site_is_the_published_one():
+    assert check_content.parse_args([]).site == check_content.DEFAULT_SITE
+    assert check_content.DEFAULT_SITE.name == "th.neva.beauty"

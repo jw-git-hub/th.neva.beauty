@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
+import check_i18n
 import taxonomy
 from locales import load_locale
 from price_display import item_price_label
@@ -28,7 +29,6 @@ from tests.pseudo_translation import PREFIX, copy_locales, write_pseudo_locale
 
 ENGLISH = "en"
 CYRILLIC_RE = re.compile("[А-Яа-яЁё]")
-SCRIPT_RE = re.compile(r"<script\b.*?</script>", re.S)
 NBSP = "\xa0"
 BASE_URL = "https://th.neva.beauty"
 SERVICE_WITH_PROMO = "smas-lifting"
@@ -58,23 +58,12 @@ def page_ids(data):
     return [HOME, SHOP, PRIVACY, NOT_FOUND, *taxonomy.page_ids(data.content)]
 
 
-def indexable_ids(data):
-    return [HOME, SHOP, *taxonomy.page_ids(data.content)]
-
-
 def read_page(site, locale, page_id):
     return (site.out / site.routes.out_file(locale, page_id)).read_text(encoding="utf-8")
 
 
 def soup_of(site, locale, page_id):
     return BeautifulSoup(read_page(site, locale, page_id), "html.parser")
-
-
-def test_every_page_exists_under_en(site):
-    missing = [page_id for page_id in page_ids(site.data)
-               if not (site.out / site.routes.out_file(site.english, page_id)).exists()]
-    assert missing == []
-    assert (site.out / ENGLISH / "index.html").exists()
 
 
 def test_pages_carry_the_language_codes(site):
@@ -88,36 +77,10 @@ def internal_links(soup):
             if link["href"].startswith("/") and not link["href"].startswith("//")]
 
 
-def test_links_of_en_pages_stay_in_en(site):
-    for page_id in page_ids(site.data):
-        for href in internal_links(soup_of(site, site.english, page_id)):
-            assert href == f"/{ENGLISH}/" or href.startswith(f"/{ENGLISH}/"), (page_id, href)
-
-
 def test_russian_pages_do_not_link_into_en(site):
     for page_id in page_ids(site.data):
         for href in internal_links(soup_of(site, site.locales[0], page_id)):
             assert not href.startswith(f"/{ENGLISH}/"), (page_id, href)
-
-
-def alternates_of(soup):
-    return {link["hreflang"]: link["href"]
-            for link in soup.find_all("link", rel="alternate", hreflang=True)}
-
-
-def test_hreflang_is_reciprocal(site):
-    russian, english = site.locales
-    for page_id in indexable_ids(site.data):
-        from_ru = alternates_of(soup_of(site, russian, page_id))
-        from_en = alternates_of(soup_of(site, english, page_id))
-        assert from_ru == from_en, page_id
-        assert from_ru["ru"] == site.routes.url(russian, page_id)
-        assert from_ru["en"] == site.routes.url(english, page_id)
-        assert page_canonical(soup_of(site, english, page_id)) == from_en["en"]
-
-
-def page_canonical(soup):
-    return soup.find("link", rel="canonical")["href"]
 
 
 def test_manifest_of_en_starts_on_the_english_home_with_the_english_tagline(site):
@@ -285,21 +248,14 @@ def test_promo_row_wears_the_english_badge(site):
     assert badges and all(badge == site.english.t("price.promo") for badge in badges)
 
 
-def cyrillic_outside_scripts(html):
-    """Русские буквы в разметке страницы — и в тексте, и в атрибутах, — кроме тел <script>:
-    русские комментарии встроенных скриптов уйдут на этапе 8 (шлюз B)."""
-    return sorted(set(CYRILLIC_RE.findall(SCRIPT_RE.sub("", html))))
+def test_english_build_passes_the_language_checks(site):
+    """Пары страниц, hreflang, ссылки внутри /en/, кириллица, sitemap — проверки CI."""
+    setup = check_i18n.make_setup(site.data.site, site.data.content, site.locales, site.out)
+    assert check_i18n.check_site(setup).errors == []
 
 
-def test_no_cyrillic_outside_scripts_on_english_pages(site):
-    leaks = {page_id: cyrillic_outside_scripts(read_page(site, site.english, page_id))
-             for page_id in page_ids(site.data)}
-    assert {page_id: letters for page_id, letters in leaks.items() if letters} == {}
-
-
-def test_no_cyrillic_in_the_english_files_of_the_site(site):
-    manifest = (site.out / ENGLISH / "site.webmanifest").read_text(encoding="utf-8")
-    assert not CYRILLIC_RE.search(manifest)
+def test_no_cyrillic_in_the_english_block_of_llms(site):
+    """llms.txt — не страница: его английский блок check_i18n не читает."""
     assert not CYRILLIC_RE.search(english_llms_block(site))
 
 
