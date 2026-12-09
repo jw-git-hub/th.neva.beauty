@@ -95,6 +95,16 @@ def test_manifest_of_ru_keeps_the_russian_tagline(site):
     assert manifest["name"].endswith(site.data.site["tagline"])
 
 
+def manifest_link(site, locale):
+    return soup_of(site, locale, HOME).find("link", rel="manifest")["href"]
+
+
+def test_each_language_links_its_own_manifest(site):
+    """У английской главной свой манифест (/en/site.webmanifest), у русской — корневой."""
+    assert manifest_link(site, site.english) == f"/{ENGLISH}/site.webmanifest"
+    assert manifest_link(site, site.locales[0]) == "/site.webmanifest"
+
+
 def english_llms_block(site):
     text = (site.out / "llms.txt").read_text(encoding="utf-8")
     return text[text.index(f"{PREFIX}# "):]

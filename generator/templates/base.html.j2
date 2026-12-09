@@ -108,7 +108,7 @@
   <link rel="icon" href="{{ base_path }}/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="{{ base_path }}/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ base_path }}/apple-touch-icon.png">
-  <link rel="manifest" href="{{ base_path }}/site.webmanifest">
+  <link rel="manifest" href="{{ base_path }}{{ locale.url_prefix }}/site.webmanifest">
   <meta name="theme-color" content="{{ theme_color }}">
   {#- Пустой блок не должен добавлять ни байта: page_digest считает байты,
      лишний перевод строки сдвинул бы lastmod у всех страниц разом. #}
