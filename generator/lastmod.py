@@ -3,7 +3,8 @@
 Модуль только у th: в vn.neva.beauty даты берутся из прежнего sitemap, а не из журнала.
 Здесь дата хранится вместе с отпечатком страницы (data/lastmod.json) и обновляется
 только вместе с ней. Язык задаёт вид даты в тексте (ui.date.human, месяцы файла языка)
-и заглушку этой даты (ui.date.placeholder).
+и заглушку этой даты (ui.date.placeholder): write_page требует, чтобы она стояла в странице
+ровно один раз.
 """
 import hashlib
 import json
@@ -59,15 +60,27 @@ def save_lastmod(journal, path):
         encoding="utf-8")
 
 
+def _check_placeholder(url, placeholder, html):
+    """Заглушка даты должна стоять в странице ровно один раз — в подвале, в <time>.
+    Пустая искала бы всюду, «'» шаблон экранирует (заглушки не найти), а слово, которое
+    есть и в тексте страницы, подменило бы лишнее."""
+    count = html.count(placeholder) if placeholder else 0
+    if count != 1:
+        raise ValueError(f"{url}: заглушка даты {placeholder!r} (ui date.placeholder) "
+                         f"встречается {count} раз, а нужно ровно один — в подвале, в <time>")
+
+
 def write_page(path: Path, url: str, html: str, journal: dict, history: dict, today: str, locale):
     """Записывает индексируемую страницу и проставляет ей дату изменения.
 
     Отпечаток снимается с разметки, где на месте даты стоит заглушка, поэтому
     подстановка даты сама по себе страницу «изменённой» не делает."""
+    placeholder = locale.t("date.placeholder")
+    _check_placeholder(url, placeholder, html)
     digest = page_digest(html)
     date_str = page_date(url, digest, history, today)
     journal[url] = {"hash": digest, "date": date_str}
-    write(path, html.replace(locale.t("date.placeholder"), format_date(date_str, locale))
+    write(path, html.replace(placeholder, format_date(date_str, locale))
                     .replace(LASTMOD_PLACEHOLDER, date_str))
 
 

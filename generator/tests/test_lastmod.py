@@ -5,7 +5,10 @@
 боевой журнал generator/data/lastmod.json они не трогают.
 """
 import sys
+from dataclasses import replace
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -70,11 +73,43 @@ def test_write_page_stamps_both_dates_and_records_journal(tmp_path):
 
 
 def test_write_page_keeps_old_date_for_unchanged_page(tmp_path):
-    html = f'<script>{{"dateModified": "{LASTMOD_PLACEHOLDER}"}}</script>'
+    html = (f"<time>{LOCALE.t('date.placeholder')}</time>"
+            f'<script>{{"dateModified": "{LASTMOD_PLACEHOLDER}"}}</script>')
     history = {"/massazh/": {"hash": page_digest(html), "date": "2026-08-01"}}
     journal = {}
     write_page(tmp_path / "index.html", "/massazh/", html, journal, history, TODAY, LOCALE)
     assert journal["/massazh/"]["date"] == "2026-08-01"
+
+
+def with_placeholder(placeholder):
+    return replace(LOCALE, ui={**LOCALE.ui, "date.placeholder": placeholder})
+
+
+def write_with_placeholder(tmp_path, placeholder, html):
+    write_page(tmp_path / "index.html", "/massazh/", html, {}, {}, TODAY,
+               with_placeholder(placeholder))
+
+
+def test_write_page_empty_placeholder_is_error(tmp_path):
+    with pytest.raises(ValueError, match=r"/massazh/.*''.*0"):
+        write_with_placeholder(tmp_path, "", "<time></time>")
+
+
+def test_write_page_placeholder_the_template_escapes_is_not_found(tmp_path):
+    """Шаблон экранирует «'» в «&#39;»: заглушка с кавычкой на странице не встретится."""
+    with pytest.raises(ValueError, match=r"/massazh/.*Date 'x'.*0"):
+        write_with_placeholder(tmp_path, "Date 'x'", "<time>Date &#39;x&#39;</time>")
+
+
+def test_write_page_placeholder_found_twice_is_error(tmp_path):
+    with pytest.raises(ValueError, match=r"/massazh/.*Updated.*2"):
+        write_with_placeholder(tmp_path, "Updated", "<time>Updated</time><p>Updated</p>")
+
+
+def test_write_page_placeholder_found_once_is_replaced(tmp_path):
+    write_with_placeholder(tmp_path, "Updated", "<time>Updated</time>")
+    written = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert written == f"<time>{format_date(TODAY, LOCALE)}</time>"
 
 
 def test_journal_survives_save_and_load(tmp_path):
