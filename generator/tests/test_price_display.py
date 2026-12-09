@@ -151,3 +151,8 @@ def test_view_takes_the_promo_word_from_the_locale():
 def test_price_name_parts_takes_a_promo_prefix():
     assert price_name_parts("Promo - Colouring", "Promo")["promo"] is True
     assert price_name_parts("Акция - Colouring", "Promo")["promo"] is False
+
+
+def test_shown_price_of_a_word_starting_with_ot_is_left_as_is():
+    """Цена-слово «отдельно» не открытая цена: «от дельно» на странице быть не должно."""
+    assert shown_price({"price": "отдельно"}, ENGLISH) == "отдельно"

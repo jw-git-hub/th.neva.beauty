@@ -9,7 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pricing import price_aggregate, price_values
+import pytest
+
+from pricing import is_from_price, price_aggregate, price_values
 
 
 def test_simple_price():
@@ -74,3 +76,15 @@ def test_aggregate_uses_range_bounds_and_skips_modifiers():
 
 def test_aggregate_returns_none_when_no_prices():
     assert price_aggregate([], "THB") is None
+
+
+@pytest.mark.parametrize("price", ["от 2500 ฿", "от2500 ฿", "От 2500 ฿", "  от 2500 ฿", "от\xa02500 ฿"])
+def test_open_ended_price_is_from_price(price):
+    assert is_from_price(price)
+
+
+@pytest.mark.parametrize("price", ["отдельно", "от дельно 500 ฿", "2500 ฿", "бесплатно", "от", "+500 ฿"])
+def test_word_starting_with_ot_is_not_from_price(price):
+    """«отдельно» начинается с тех же букв, но открытой ценой не является: без границы
+    показ напечатал бы «от дельно»."""
+    assert not is_from_price(price)
