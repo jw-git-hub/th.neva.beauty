@@ -4,6 +4,7 @@
 и типографа берутся по <html lang>, заглушка даты — у каждого языка своя. Нераскрытой
 считается любая оставшаяся «{…}» вне кода страницы, в том числе опечатка в имени.
 """
+import shutil
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_content
 import rich_text
 import unresolved_tokens
-from checked_site import use_pseudo_english
+from checked_site import copy_site, use_pseudo_english
 
 PAGE = "massazh"
 
@@ -125,9 +126,35 @@ def test_russian_entity_spelling_is_checked_on_russian_pages():
     assert len(check_content.problems) == 1
 
 
-def test_russian_spelling_rules_do_not_apply_to_other_languages():
-    check_content.check_entity_spelling(page_path(), "аппарат М22", "en")
+@pytest.mark.parametrize("wrong, right", [
+    ("Morpheus8", "Morpheus 8"),
+    ("Tokyo Inkarami", "Tokio Inkarami"),
+    ("Natural Tech", "Naturaltech"),
+    ("Lebel", "LEBEL"),
+    ("Oreal", "L’Oréal"),
+    ("Loreal", "L’Oréal"),
+    ("М22", "M22"),
+])
+def test_latin_brand_spelling_is_checked_on_english_pages(wrong, right):
+    check_content.check_entity_spelling(page_path(), f"The {wrong} treatment", "en")
+    assert len(check_content.problems) == 1
+    assert right in check_content.problems[0]
+
+
+def test_correct_brand_spelling_passes_on_english_pages():
+    text = "Morpheus 8, Tokio Inkarami, Naturaltech, LEBEL, L’Oréal, Davines, Scarlet S, M22"
+    check_content.check_entity_spelling(page_path(), text, "en")
     assert check_content.problems == []
+
+
+def test_russian_spelling_rules_do_not_apply_to_other_languages():
+    check_content.check_entity_spelling(page_path(), "аппарат Морфеус, Скарлет", "en")
+    assert check_content.problems == []
+
+
+def test_russian_pages_keep_all_their_spelling_rules():
+    check_content.check_entity_spelling(page_path(), "Morpheus8 и Морфеус", "ru")
+    assert len(check_content.problems) == 2
 
 
 # ── Заглушка даты каждого языка ───────────────────────────────────────────────
@@ -229,8 +256,32 @@ def test_title_beginnings_are_compared_inside_a_language():
 def test_main_passes_on_the_ru_and_english_build(built, monkeypatch, capsys):
     monkeypatch.setattr(check_content, "SITE", check_content.SITE)
     use_pseudo_english(monkeypatch, check_content.SITE_CONFIG, built)
-    assert check_content.main(["--site", str(built.out)]) == 0
-    assert "CONTENT CHECKS OK" in capsys.readouterr().out
+    assert check_content.main(["--preview"]) == 0
+    output = capsys.readouterr().out
+    assert "языки: ru, en" in output and "CONTENT CHECKS OK" in output
+
+
+def test_english_pages_are_a_finding_when_only_the_published_languages_are_expected(
+        built, monkeypatch, capsys):
+    monkeypatch.setattr(check_content, "SITE", check_content.SITE)
+    use_pseudo_english(monkeypatch, check_content.SITE_CONFIG, built)
+    assert check_content.main(["--site", str(built.out)]) == 1
+    output = capsys.readouterr().out
+    assert "языки: ru" in output and "язык страницы 'en' вне ожидаемых (ru)" in output
+
+
+def test_expected_language_without_a_folder_is_reported(built, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(check_content, "SITE", check_content.SITE)
+    directory = copy_site(built, tmp_path)
+    shutil.rmtree(directory / "en")
+    use_pseudo_english(monkeypatch, check_content.SITE_CONFIG, built, directory)
+    assert check_content.main(["--preview"]) == 1
+    assert "язык en: ожидается по настройкам, но папки en/" in capsys.readouterr().out
+
+
+def test_site_and_preview_arguments_exclude_each_other():
+    with pytest.raises(SystemExit):
+        check_content.parse_args(["--site", "x", "--preview"])
 
 
 def test_default_site_is_the_published_one():

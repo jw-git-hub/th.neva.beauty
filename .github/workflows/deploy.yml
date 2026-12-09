@@ -51,16 +51,17 @@ jobs:
         run: pytest generator/tests -q
 
       # Черновик английского (generator/data/locales/en.yml) собирается рядом с боевым
-      # сайтом, в .preview/, и проходит те же проверки по каждому языку. Пока файла
-      # языка нет, шаг пропускается; в публикацию черновик не попадает: артефакт Pages —
-      # только th.neva.beauty.
+      # сайтом, в .preview/, и проходит те же проверки по каждому языку: --preview ждёт
+      # языки locales и preview_locales из site.yml. Файл языка есть, а в site.yml он не
+      # назван, — проверка падает, а не проходит вхолостую. Пока файла языка нет, шаг
+      # пропускается; в публикацию черновик не попадает: артефакт Pages — только th.neva.beauty.
       - name: Check English draft
         if: hashFiles('generator/data/locales/en.yml') != ''
         run: |
           python generator/build.py --preview
-          python generator/check_prices.py --site .preview/th.neva.beauty
-          python generator/check_content.py --site .preview/th.neva.beauty
-          python generator/check_i18n.py --site .preview/th.neva.beauty
+          python generator/check_prices.py --preview
+          python generator/check_content.py --preview
+          python generator/check_i18n.py --preview
 
       # Какие страницы изменились, видно только сейчас: после выкладки на сайте уже
       # новые. Сбой здесь не должен остановить деплой — отправка лишь ускоряет обход.

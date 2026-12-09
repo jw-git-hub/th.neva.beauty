@@ -35,7 +35,8 @@ from price_display import price_from
 from price_markup import COMBO_ITEM, COMBO_VALUE, PRICE_CELL_SELECTOR, PRICE_ROW, PRICE_VALUE
 from pricing import PROMO_PREFIX, format_price, price_name_parts
 from routes import SHOP
-from site_languages import built_locales, make_routes
+from site_languages import (add_site_options, checked_directory, expected_locales,
+                            foreign_language_error, make_routes, missing_language_errors)
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SITE = ROOT.parent / "th.neva.beauty"
@@ -63,11 +64,12 @@ SITE_CONFIG, CONTENT, PRICES, PRODUCTS = load()
 problems = []
 
 
-def use_site(path):
-    """Каталог проверки и собранные в нём языки: LOCALE — основной, ROUTES — адреса страниц."""
+def use_site(path, preview=False, locales_dir=None):
+    """Каталог проверки и ожидаемые в нём языки (по настройкам: locales, в режиме черновика
+    ещё preview_locales): LOCALE — основной, ROUTES — адреса страниц."""
     global SITE, LOCALES, LOCALE, ROUTES
     SITE = path
-    LOCALES = built_locales(path, SITE_CONFIG)
+    LOCALES = expected_locales(SITE_CONFIG, preview, locales_dir)
     LOCALE = LOCALES[0]
     ROUTES = make_routes(SITE_CONFIG, CONTENT, LOCALES)
 
@@ -249,8 +251,8 @@ def check_pages():
         soup = page_soup(path)
         locale = locale_by_lang.get(soup.html.get("lang", "") if soup.html else "")
         if locale is None:
-            problems.append(f"{page_name}: язык страницы не среди собранных "
-                            f"({', '.join(locale_by_lang)})")
+            problems.append(foreign_language_error(page_name, soup.html.get("lang", "")
+                                                   if soup.html else "", LOCALES))
             continue
         check_cards(page_name, soup, locale)
         check_prose(page_name, prose_text(soup),
@@ -366,13 +368,14 @@ def check_language_prices():
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description="Парити-тест цен собранного сайта")
-    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
-                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    add_site_options(parser, DEFAULT_SITE)
     return parser.parse_args(argv)
 
 
 def main(argv=None):
-    use_site(parse_args(argv).site)
+    args = parse_args(argv)
+    use_site(checked_directory(args), args.preview)
+    problems.extend(missing_language_errors(SITE, LOCALES))
     expected_total, rendered_total = check_table_rows()
     check_pages()
     check_cross_page()
@@ -380,6 +383,7 @@ def main(argv=None):
     compared = check_language_prices()
     for problem in problems:
         print("  ", problem)
+    print(f"языки: {', '.join(locale.code for locale in LOCALES)}")
     print(f"позиций в прайсах: {expected_total}, на страницах: {rendered_total}")
     print(f"позиций на витрине: {products_expected}, в products.yml: {products_rendered}")
     if len(LOCALES) > 1:

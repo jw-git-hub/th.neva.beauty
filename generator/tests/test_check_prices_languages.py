@@ -5,6 +5,7 @@
 у английских страниц свои слаги.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import build
 import check_prices
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
 from locales import parse_locale
@@ -41,7 +43,7 @@ def english_site(built, monkeypatch):
 
 
 def point_at(directory):
-    check_prices.use_site(directory)
+    check_prices.use_site(directory, preview=True)
 
 
 # ── Числа цены ────────────────────────────────────────────────────────────────
@@ -200,8 +202,29 @@ def test_russian_card_keeps_the_exact_text_comparison(routed_cards):
 # ── Весь прогон ───────────────────────────────────────────────────────────────
 
 def test_main_passes_on_the_english_build(english_site, capsys):
-    assert check_prices.main(["--site", str(english_site.out)]) == 0
-    assert "PRICE PARITY OK" in capsys.readouterr().out
+    assert check_prices.main(["--preview"]) == 0
+    output = capsys.readouterr().out
+    assert "языки: ru, en" in output and "PRICE PARITY OK" in output
+
+
+def test_site_argument_expects_only_the_published_languages(english_site, capsys):
+    assert check_prices.main(["--site", str(english_site.out)]) == 1
+    output = capsys.readouterr().out
+    assert "языки: ru" in output and "вне ожидаемых (ru)" in output
+
+
+def test_expected_language_without_a_folder_is_reported(english_site, tmp_path, monkeypatch,
+                                                       capsys):
+    directory = copy_site(english_site, tmp_path)
+    shutil.rmtree(directory / "en")
+    monkeypatch.setattr(build, "PREVIEW_DIR", directory)
+    assert check_prices.main(["--preview"]) == 1
+    assert "язык en: ожидается по настройкам, но папки en/" in capsys.readouterr().out
+
+
+def test_site_and_preview_arguments_exclude_each_other():
+    with pytest.raises(SystemExit):
+        check_prices.parse_args(["--site", "x", "--preview"])
 
 
 def test_default_site_is_the_published_one():

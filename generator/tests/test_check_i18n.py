@@ -6,6 +6,7 @@ sitemap — даёт замечание со своим текстом. Порч
 порчу состава каталога — на копии сайта.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -175,15 +176,42 @@ def test_clean_ru_and_pseudo_english_build_passes(built):
 
 def test_published_site_passes_with_its_own_language_only():
     site, content, _, _ = build.load()
-    locales = site_languages.built_locales(build.OUT, site)
+    locales, report = check_i18n.check_directory(build.OUT, site, content, preview=False)
     assert [locale.code for locale in locales] == ["ru"]
-    assert check_i18n.check_site(check_i18n.make_setup(site, content, locales, build.OUT)).errors == []
+    assert report.errors == []
 
 
-def test_english_pages_in_a_site_without_english_are_reported(built):
-    """Черновик не должен попасть в публикацию: страницы чужого языка — лишние."""
-    errors = check_i18n.check_site(setup_of(built, built.out, built.locales[:1])).errors
-    assert any("лишняя страница" in error and "en/" in error for error in errors)
+def draft_config(built, monkeypatch, preview_locales):
+    """Настройки сайта, где английский назван (или не назван) черновым, и файл языка в tmp."""
+    monkeypatch.setattr(site_languages, "LOCALES_DIR", built.cfg.locales_dir)
+    return {**built.data.site, "preview_locales": preview_locales}
+
+
+def test_english_pages_in_the_published_directory_are_reported(built, monkeypatch):
+    """Английский назван только черновым, а его страницы лежат в боевом каталоге."""
+    site = draft_config(built, monkeypatch, ["en"])
+    _, report = check_i18n.check_directory(built.out, site, built.data.content, preview=False)
+    assert any("язык страницы 'en' вне ожидаемых (ru)" in error and "en/index.html" in error
+               for error in report.errors), report.errors
+    assert any("лишняя страница" in error and "en/" in error for error in report.errors)
+
+
+def test_expected_language_without_a_folder_is_reported(built, tmp_path, monkeypatch):
+    """preview_locales: [en], а в каталоге черновика английской папки нет."""
+    site = draft_config(built, monkeypatch, ["en"])
+    directory = copy_site(built, tmp_path)
+    shutil.rmtree(directory / "en")
+    _, report = check_i18n.check_directory(directory, site, built.data.content, preview=True)
+    assert any(error.startswith("язык en: ожидается по настройкам, но папки en/")
+               for error in report.errors), report.errors
+
+
+def test_language_file_not_named_in_the_settings_is_reported(built, monkeypatch):
+    """Есть en.yml (по нему включается шаг CI), а preview_locales пуст."""
+    site = draft_config(built, monkeypatch, [])
+    _, report = check_i18n.check_directory(built.out, site, built.data.content, preview=True)
+    assert any(error.startswith("язык en: есть файл en.yml, но в site.yml язык не назван")
+               for error in report.errors), report.errors
 
 
 def test_missing_pages_of_the_pair_are_reported(built, tmp_path):
@@ -239,11 +267,24 @@ def test_missing_sitemap_is_reported(built, tmp_path):
     assert errors == ["нет файла sitemap.xml"]
 
 
-def test_main_checks_the_directory_from_the_site_argument(built, monkeypatch, capsys):
+def test_main_checks_the_preview_directory_with_its_languages(built, monkeypatch, capsys):
     monkeypatch.setattr(check_i18n, "load", lambda: built.data)
     use_pseudo_english(monkeypatch, built.data.site, built)
-    assert check_i18n.main(["--site", str(built.out)]) == 0
-    assert "I18N OK" in capsys.readouterr().out
+    assert check_i18n.main(["--preview"]) == 0
+    output = capsys.readouterr().out
+    assert "языки: ru, en; страниц проверено: 50" in output and "I18N OK" in output
+
+
+def test_site_argument_expects_only_the_published_languages(built, monkeypatch, capsys):
+    monkeypatch.setattr(check_i18n, "load", lambda: built.data)
+    use_pseudo_english(monkeypatch, built.data.site, built)
+    assert check_i18n.main(["--site", str(built.out)]) == 1
+    assert "языки: ru;" in capsys.readouterr().out
+
+
+def test_site_and_preview_arguments_exclude_each_other():
+    with pytest.raises(SystemExit):
+        check_i18n.parse_args(["--site", "x", "--preview"])
 
 
 def test_main_fails_on_a_damaged_site(built, tmp_path, monkeypatch, capsys):
@@ -251,7 +292,8 @@ def test_main_fails_on_a_damaged_site(built, tmp_path, monkeypatch, capsys):
     use_pseudo_english(monkeypatch, built.data.site, built)
     directory = copy_site(built, tmp_path)
     english_page(directory, PAGE, built).unlink()
-    assert check_i18n.main(["--site", str(directory)]) == 1
+    monkeypatch.setattr(build, "PREVIEW_DIR", directory)
+    assert check_i18n.main(["--preview"]) == 1
     assert "нет пары" in capsys.readouterr().out
 
 
@@ -278,13 +320,9 @@ def test_site_path_drops_the_base_path():
     assert check_i18n.site_path("/th.neva.beauty/en/x/", BASE_URL, "/th.neva.beauty") == "/en/x/"
 
 
-def test_published_site_has_only_published_languages(built, tmp_path):
+def test_expected_languages_come_from_the_settings(built):
     site = {"locales": ["ru"], "preview_locales": ["en"]}
-    found = site_languages.built_locales(tmp_path, site, built.cfg.locales_dir)
-    assert [locale.code for locale in found] == ["ru"]
-
-
-def test_draft_language_is_built_when_its_folder_exists(built):
-    site = {"locales": ["ru"], "preview_locales": ["en"]}
-    found = site_languages.built_locales(built.out, site, built.cfg.locales_dir)
-    assert [locale.code for locale in found] == ["ru", "en"]
+    published = site_languages.expected_locales(site, False, built.cfg.locales_dir)
+    preview = site_languages.expected_locales(site, True, built.cfg.locales_dir)
+    assert [locale.code for locale in published] == ["ru"]
+    assert [locale.code for locale in preview] == ["ru", "en"]

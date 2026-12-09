@@ -1,9 +1,11 @@
 """Проверка языков сайта во всех собранных страницах. Падает (exit 1) при нарушении.
 
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
-Отличия th: проверяемый каталог задаёт --site (по умолчанию опубликованный), а языки
-берутся из того, что в нём собрано (site_languages.py): в боевом каталоге это русский,
-в черновом — ещё и английский; hreflang стоит и на закрытых страницах (политика, 404),
+Отличия th: проверяемый каталог задаёт --site (по умолчанию опубликованный; ждём locales)
+или --preview (черновик build.py --preview; ждём locales и preview_locales), а языки
+берутся из настроек site.yml, а не из того, что нашлось в каталоге (site_languages.py):
+ожидаемый язык без папки, страница на неожиданном языке (черновик в боевом каталоге) и
+файл языка, не названный в site.yml, — ошибки; hreflang стоит и на закрытых страницах (политика, 404),
 пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов собранных языков, а не только страница под префиксом
@@ -25,14 +27,13 @@
     без лишнего; ожидаемый список берётся из самих страниц, а не из функции сборки sitemap;
   - у каждой страницы языка есть собранный файл, а в каталоге нет страниц,
     которых таблица маршрутов не знает (остались от прежнего адреса или чужого языка).
-Запуск: python generator/check_i18n.py [--site КАТАЛОГ]"""
+Запуск: python generator/check_i18n.py [--site КАТАЛОГ | --preview]"""
 import argparse
 import json
 import re
 import sys
 import urllib.parse
 from collections import Counter, namedtuple
-from pathlib import Path
 
 from bs4 import BeautifulSoup
 
@@ -40,7 +41,9 @@ import taxonomy
 from build import OUT, load
 from price_markup import PRICE_ROW_SELECTOR
 from routes import FIXED_PAGES, INDEX_FILE
-from site_languages import built_locales, make_routes
+from site_languages import (add_site_options, checked_directory, expected_locales,
+                            foreign_language_error, make_routes, missing_language_errors,
+                            unlisted_language_errors)
 
 DEFAULT_SITE = OUT
 SITEMAP_FILE = "sitemap.xml"
@@ -68,6 +71,8 @@ CYRILLIC_PATTERN = r"(?:[\u0400-\u04FF]|\\u04[0-9a-fA-F]{2})"
 FRAGMENT_RE = re.compile(r"[^\n]{0,20}" + CYRILLIC_PATTERN + r"[^\n]{0,39}")
 FRAGMENT_LIMIT = 3
 FRAGMENT_SEPARATOR = " | "
+HTML_LANG_RE = re.compile(r"<html\b[^>]*\blang=[\"']([^\"']*)[\"']", re.IGNORECASE)
+HTML_HEAD_SIZE = 2000  # <html lang> стоит в самом начале страницы
 SITEMAP_LOC_RE = re.compile(r"<loc>([^<]+)</loc>")
 
 # Всё, что проверкам страницы нужно знать о сайте: каталог и страницы, которые в нём ждут.
@@ -291,6 +296,21 @@ def stale_page_errors(site_dir, expected_files):
             if found not in expected_files]
 
 
+def page_language_of(path):
+    """Значение <html lang> по началу файла страницы; пустая строка — не указано."""
+    with path.open(encoding="utf-8") as page:
+        found = HTML_LANG_RE.search(page.read(HTML_HEAD_SIZE))
+    return found.group(1) if found else ""
+
+
+def foreign_language_errors(site_dir, locales):
+    """Страницы каталога на языке вне ожидаемых: черновой язык не должен попасть в публикацию."""
+    errors = (foreign_language_error(str(path.relative_to(site_dir)), page_language_of(path),
+                                     locales)
+              for path in sorted(site_dir.rglob("*" + HTML_EXTENSION)))
+    return [error for error in errors if error]
+
+
 def expected_pages(setup):
     """(язык, идентификатор страницы, файл) всех страниц всех собранных языков."""
     return [(locale, page_id, setup.site_dir / setup.routes.out_file(locale, page_id))
@@ -314,6 +334,7 @@ def check_pages(setup):
         checked += 1
     errors += stale_page_errors(setup.site_dir, expected_files)
     errors += language_file_errors(setup.site_dir, setup.routes.locales)
+    errors += foreign_language_errors(setup.site_dir, setup.routes.locales)
     return PageReport(errors, signatures, checked, urls)
 
 
@@ -341,18 +362,26 @@ def make_setup(site, content, locales, site_dir):
                  (*FIXED_PAGES, *taxonomy.page_ids(content)))
 
 
+def check_directory(site_dir, site, content, preview, locales_dir=None):
+    """Проверка каталога по настройкам site.yml: (ожидаемые языки, SiteReport). Ошибки
+    состава языков идут первыми — без них остальные проверки смотрели бы меньше, чем ждут."""
+    locales = expected_locales(site, preview, locales_dir)
+    report = check_site(make_setup(site, content, locales, site_dir))
+    errors = (unlisted_language_errors(site, locales_dir)
+              + missing_language_errors(site_dir, locales) + report.errors)
+    return locales, SiteReport(errors, report.checked)
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(description="Проверка языков сайта по собранным страницам")
-    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
-                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    add_site_options(parser, DEFAULT_SITE)
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
     site, content, _, _ = load()
-    locales = built_locales(args.site, site)
-    report = check_site(make_setup(site, content, locales, args.site))
+    locales, report = check_directory(checked_directory(args), site, content, args.preview)
     print(f"языки: {', '.join(locale.code for locale in locales)}; "
           f"страниц проверено: {report.checked}")
     if report.errors:

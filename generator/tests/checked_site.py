@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import build
 import site_languages
 from test_english_build import ENGLISH, build_both
 
@@ -40,8 +41,10 @@ def edit_file(path, change):
     path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
 
 
-def use_pseudo_english(monkeypatch, config, site):
+def use_pseudo_english(monkeypatch, config, site, directory=None):
     """Проверки видят английский как черновой язык сайта: в site.yml он назван
-    в preview_locales, а файл языка лежит в каталоге теста."""
+    в preview_locales, файл языка лежит в каталоге теста, а каталог черновика
+    (--preview) — собранный сайт или его копия directory."""
     monkeypatch.setitem(config, "preview_locales", [ENGLISH])
     monkeypatch.setattr(site_languages, "LOCALES_DIR", site.cfg.locales_dir)
+    monkeypatch.setattr(build, "PREVIEW_DIR", directory or site.out)

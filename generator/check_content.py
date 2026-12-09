@@ -24,7 +24,8 @@ from PIL import Image
 from fontTools.ttLib import TTFont
 
 from contacts import CHANNELS, PLACES
-from site_languages import built_locales
+from site_languages import (add_site_options, checked_directory, expected_locales,
+                            foreign_language_error, missing_language_errors)
 from sitewide import indexnow_key_file
 from typography import typograph_html
 from typography_rules import RULES_BY_LANGUAGE
@@ -46,28 +47,32 @@ FORBIDDEN = ["Avocado", "avocado", "doctor-cosmetolog.pro", "Дананг", "Da 
 
 # Аппараты и методики — поисковые сущности: их ищут точным написанием, и «РФ лифтинг»
 # без дефиса или кириллическая «М22» для поиска и ИИ уже другие слова.
-# Слева — что нашли на странице, справа — единственно верная форма; ключ верхнего
-# уровня — язык страницы (<html lang>), у языка без записи правил написания нет.
+# Слева — что нашли на странице, справа — единственно верная форма. Написание марок
+# латиницей («Morpheus8», «Tokyo Inkarami») одинаково ложно на любом языке — это ошибки,
+# которые делает и переводчик, — поэтому оно проверяется на всех страницах. Остальное —
+# таблица языка (<html lang>): кириллица и смешанное письмо; у языка без записи их нет.
+COMMON_ENTITY_SPELLING = {
+    "М22": "M22",  # кириллическая М вместо латинской
+    "Morpheus8": "Morpheus 8",
+    "Tokyo Inkarami": "Tokio Inkarami",  # марка пишется Tokio, а не как город
+    "Natural Tech": "Naturaltech",
+    "Lebel": "LEBEL",
+    "Oreal": "L’Oréal",  # без акцента: L'Oreal, L’Oreal — ради «é» она и есть в шрифтах
+    "Loreal": "L’Oréal",
+}
 RUSSIAN_ENTITY_SPELLING = {
     "RF-лифтинг": "РФ-лифтинг",
     "RF лифтинг": "РФ-лифтинг",
     "РФ лифтинг": "РФ-лифтинг",
     "SMAS лифтинг": "SMAS-лифтинг",
     "Смас": "SMAS",
-    "М22": "M22",  # кириллическая М вместо латинской
-    "Morpheus8": "Morpheus 8",
     "Морфеус": "Morpheus 8",
     "Скарлет": "Scarlet S",
-    "Tokyo Inkarami": "Tokio Inkarami",  # марка пишется Tokio, а не как город
     "Токио Инкарами": "Tokio Inkarami",
-    "Natural Tech": "Naturaltech",
     "Эндосфера терапия": "Эндосфера-терапия",  # без дефиса писал старый сайт
     "эндосфера терапия": "эндосфера-терапия",
     "эндосферы терапия": "эндосфера-терапия",
-    "Lebel": "LEBEL",
     "Давинес": "Davines",
-    "Oreal": "L’Oréal",  # без акцента: L'Oreal, L’Oreal — ради «é» она и есть в шрифтах
-    "Loreal": "L’Oréal",
     "Лореал": "L’Oréal",  # ловит и «Лореаль»
 }
 ENTITY_SPELLING = {"ru": RUSSIAN_ENTITY_SPELLING}
@@ -143,11 +148,11 @@ def check_forbidden(path, text):
 
 
 def check_entity_spelling(path, text, lang):
-    """Написание аппаратов и методик — одно на весь сайт, по правилам языка страницы.
+    """Написание аппаратов и методик — одно на весь сайт: общие правила и правила языка страницы.
 
     Разнобой рассыпает одну поисковую сущность на несколько: «M22» латиницей
     и «М22» кириллицей для поиска и ИИ — разные слова."""
-    for wrong, right in ENTITY_SPELLING.get(lang, {}).items():
+    for wrong, right in {**COMMON_ENTITY_SPELLING, **ENTITY_SPELLING.get(lang, {})}.items():
         if wrong in text:
             report(rel(path), f"написание сущности: {wrong!r} → нужно {right!r}")
 
@@ -721,13 +726,23 @@ def check_structure(path, text, soup, brand_full):
     check_price_question(path, soup)
 
 
-def check_pages(files, placeholders):
-    """Все страницы: проверки каждой и накопленные по языкам title, description, h2."""
+def check_expected_language(path, lang, locales):
+    """Язык страницы — один из ожидаемых по настройкам; иначе это черновик в боевом каталоге."""
+    error = foreign_language_error(rel(path), lang, locales)
+    if error:
+        problems.append(error)
+
+
+def check_pages(files, locales):
+    """Все страницы: проверки каждой и накопленные по языкам title, description, h2.
+    Страница на языке вне ожидаемых locales — находка."""
+    placeholders = lastmod_placeholders(locales)
     titles, descriptions, headings = language_groups(), language_groups(), language_groups()
     for path in files:
         text = path.read_text(encoding="utf-8")
         soup = BeautifulSoup(text, "html.parser")
         lang = page_language(soup)
+        check_expected_language(path, lang, locales)
         check_language_rules(path, text, soup, lang, placeholders)
         check_structure(path, text, soup, SITE_CONFIG["brand_full"])
         collect_h2(path, soup, headings[lang])
@@ -743,18 +758,21 @@ def use_site(path):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description="Проверки качества собранных страниц")
-    parser.add_argument("--site", type=Path, default=DEFAULT_SITE,
-                        help="каталог собранного сайта (по умолчанию опубликованный)")
+    add_site_options(parser, DEFAULT_SITE)
     return parser.parse_args(argv)
 
 
 def main(argv=None):
-    use_site(parse_args(argv).site)
+    args = parse_args(argv)
+    use_site(checked_directory(args))
+    locales = expected_locales(SITE_CONFIG, args.preview)
+    print(f"языки: {', '.join(locale.code for locale in locales)}")
     files = pages()
     if not files:
         print("Сайт не собран — нечего проверять. Запустите generator/build.py")
         return 1
-    check_pages(files, lastmod_placeholders(built_locales(SITE, SITE_CONFIG)))
+    problems.extend(missing_language_errors(SITE, locales))
+    check_pages(files, locales)
     check_css_variables()
     check_no_visibility_visible()
     check_verification(files)
