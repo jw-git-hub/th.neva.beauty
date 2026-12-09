@@ -34,6 +34,10 @@ PRODUCT_FIELDS = (
     "booking_rule", "steps_title", "services_title", "faq_title", "title", "text", "q", "a",
     "heading", "lead", "kind", "desc", "image_alt",
 )
+# Список-перевод другой длины допустим только здесь: строки заголовка переносятся
+# по-своему. У остальных списков (columns и cells таблицы сравнения) ячейка стоит под
+# столбцом по номеру, и короткий или длинный перевод сломал бы строку таблицы.
+FREE_LENGTH_FIELDS = ("hero_title_lines",)
 
 
 def _join(path, key):
@@ -50,11 +54,17 @@ def _is_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def _leaf_problem(source, translation, path):
-    if isinstance(source, list):
-        if isinstance(translation, list) and translation and all(map(_is_text, translation)):
-            return None
+def _list_problem(source, translation, path, key):
+    if not (isinstance(translation, list) and translation and all(map(_is_text, translation))):
         return f"{path}: перевод должен быть непустым списком строк"
+    if key not in FREE_LENGTH_FIELDS and len(translation) != len(source):
+        return f"{path}: в мастере {len(source)} элементов, в переводе {len(translation)}"
+    return None
+
+
+def _leaf_problem(source, translation, path, key):
+    if isinstance(source, list):
+        return _list_problem(source, translation, path, key)
     if source == "" and translation == "":
         return None
     return None if _is_text(translation) else f"{path}: перевод должен быть непустой строкой"
@@ -64,7 +74,7 @@ def _merge_leaf(source, overlay, key, path, problems):
     if key not in overlay:
         problems.append(f"{path}: нет перевода")
         return copy.deepcopy(source)
-    problem = _leaf_problem(source, overlay[key], path)
+    problem = _leaf_problem(source, overlay[key], path, key)
     if problem:
         problems.append(problem)
         return copy.deepcopy(source)

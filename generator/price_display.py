@@ -4,17 +4,21 @@
 слова вокруг цены берутся из языка (Locale.format_from), поэтому модуль не знает,
 как «от» звучит на конкретном языке.
 """
-from pricing import (FROM_MARK, NBSP, format_price, is_from_price, item_offer, offer_bounds,
+from pricing import (FROM_MARK, NBSP, PRICE_TEXT_KEY, format_price, is_from_price, item_offer, offer_bounds,
                      open_ended, price_catalog, price_name_parts, price_offer)
 
 
-def shown_price(price, locale):
+def shown_price(item, locale):
     """Цена позиции строкой для страницы: «2500 ฿», «300–35 000 ฿», «от 4000 ฿».
 
-    «от» читается только в русской строке прайса, которую сборка языку не переводит:
-    слово для открытой цены берёт Locale.format_from — то же, что у price_from и
-    price_span, поэтому на языке без «от» его в странице нет."""
-    formatted = format_price(price)
+    Единственное место, где читается price_text — перевод цены-слова («35 ฿/минута»);
+    все вычисления (предложения, диапазоны, «от») идут по русской строке item["price"],
+    которую перевод не трогает. «от» читается только в ней: слово для открытой цены
+    берёт Locale.format_from — то же, что у price_from и price_span, поэтому на языке
+    без «от» его в странице нет."""
+    if PRICE_TEXT_KEY in item:
+        return format_price(item[PRICE_TEXT_KEY])
+    formatted = format_price(item["price"])
     if not is_from_price(formatted):
         return formatted
     return locale.format_from(formatted[len(FROM_MARK):].strip())
@@ -31,7 +35,7 @@ def price_view(sections, locale):
         "section": sec["section"],
         "combo": bool(sec.get("combo")),
         "items": [dict(price_name_parts(item["name"], locale.t("price.promo")),
-                       desc=item["desc"], price=shown_price(item["price"], locale))
+                       desc=item["desc"], price=shown_price(item, locale))
                   for item in sec["items"]],
     } for sec in sections]
 
@@ -104,7 +108,7 @@ def item_price_label(prices, slug, name, currency_sign, locale):
     for section in sections:
         for item in section["items"]:
             if item["name"] == name:
-                price = shown_price(item["price"], locale)
+                price = shown_price(item, locale)
                 if not is_from_price(item["price"]) and pricier_variant(sections, name):
                     price = locale.format_from(price)
                 return price.replace(" ", NBSP)

@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -224,6 +225,58 @@ def test_popular_cards_of_the_russian_site_keep_the_russian_names(site):
     soup = soup_of(site, site.locales[0], HOME)
     assert [name.get_text() for name in soup.select(".popular-card__name")] == [
         item["name"] for item in site.data.content["home"]["popular"]]
+
+
+def build_with_natural_word_prices(tmp_path):
+    """Английский со словарём, где «35 ฿/минута» переведено без «/»: «35 ฿ per minute»."""
+    data = build.load()
+    directory = write_pseudo_locale(copy_locales(tmp_path), data)
+    catalog_path = directory / ENGLISH / "prices.yml"
+    catalog = yaml.safe_load(catalog_path.read_text(encoding="utf-8"))
+    catalog["prices"] = {"{0} ฿/минута": "{0} ฿ per minute", "бесплатно": "free"}
+    catalog_path.write_text(yaml.safe_dump(catalog, allow_unicode=True), encoding="utf-8")
+    cfg = make_config(tmp_path, locale_codes=("ru", ENGLISH), locales_dir=directory)
+    build.build_site(cfg)
+    locales = [load_locale(code, directory) for code in cfg.locale_codes]
+    return SimpleNamespace(cfg=cfg, data=data, locales=locales, out=cfg.out_dir,
+                           routes=build.make_routes(cfg, data, locales), english=locales[1])
+
+
+def aggregate_offer(graph):
+    return next(node["offers"] for node in graph if "offers" in node
+                and node["offers"].get("@type") == "AggregateOffer")
+
+
+def service_llms_line(text, address):
+    return next(line.split(" — ", 1)[1] for line in text.splitlines() if f"]({address})" in line)
+
+
+@pytest.fixture(scope="module")
+def natural(tmp_path_factory):
+    return build_with_natural_word_prices(tmp_path_factory.mktemp("natural"))
+
+
+def test_word_price_translation_without_slash_keeps_the_english_offers(natural):
+    russian, english = natural.locales
+    graph_ru = graph_of(natural, russian, SERVICE_WITH_WORD_PRICES)
+    graph_en = graph_of(natural, english, SERVICE_WITH_WORD_PRICES)
+    assert aggregate_offer(graph_en) == aggregate_offer(graph_ru)
+    assert aggregate_offer(graph_en)["lowPrice"] == 300
+
+
+def test_word_price_translation_without_slash_keeps_the_english_llms_spans(natural):
+    text = (natural.out / "llms.txt").read_text(encoding="utf-8")
+    english_block = text[text.index(f"{PREFIX}# "):]
+    for page_id in (SERVICE_WITH_WORD_PRICES, "massazh"):
+        ru = service_llms_line(text, natural.routes.url(natural.locales[0], page_id))
+        en = service_llms_line(english_block, natural.routes.url(natural.english, page_id))
+        assert re.search(r"\d[\d\xa0 –]*\xa0?฿", ru).group(0) == re.search(
+            r"\d[\d\xa0 –]*\xa0?฿", en).group(0)
+
+
+def test_word_price_cell_shows_the_translated_text(natural):
+    cells = price_cells(natural, SERVICE_WITH_WORD_PRICES)
+    assert "35 ฿ per minute" in cells and "free" in cells
 
 
 def test_promo_row_wears_the_english_badge(site):

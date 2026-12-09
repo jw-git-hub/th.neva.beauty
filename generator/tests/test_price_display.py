@@ -118,13 +118,18 @@ OPEN_ENDED = [{"section": "Цены", "items": [
 
 
 def test_shown_price_of_an_open_ended_master_price_uses_the_locale_phrase():
-    assert shown_price("от 4000 ฿", ENGLISH) == "from 4000 ฿"
-    assert shown_price("от 4000 ฿", LOCALE) == f"от{NBSP}4000 ฿"
+    assert shown_price({"price": "от 4000 ฿"}, ENGLISH) == "from 4000 ฿"
+    assert shown_price({"price": "от 4000 ฿"}, LOCALE) == f"от{NBSP}4000 ฿"
 
 
 def test_shown_price_leaves_other_prices_as_formatted():
-    assert shown_price("20000 ฿", ENGLISH) == f"20{NBSP}000 ฿"
-    assert shown_price("35 ฿/min", ENGLISH) == "35 ฿/min"
+    assert shown_price({"price": "20000 ฿"}, ENGLISH) == f"20{NBSP}000 ฿"
+
+
+def test_shown_price_reads_the_translated_text_only_for_display():
+    item = {"price": "35 ฿/минута", "price_text": "35 ฿ per minute"}
+    assert shown_price(item, ENGLISH) == "35 ฿ per minute"
+    assert shown_price({"price": "35 ฿/минута"}, LOCALE) == "35 ฿/минута"
 
 
 def test_view_cell_of_an_open_ended_price_has_no_russian_word():

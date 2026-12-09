@@ -107,7 +107,7 @@ def _shop_lines(products, site, locale, routes):
     for brand in products["brands"]:
         lines += ["", t("llms.shop_brand", brand=brand["name"])]
         lines += [t("llms.product", title=item["title"], volume=item["volume"],
-                    price=shown_price(item["price"], locale), kind=item["kind"],
+                    price=shown_price(item, locale), kind=item["kind"],
                     desc=item["desc"])
                   for item in brand["products"]]
     return lines

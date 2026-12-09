@@ -194,3 +194,14 @@ def test_status_is_green_for_a_full_translation(directory, capsys):
 def test_privacy_file_name_is_the_one_the_template_includes():
     template = (Path(build.TEMPLATES_DIR) / "privacy.html.j2").read_text(encoding="utf-8")
     assert f"~ '/{PRIVACY_FILE}'" in template
+
+
+def test_translated_word_prices_keep_the_master_price_and_carry_a_display_text(
+        english, main, data, directory):
+    _, _, prices, _ = translation.prepare(english, main, data, directory)
+    for service_id, sections in data.prices.items():
+        for section, translated in zip(sections, prices[service_id]):
+            assert [item["price"] for item in translated["items"]] == [
+                item["price"] for item in section["items"]]
+    words = [item for item in prices["elektroepilyaciya"][0]["items"] if "price_text" in item]
+    assert len(words) == 2 and all(item["price_text"].startswith(PREFIX) for item in words)

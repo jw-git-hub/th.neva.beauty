@@ -53,7 +53,7 @@
         <p class="product-card__kind">{{ item.kind }}</p>
         <p class="product-card__desc">{{ item.desc }}</p>
         <p class="product-card__foot">
-          <span class="product-card__price">{{ item.price | price }}</span>
+          <span class="product-card__price">{{ item | price }}</span>
           {#- Подпись у всех ссылок одна, и списком ссылок страницы
               она читается как столбец одинаковых пунктов. aria-label
               называет товар — экранный диктор произносит, о чём спрашивают. #}

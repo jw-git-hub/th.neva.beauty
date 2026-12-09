@@ -39,7 +39,7 @@ def price_index(prices, locale):
                         keys.append((slug, item["name"], qualifier))
                 # Та же типографика, что в таблице: иначе одна сумма выглядит
                 # «30 000 ฿» в прайсе и «30000 ฿» в тексте на той же странице.
-                price = shown_price(item["price"], locale)
+                price = shown_price(item, locale)
                 for key in keys:
                     index[key] = AMBIGUOUS_PRICE if key in index else price
     return index

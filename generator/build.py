@@ -169,7 +169,7 @@ def make_env(locale, routes, cfg):
     environment = Environment(loader=FileSystemLoader([TEMPLATES_DIR, cfg.locales_dir]),
                               autoescape=select_autoescape(["html", "j2"]))
     environment.filters["handle"] = social_handle
-    environment.filters["price"] = lambda price: shown_price(price, locale)
+    environment.filters["price"] = lambda item: shown_price(item, locale)
     environment.tests["match"] = lambda s, pat: re.match(pat, s) is not None
     environment.globals.update(
         icon=icon, contact_marks=tracking_attrs, theme_color=THEME_COLOR,

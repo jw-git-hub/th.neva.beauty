@@ -4,8 +4,9 @@
 Отличия th: валюта — ฿ и THB из business.currency_sign и business.currency, а не đ;
 название позиции переводится двумя частями (название и уточнение через « - », как их
 делит pricing.price_name_parts), а метка акции — слово языка ui.price.promo; четвёртый
-словарь prices переводит цены-слова («35 ฿/минута», «бесплатно»); сборка получает
-переведённый прайс целиком (translate_prices), а не переводит строки при показе;
+словарь prices переводит цены-слова («35 ฿/минута», «бесплатно»), но перевод кладётся
+в отдельный ключ price_text для показа, а price остаётся строкой мастера — по ней считаются
+предложения и диапазоны; сборка получает переведённый прайс целиком (translate_prices);
 цены с «от» в словаре нет — слово для них берёт показ из ui.price.from.
 
 Цен здесь нет по построению: ключ словаря — русская строка из prices.json, значение —
@@ -17,7 +18,8 @@
 """
 import re
 
-from pricing import FROM_MARK, NAME_QUALIFIER_SEP, is_from_price, price_name_parts
+from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, is_from_price,
+                     price_name_parts)
 
 KINDS = ("sections", "names", "descs", "prices")
 MASKED_KINDS = ("descs", "prices")
@@ -244,13 +246,17 @@ class PriceTranslation:
             return f"{head}{NAME_QUALIFIER_SEP}{self.text(service_id, 'names', parts['note'])}"
         return head
 
-    def _price(self, service_id, price):
-        return self.text(service_id, "prices", price) if needs_price_translation(price) else price
+    def _price_text(self, service_id, price):
+        """Перевод цены-слова — отдельным ключом для показа; сама цена остаётся русской
+        строкой мастера, по ней считаются предложения, диапазоны и «от»."""
+        if not needs_price_translation(price):
+            return {}
+        return {PRICE_TEXT_KEY: self.text(service_id, "prices", price)}
 
     def _item(self, service_id, item):
         return {**item, "name": self._name(service_id, item["name"]),
                 "desc": self.text(service_id, "descs", item["desc"]),
-                "price": self._price(service_id, item["price"])}
+                **self._price_text(service_id, item["price"])}
 
     def translate_sections(self, service_id, sections):
         """Разделы прайса с переведёнными строками; числа, флаги и порядок — как в источнике."""

@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import price_translation as pt
+from pricing import price_catalog
 
 BUSINESS = {"currency_sign": "฿", "currency": "THB"}
 PRICES = {"elektroepilyaciya": [{"section": "Цены", "items": [
@@ -146,9 +147,25 @@ def items_of(prices):
 def test_translate_prices_rewrites_words_and_keeps_numbers():
     items = items_of(translated())
     assert items[0]["desc"] == "5 sessions — course 2800 ฿"
-    assert items[0]["price"] == "3500 ฿"
-    assert items_of(translated())[3]["price"] == "35 ฿/minute"
-    assert items[4]["price"] == "free"
+    assert items[0]["price"] == "3500 ฿" and "price_text" not in items[0]
+    assert items[3]["price_text"] == "35 ฿/minute"
+    assert items[4]["price_text"] == "free"
+
+
+def test_translate_prices_keeps_the_master_price_of_every_item():
+    """Предложения, диапазоны и «от» считаются по price: перевод цены-слова его не трогает."""
+    master = [item["price"] for item in PRICES["elektroepilyaciya"][0]["items"]]
+    assert [item["price"] for item in items_of(translated())] == master
+
+
+def test_natural_translation_without_the_slash_does_not_change_the_offers():
+    """«35 ฿ per minute» без «/» не должно сделать тариф за минуту самостоятельной ценой."""
+    result = translated(prices={**CATALOG["prices"], "{0} ฿/минута": "{0} ฿ per minute"})
+    assert items_of(result)[3]["price_text"] == "35 ฿ per minute"
+    offers = [[item["offer"] for item in section["items"]]
+              for section in price_catalog(result["elektroepilyaciya"])]
+    assert offers == [[item["offer"] for item in section["items"]]
+                      for section in price_catalog(PRICES["elektroepilyaciya"])]
 
 
 def test_translate_prices_rebuilds_the_raw_name_from_translated_parts():

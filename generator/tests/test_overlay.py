@@ -189,3 +189,30 @@ def test_real_masters_list_every_gap_for_empty_overlay():
 def test_container_is_a_dictionary_or_a_non_empty_list_of_dictionaries():
     assert overlay.is_container({"a": 1}) and overlay.is_container([{"a": 1}])
     assert not any(map(overlay.is_container, ([], ["a"], "a", 5, [{"a": 1}, "b"])))
+
+
+TABLE_MASTER = {"compare": {"columns": ["Что делает", "Когда выбирают"],
+                            "rows": [{"slug": "a", "cells": ["Раз", "Два"]}]}}
+
+
+def table_overlay(columns, cells):
+    return {"compare": {"columns": columns, "rows": [{"cells": cells}]}}
+
+
+def test_table_cells_of_other_length_are_a_problem_with_the_path():
+    for cells in (["One"], ["One", "Two", "Three"]):
+        assert problems_of(table_overlay(["Does", "Chosen when"], cells), master=TABLE_MASTER) == [
+            f"compare.rows[0].cells: в мастере 2 элементов, в переводе {len(cells)}"]
+
+
+def test_table_columns_of_other_length_are_a_problem_with_the_path():
+    assert problems_of(table_overlay(["Does"], ["One", "Two"]), master=TABLE_MASTER) == [
+        "compare.columns: в мастере 2 элементов, в переводе 1"]
+
+
+def test_table_of_the_same_length_passes():
+    assert problems_of(table_overlay(["Does", "When"], ["One", "Two"]), master=TABLE_MASTER) == []
+
+
+def test_only_hero_lines_may_change_length():
+    assert overlay.FREE_LENGTH_FIELDS == ("hero_title_lines",)
