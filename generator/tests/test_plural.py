@@ -11,14 +11,14 @@ from plural import plural_form
 
 
 @pytest.mark.parametrize("count, form", [
-    (1, "one"), (2, "few"), (4, "few"), (5, "many"), (11, "many"), (12, "many"),
+    (0, "many"), (1, "one"), (2, "few"), (4, "few"), (5, "many"), (11, "many"), (12, "many"),
     (14, "many"), (21, "one"), (24, "few"), (25, "many"), (111, "many"), (112, "many"),
 ])
 def test_plural_east_slavic(count, form):
     assert plural_form(count, "east_slavic") == form
 
 
-@pytest.mark.parametrize("count, form", [(1, "one"), (2, "many"), (11, "many"), (21, "many")])
+@pytest.mark.parametrize("count, form", [(0, "many"), (1, "one"), (2, "many"), (11, "many"), (21, "many")])
 def test_plural_english(count, form):
     assert plural_form(count, "english") == form
 

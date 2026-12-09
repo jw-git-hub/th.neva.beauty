@@ -8,10 +8,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import pytest
+
+import typography
 from typography import NBSP, glue_text, typograph_html
+from typography_rules import RULES_BY_LANGUAGE, LanguageRules
 
 RUSSIAN = "ru"
 ENGLISH = "en"
+WITHOUT_SHORT_WORDS = "xx"
 
 
 def test_short_word_holds_the_next_one():
@@ -112,3 +117,20 @@ def test_empty_particles_do_not_glue_spaces():
     assert glue_text("one (two) three", ENGLISH) == "one (two) three"
     html = "<p>Book <b>now</b></p>"
     assert typograph_html(html, ENGLISH) == html
+
+
+@pytest.fixture
+def language_without_short_words(monkeypatch):
+    monkeypatch.setitem(RULES_BY_LANGUAGE, WITHOUT_SHORT_WORDS, LanguageRules((), ("ли",)))
+    typography._patterns_for.cache_clear()
+    yield WITHOUT_SHORT_WORDS
+    typography._patterns_for.cache_clear()
+
+
+def test_empty_short_words_do_not_glue_spaces(language_without_short_words):
+    """Пустой список коротких слов не строит правило: пустая альтернатива склеила бы
+    пробел после любого знака препинания. Остальные правила языка работают."""
+    assert glue_text("Да, нет ли — так", language_without_short_words) == (
+        f"Да, нет{NBSP}ли{NBSP}— так")
+    html = "<p>Да, <b>нет</b> &amp; так</p>"
+    assert typograph_html(html, language_without_short_words) == html

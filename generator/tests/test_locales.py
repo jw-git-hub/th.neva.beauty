@@ -9,8 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
-from locales import (SITE_LANGUAGE_LINKS, Locale, load_locale, localized_site, merge_overrides,
-                     parse_locale, site_problems, site_strings, ui_problems)
+from locales import (SITE_LANGUAGE_LINKS, Locale, _merge_dicts, load_locale, localized_site,
+                     merge_overrides, parse_locale, site_problems, site_strings, ui_problems)
 from tests.pseudo_translation import ENGLISH_MONTHS
 
 NBSP = "\xa0"  # неразрывный пробел, как в typography.py
@@ -169,6 +169,15 @@ def test_merge_overrides_does_not_mutate_the_base():
     snapshot = copy.deepcopy(base)
     merge_overrides(base, {"og_image": {"default_alt": "Alt"}})
     assert base == snapshot
+
+
+def test_merge_dicts_result_shares_no_nested_data_with_the_base():
+    """Правка результата (накладка, шаблон) не должна менять site.yml, общий для языков."""
+    base = {"business": {"hours": ["пн", "вт"]}, "tagline": "Слоган"}
+    merged = _merge_dicts(base, {"tagline": "Tagline"}, "")
+    merged["business"]["hours"].append("ср")
+    merged["business"]["city"] = "Samui"
+    assert base == {"business": {"hours": ["пн", "вт"]}, "tagline": "Слоган"}
 
 
 def test_localized_site_errors_name_the_locale_file():
