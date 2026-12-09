@@ -131,6 +131,10 @@ def test_preview_without_extra_locales_equals_published(tmp_path, monkeypatch):
     preview_root = tmp_path / ".preview"
     monkeypatch.setattr(build, "PREVIEW_DIR", preview_root / "th.neva.beauty")
     monkeypatch.setattr(build, "PREVIEW_JOURNAL", preview_root / "lastmod.json")
+    # Предусловие теста задаёт он сам: в site.yml черновые языки могут появиться.
+    real_preview_config = build.preview_config
+    monkeypatch.setattr(build, "preview_config",
+                        lambda site: real_preview_config({**site, "preview_locales": []}))
     stale = build.PREVIEW_DIR / "stale-page" / "index.html"
     stale.parent.mkdir(parents=True)
     stale.write_text("прошлый черновик", encoding="utf-8")
