@@ -47,11 +47,23 @@ def problems_of(english, main, data, directory):
     return translation.translation_problems(english, main, data, directory)[1]
 
 
+def container_ids(node):
+    """Адреса в памяти всех словарей и списков дерева, включая вложенные."""
+    if isinstance(node, dict):
+        children = list(node.values())
+    elif isinstance(node, list):
+        children = node
+    else:
+        return set()
+    return {id(node)}.union(*map(container_ids, children))
+
+
 def test_main_language_is_a_deep_copy_of_the_master(data, main):
     language = translation.prepare(main, main, data)
     assert tuple(language) == tuple(data)
-    assert all(copy is not source for copy, source in zip(language, data))
     assert type(language) is type(data)
+    shared = set().union(*map(container_ids, language)) & set().union(*map(container_ids, data))
+    assert shared == set()
 
 
 def test_main_language_has_no_problems(data, main):
@@ -85,6 +97,16 @@ def test_prepare_keeps_what_the_master_decides(english, main, data, directory):
 def test_prepare_never_mutates_the_loaded_data(english, main, data, directory):
     before = copy.deepcopy(tuple(data))
     translation.prepare(english, main, data, directory)
+    assert tuple(data) == before
+
+
+def test_translation_with_problems_never_mutates_the_loaded_data(data, main, tmp_path):
+    english = replace(main, code="en", html_lang="en", url_prefix="/en", ui={}, site={})
+    empty = copy_locales(tmp_path)
+    before = copy.deepcopy(tuple(data))
+    assert problems_of(english, main, data, empty)
+    with pytest.raises(ValueError):
+        translation.prepare(english, main, data, empty)
     assert tuple(data) == before
 
 
@@ -143,6 +165,14 @@ def test_gap_in_products_overlay_is_a_products_problem(english, main, data, dire
     problems = [problem for problem in problems_of(english, main, data, directory)
                 if problem.group == "products"]
     assert "page.h1: нет перевода" in problems
+
+
+def test_overlay_that_is_not_a_dictionary_names_its_file(english, main, data, directory):
+    for name, group in (("content.yml", "content"), ("products.yml", "products")):
+        (directory / "en" / name).write_text("- just\n- a list\n", encoding="utf-8")
+        problems = [problem for problem in problems_of(english, main, data, directory)
+                    if problem.group == group]
+        assert f"en/{name}: в переводе должен быть словарь" in problems
 
 
 def test_word_price_without_translation_is_a_prices_problem(english, main, data, directory):

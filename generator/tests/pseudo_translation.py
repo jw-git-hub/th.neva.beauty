@@ -63,16 +63,24 @@ def _pseudo_leaf(value):
     return [pseudo_text(line) for line in value] if isinstance(value, list) else pseudo_text(value)
 
 
-def pseudo_overlay(node, fields):
-    """Накладка той же формы, что мастер: только переводимые поля."""
+def _child_path(path, key):
+    return f"{path}.{key}" if path else str(key)
+
+
+def pseudo_overlay(node, fields, path=""):
+    """Накладка той же формы, что мастер: только переводимые поля. Поля, которые решает
+    мастер (официальные названия товаров), в накладку не попадают."""
     if isinstance(node, list):
-        return [pseudo_overlay(item, fields) for item in node]
+        return [pseudo_overlay(item, fields, f"{path}[]") for item in node]
     result = {}
     for key, value in node.items():
+        child = _child_path(path, key)
+        if overlay.is_master_only(child):
+            continue
         if key in fields:
             result[key] = _pseudo_leaf(value)
         elif overlay.is_container(value):
-            result[key] = pseudo_overlay(value, fields)
+            result[key] = pseudo_overlay(value, fields, child)
     return result
 
 

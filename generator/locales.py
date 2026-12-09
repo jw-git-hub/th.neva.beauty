@@ -244,7 +244,7 @@ def site_strings(site):
     return strings
 
 
-_LIST_INDEX_RE = re.compile(r"\[\d+\]")
+LIST_INDEX_RE = re.compile(r"\[\d+\]")
 
 
 def _leaf_paths(node, path=""):
@@ -262,7 +262,7 @@ def _untranslatable_problems(site, locale):
     allowed = set(site_strings(site))
     return [f"site {path}: поле не переводится — значение берётся из site.yml"
             for path in _leaf_paths(locale.site)
-            if path not in allowed and _LIST_INDEX_RE.sub("[]", path) not in SITE_LANGUAGE_LINKS]
+            if path not in allowed and LIST_INDEX_RE.sub("[]", path) not in SITE_LANGUAGE_LINKS]
 
 
 def site_problems(site, locale):

@@ -1,10 +1,13 @@
 """Накладка перевода на русский мастер: content.yml и products.yml.
 
-Образец — overlay vn.neva.beauty.
+Копия модуля vn.neva.beauty: правку переносить в оба сайта.
 Отличия th: список переводимых полей задаётся параметром fields — у страниц (CONTENT_FIELDS)
-и у витрины (PRODUCT_FIELDS) он свой, а не одной константой; пустая строка мастера
-допускает пустой перевод; source_strings (тексты для замка перевода) не перенесён — замок
-и автотест пар относятся к этапу 5.
+и у витрины (PRODUCT_FIELDS) он свой, а не одной константой; пустой лист мастера (строка
+или список) делает ключ необязательным и не принимает непустого перевода; поля, которые
+решает мастер (MASTER_DECIDED_PATHS — официальные названия товаров), в переводе
+не допускаются; корень накладки, не ставший словарём, называет файл (параметр source);
+source_strings (тексты для замка перевода) не перенесён — замок и автотест пар
+относятся к этапу 5.
 
 Перевод хранит только переводимые поля и повторяет пути мастера. Всё остальное —
 идентификаторы, картинки, состав разделов, ключи позиций прайса — берётся из мастера,
@@ -15,6 +18,8 @@
 осталась бы с русским текстом. Сверка списков с настоящими файлами — tests/test_overlay.py.
 """
 import copy
+
+from locales import LIST_INDEX_RE
 
 # Поля content.yml, которые видит посетитель. Из мастера без перевода остаются slug,
 # services, related, icon, image, hero_image, popular[].name (ключ позиции прайса: цена
@@ -38,6 +43,12 @@ PRODUCT_FIELDS = (
 # по-своему. У остальных списков (columns и cells таблицы сравнения) ячейка стоит под
 # столбцом по номеру, и короткий или длинный перевод сломал бы строку таблицы.
 FREE_LENGTH_FIELDS = ("hero_title_lines",)
+# Пути (без номеров списков), которые решает мастер: поле называется как переводимое
+# (title), но здесь это официальное название товара — как на упаковке, латиницей.
+# Значение берётся из мастера, а перевод его не содержит. Другие title (шаги, FAQ) переводятся.
+MASTER_DECIDED_PATHS = ("brands[].products[].title",)
+ROOT_NAME = "накладка"
+UNTRANSLATABLE = "поле не переводится, в переводе его быть не должно"
 
 
 def _join(path, key):
@@ -48,6 +59,15 @@ def is_container(value):
     """Словарь или непустой список словарей: внутрь накладка заходит по той же форме."""
     return isinstance(value, dict) or (
         isinstance(value, list) and bool(value) and all(isinstance(item, dict) for item in value))
+
+
+def is_master_only(path):
+    """Путь решает мастер: перевода у него нет. Номера списков в пути не учитываются."""
+    return LIST_INDEX_RE.sub("[]", path) in MASTER_DECIDED_PATHS
+
+
+def _is_empty(value):
+    return value == "" or value == []
 
 
 def _is_text(value):
@@ -65,12 +85,19 @@ def _list_problem(source, translation, path, key):
 def _leaf_problem(source, translation, path, key):
     if isinstance(source, list):
         return _list_problem(source, translation, path, key)
-    if source == "" and translation == "":
-        return None
     return None if _is_text(translation) else f"{path}: перевод должен быть непустой строкой"
 
 
+def _merge_empty_leaf(source, overlay, key, path, problems):
+    """Лист, пустой в мастере: ключ необязателен, а текст в переводе — проблема."""
+    if key in overlay and not _is_empty(overlay[key]):
+        problems.append(f"{path}: в мастере пусто — перевод тоже пустой")
+    return copy.deepcopy(source)
+
+
 def _merge_leaf(source, overlay, key, path, problems):
+    if _is_empty(source):
+        return _merge_empty_leaf(source, overlay, key, path, problems)
     if key not in overlay:
         problems.append(f"{path}: нет перевода")
         return copy.deepcopy(source)
@@ -81,14 +108,20 @@ def _merge_leaf(source, overlay, key, path, problems):
     return copy.deepcopy(overlay[key])
 
 
+def _merge_untranslated(value, overlay, key, path, problems):
+    if key in overlay:
+        problems.append(f"{path}: {UNTRANSLATABLE}")
+    return copy.deepcopy(value)
+
+
 def _merge_field(key, value, overlay, path, problems, fields):
+    if is_master_only(path):
+        return _merge_untranslated(value, overlay, key, path, problems)
     if key in fields:
         return _merge_leaf(value, overlay, key, path, problems)
     if is_container(value):
         return _merge_node(value, overlay.get(key), path, problems, fields)
-    if key in overlay:
-        problems.append(f"{path}: поле не переводится, в переводе его быть не должно")
-    return copy.deepcopy(value)
+    return _merge_untranslated(value, overlay, key, path, problems)
 
 
 def _merge_dict(master, overlay, path, problems, fields):
@@ -119,9 +152,13 @@ def _merge_node(master, overlay, path, problems, fields):
     return _merge_dict(master, overlay, path, problems, fields)
 
 
-def merge_translation(master, overlay, fields):
+def merge_translation(master, overlay, fields, source=ROOT_NAME):
     """Мастер + накладка → (тексты языка, все проблемы перевода). Мастер не меняется.
-    fields — переводимые поля этого мастера (CONTENT_FIELDS или PRODUCT_FIELDS)."""
+    fields — переводимые поля этого мастера (CONTENT_FIELDS или PRODUCT_FIELDS); source —
+    как назвать накладку в сообщении о её корне (файл языка)."""
     problems = []
+    if not isinstance(overlay, dict) and overlay is not None:
+        problems.append(f"{source}: в переводе должен быть словарь")
+        overlay = {}
     merged = _merge_node(master, overlay, "", problems, fields)
     return merged, problems

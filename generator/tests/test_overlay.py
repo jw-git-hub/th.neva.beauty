@@ -120,10 +120,67 @@ def test_empty_master_string_allows_empty_translation():
     assert problems_of({"page": {"booking_rule": "", "h1": "Cosmetics"}}, PRODUCT_FIELDS, master) == []
 
 
-def test_empty_master_string_still_needs_the_key():
+def test_empty_master_string_does_not_need_the_key():
+    """Правило записи витрины снято намеренно: ключа в переводе может не быть."""
     master = {"page": {"booking_rule": "", "h1": "Косметика"}}
-    assert problems_of({"page": {"h1": "Cosmetics"}}, PRODUCT_FIELDS, master) == [
-        "page.booking_rule: нет перевода"]
+    merged, problems = merge_translation(master, {"page": {"h1": "Cosmetics"}}, PRODUCT_FIELDS)
+    assert problems == []
+    assert merged["page"]["booking_rule"] == ""
+
+
+def test_text_in_place_of_an_empty_master_string_is_error():
+    master = {"page": {"booking_rule": "", "h1": "Косметика"}}
+    wrong = {"page": {"booking_rule": "Cancel a day ahead", "h1": "Cosmetics"}}
+    assert problems_of(wrong, PRODUCT_FIELDS, master) == [
+        "page.booking_rule: в мастере пусто — перевод тоже пустой"]
+
+
+def test_empty_master_list_does_not_need_the_key_and_takes_no_text():
+    master = {"page": {"hero_title_lines": [], "h1": "Косметика"}}
+    assert problems_of({"page": {"h1": "Cosmetics"}}, CONTENT_FIELDS, master) == []
+    wrong = {"page": {"hero_title_lines": ["Beauty"], "h1": "Cosmetics"}}
+    assert problems_of(wrong, CONTENT_FIELDS, master) == [
+        "page.hero_title_lines: в мастере пусто — перевод тоже пустой"]
+
+
+PRODUCT_MASTER = {"brands": [{"name": "Davines", "heading": "Марка", "products": [
+    {"title": "LOVE CURL Shampoo", "kind": "Шампунь"}]}],
+    "page": {"steps": [{"title": "Напишите"}]}}
+
+
+def product_overlay(title=None, step_title="Write"):
+    product = {"kind": "Shampoo"} | ({"title": title} if title else {})
+    step = {"title": step_title} if step_title else {}
+    return {"brands": [{"heading": "Brand", "products": [product]}], "page": {"steps": [step]}}
+
+
+def test_official_product_title_is_kept_from_the_master():
+    merged, problems = merge_translation(PRODUCT_MASTER, product_overlay(), PRODUCT_FIELDS)
+    assert problems == []
+    assert merged["brands"][0]["products"][0]["title"] == "LOVE CURL Shampoo"
+
+
+def test_changed_product_title_is_error_with_its_path():
+    assert problems_of(product_overlay("LOVE CURL Shampoo EN"), PRODUCT_FIELDS,
+                       PRODUCT_MASTER) == [
+        "brands[0].products[0].title: поле не переводится, в переводе его быть не должно"]
+
+
+def test_title_of_another_place_is_still_translated():
+    assert problems_of(product_overlay(step_title=None), PRODUCT_FIELDS, PRODUCT_MASTER) == [
+        "page.steps[0].title: нет перевода"]
+
+
+def test_master_only_path_ignores_list_numbers():
+    assert overlay.is_master_only("brands[3].products[11].title")
+    assert not overlay.is_master_only("page.steps[0].title")
+
+
+def test_root_of_the_overlay_that_is_not_a_dictionary_names_the_file():
+    problems = merge_translation(MASTER, ["not", "a", "dictionary"], CONTENT_FIELDS,
+                                 source="en/content.yml")[1]
+    assert problems[0] == "en/content.yml: в переводе должен быть словарь"
+    assert not any(problem.startswith(":") for problem in problems)
 
 
 def test_fields_decide_what_is_translated():
@@ -178,6 +235,17 @@ def test_real_masters_merge_with_pseudo_overlay():
         merged, problems = merge_translation(master, pseudo_overlay(master, fields), fields)
         assert problems == []
         assert merged != master
+
+
+def test_real_product_titles_and_empty_booking_rule_need_no_translation():
+    products = build.load().products
+    problems = merge_translation(products, pseudo_overlay(products, PRODUCT_FIELDS),
+                                 PRODUCT_FIELDS)[1]
+    titles = [product["title"] for brand in products["brands"] for product in brand["products"]]
+    assert problems == [] and len(titles) == 24
+    gaps = merge_translation(products, {}, PRODUCT_FIELDS)[1]
+    assert not [gap for gap in gaps if ".title:" in gap and "products[" in gap]
+    assert "page.booking_rule: нет перевода" not in gaps
 
 
 def test_real_masters_list_every_gap_for_empty_overlay():

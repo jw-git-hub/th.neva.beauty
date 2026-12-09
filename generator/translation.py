@@ -67,9 +67,11 @@ def _localized_site(site, locale):
 def _page_problems(data, locale, directory):
     """(тексты, витрина, проблемы): накладки content.yml и products.yml на мастер."""
     content, content_texts = overlay.merge_translation(
-        data.content, load_overlay(locale.code, directory), overlay.CONTENT_FIELDS)
+        data.content, load_overlay(locale.code, directory), overlay.CONTENT_FIELDS,
+        f"{locale.code}/{CONTENT_FILE}")
     products, product_texts = overlay.merge_translation(
-        data.products, load_products_overlay(locale.code, directory), overlay.PRODUCT_FIELDS)
+        data.products, load_products_overlay(locale.code, directory), overlay.PRODUCT_FIELDS,
+        f"{locale.code}/{PRODUCTS_FILE}")
     problems = (tag(translation_problem.CONTENT, content_texts)
                 + tag(translation_problem.PRODUCTS, product_texts))
     return content, products, problems
