@@ -107,5 +107,8 @@ def test_unknown_language_unchanged():
 
 
 def test_empty_particles_do_not_glue_spaces():
-    """Пустой список частиц не строит правило: пустая альтернатива склеила бы все пробелы."""
-    assert glue_text("one two three", ENGLISH) == "one two three"
+    """Пустой список частиц не строит правило: пустая альтернатива склеила бы пробелы
+    перед знаками препинания, сущностями и любым тегом."""
+    assert glue_text("one (two) three", ENGLISH) == "one (two) three"
+    html = "<p>Book <b>now</b></p>"
+    assert typograph_html(html, ENGLISH) == html

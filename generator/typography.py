@@ -47,7 +47,7 @@ def _alternation(words):
 
 def _build_patterns(rules):
     """Пустой список слов не строит правило: пустая альтернатива «(?:)»
-    совпала бы с каждым пробелом текста."""
+    склеила бы пробелы перед знаками препинания, сущностями и любым тегом."""
     after_short = short_at_end = before_particle = None
     if rules.short_words:
         short = _alternation(rules.short_words)
