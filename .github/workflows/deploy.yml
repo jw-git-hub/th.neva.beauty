@@ -47,6 +47,9 @@ jobs:
       - name: Check content
         run: python generator/check_content.py
 
+      - name: Check i18n
+        run: python generator/check_i18n.py
+
       - name: Unit tests
         run: pytest generator/tests -q
 
