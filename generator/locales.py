@@ -8,7 +8,8 @@ Jinja-фрагмент (PRIVACY_FILE), а не готовый HTML; склоне
 превью (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса
 в site.yml нет. Договор файла языка проверяет parse_locale (тип содержимого, ui, site,
 slugs, months, plural_rule, url_prefix); ui_problems отвергает пустой перевод, непарную
-скобку и лишний параметр; Locale.t при недостающем параметре называет файл и ключ.
+скобку и лишний параметр; Locale.t при недостающем параметре называет файл и ключ;
+site_problems пускает в блок site только переводимые строки и адреса из SITE_LANGUAGE_LINKS.
 
 Ядро сборки не знает языков по имени. Язык описан файлом data/locales/<код>.yml;
 новый язык — новый файл, без правок в коде.
@@ -213,6 +214,11 @@ def localized_site(site, locale):
 SITE_TEXT_FIELDS = ("tagline", "location", "hours", "booking_rule")
 SITE_LOCATION_FIELDS = ("city", "country")
 SITE_OG_FIELDS = ("default_alt",)
+# Поля, у которых язык может иметь свой адрес (необязательны; сравнение по пути без номеров
+# списков). Ссылка на сайт салона на своём языке — этап 5: Дананг → vn.neva.beauty/en/;
+# карточка превью языка — этап 8: og-cover-en.jpg. Остальное в блоке site файла языка —
+# только переводимые строки: валюта, телефон, мессенджеры и прочее берутся из site.yml.
+SITE_LANGUAGE_LINKS = ("locations[].url", "og_image.default")
 
 
 def _location_strings(places):
@@ -234,12 +240,34 @@ def site_strings(site):
     return strings
 
 
+_LIST_INDEX_RE = re.compile(r"\[\d+\]")
+
+
+def _leaf_paths(node, path=""):
+    """Пути листьев дерева в форме site_strings: «locations[1].city»."""
+    if isinstance(node, dict):
+        children = [(f"{path}.{key}" if path else str(key), value) for key, value in node.items()]
+    elif isinstance(node, list):
+        children = [(f"{path}[{index}]", value) for index, value in enumerate(node)]
+    else:
+        return [path]
+    return [leaf for child_path, value in children for leaf in _leaf_paths(value, child_path)]
+
+
+def _untranslatable_problems(site, locale):
+    allowed = set(site_strings(site))
+    return [f"site {path}: поле не переводится — значение берётся из site.yml"
+            for path in _leaf_paths(locale.site)
+            if path not in allowed and _LIST_INDEX_RE.sub("[]", path) not in SITE_LANGUAGE_LINKS]
+
+
 def site_problems(site, locale):
-    """Каждая строка site_strings должна быть в переопределениях site файла языка.
-    Пустая строка мастера допускает пустой перевод."""
+    """Блок site файла языка: каждая строка site_strings переведена (пустая строка мастера
+    допускает пустой перевод), а лишнего нет — кроме адресов из SITE_LANGUAGE_LINKS."""
     provided = site_strings(locale.site)
-    return [f"site {path}: нет перевода" for path, source in site_strings(site).items()
-            if source and not (isinstance(provided.get(path), str) and provided[path].strip())]
+    missing = [f"site {path}: нет перевода" for path, source in site_strings(site).items()
+               if source and not (isinstance(provided.get(path), str) and provided[path].strip())]
+    return missing + _untranslatable_problems(site, locale)
 
 
 def _params(text):

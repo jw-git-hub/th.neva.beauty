@@ -9,8 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
-from locales import (Locale, load_locale, localized_site, merge_overrides, parse_locale,
-                     site_problems, site_strings, ui_problems)
+from locales import (SITE_LANGUAGE_LINKS, Locale, load_locale, localized_site, merge_overrides,
+                     parse_locale, site_problems, site_strings, ui_problems)
 from tests.pseudo_translation import ENGLISH_MONTHS
 
 NBSP = "\xa0"  # неразрывный пробел, как в typography.py
@@ -194,6 +194,37 @@ def test_site_problems_name_every_missing_string():
 def test_site_problems_accept_an_empty_string_for_an_empty_master_string():
     locale = parse_locale({**RAW, "site": {"hours": ""}}, "en.yml")
     assert "site hours: нет перевода" not in site_problems({"hours": ""}, locale)
+
+
+def untranslatable(site):
+    """Проблемы блока site файла языка, кроме отсутствующих переводов."""
+    problems = site_problems(build.load().site, parse_with(site=site))
+    return [problem for problem in problems if "нет перевода" not in problem]
+
+
+@pytest.mark.parametrize("path, site", [
+    ("business.currency", {"business": {"currency": "USD"}}),
+    ("contacts.whatsapp_url", {"contacts": {"whatsapp_url": "https://wa.me/1"}}),
+    ("business.telephone", {"business": {"telephone": "+1 555"}}),
+    ("locations[0].current", {"locations": [{"current": False}, {}]}),
+])
+def test_site_problems_untranslatable_field_is_one_problem(path, site):
+    assert untranslatable(site) == [
+        f"site {path}: поле не переводится — значение берётся из site.yml"]
+
+
+@pytest.mark.parametrize("site", [
+    {"locations": [{}, {"url": "https://vn.neva.beauty/en/"}]},
+    {"og_image": {"default": "/assets/img/og-cover-en.jpg"}},
+    {"tagline": "Salon", "locations": [{"city": "Samui"}, {"country": "Vietnam"}],
+     "og_image": {"default_alt": "Alt"}},
+])
+def test_site_problems_language_links_and_translatable_strings_are_allowed(site):
+    assert untranslatable(site) == []
+
+
+def test_site_language_links_are_the_salon_site_and_the_preview_card():
+    assert SITE_LANGUAGE_LINKS == ("locations[].url", "og_image.default")
 
 
 def test_ui_problems_full_copy_has_none():
