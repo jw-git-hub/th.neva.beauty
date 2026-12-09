@@ -71,6 +71,9 @@ class Locale:
         except KeyError as error:
             raise KeyError(f"locales/{self.code}.yml ui {key}: шаблон просит параметр "
                            f"{error.args[0]!r}, передано {sorted(params)}") from error
+        except IndexError as error:
+            raise IndexError(f"locales/{self.code}.yml ui {key}: позиционная подстановка — "
+                             f"допустимы только именованные") from error
 
     def count(self, key, count):
         """Число с согласованным словом: count(«count.position», 24) → «24 позиции».
@@ -271,19 +274,34 @@ def site_problems(site, locale):
     return missing + _untranslatable_problems(site, locale)
 
 
+def _field_names(text):
+    """Имена полей строки как написано: «от {price}» → ["price"], «{}» → [""].
+    Удвоенные скобки — не поле. Непарная скобка — ValueError."""
+    return [name for _, name, _, _ in Formatter().parse(text) if name is not None]
+
+
+def _is_positional(name):
+    """Поле без имени или с номером: «{}», «{0}», «{0.title}», «{[0]}»."""
+    head = re.split(r"[.\[]", name, maxsplit=1)[0]
+    return head == "" or head.isdigit()
+
+
 def _params(text):
-    """Имена параметров строки: «от {price}» → {"price"}. Удвоенные скобки — не параметр.
-    Непарная скобка — ValueError."""
-    return {name for _, name, _, _ in Formatter().parse(text) if name}
+    """Имена параметров строки: «от {price}» → {"price"}."""
+    return {name for name in _field_names(text) if name}
 
 
 def _params_problem(main_text, other_text, key):
     try:
-        other_params = _params(other_text)
+        fields = _field_names(other_text)
     except ValueError:
         return (f"ui {key}: непарная фигурная скобка — "
                 f"буквальные {{ и }} пишутся удвоенными")
-    main_params = _params(main_text)
+    positional = [name for name in fields if _is_positional(name)]
+    if positional:
+        return (f"ui {key}: позиционная подстановка {{{positional[0]}}} — "
+                f"допустимы только именованные, как в русской строке")
+    other_params, main_params = set(fields), _params(main_text)
     if main_params - other_params:
         return f"ui {key}: потерян параметр {{{sorted(main_params - other_params)[0]}}}"
     if other_params - main_params:

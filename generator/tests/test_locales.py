@@ -283,5 +283,18 @@ def test_ui_problems_extra_param_is_a_problem():
     assert problems == ["ui nav.home: лишний параметр {brand} — в русской строке его нет"]
 
 
+@pytest.mark.parametrize("field", ["", "0", "0.title", "[0]"])
+def test_ui_problems_positional_field_is_one_problem(field):
+    problems = ui_problems_of(load_locale("ru"), **{"nav.home": f"Home {{{field}}}"})
+    assert problems == [f"ui nav.home: позиционная подстановка {{{field}}} — "
+                        f"допустимы только именованные, как в русской строке"]
+
+
+@pytest.mark.parametrize("text", ["Home {}", "Home {0}"])
+def test_t_positional_field_names_the_file_and_the_key(text):
+    with pytest.raises(IndexError, match=r"locales/xx\.yml ui nav\.home: позиционная"):
+        make_locale({"nav.home": text}).t("nav.home")
+
+
 def test_ui_problems_doubled_braces_are_not_params():
     assert ui_problems_of(load_locale("ru"), **{"nav.home": "Home {{brand}}"}) == []
