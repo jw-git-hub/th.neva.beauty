@@ -3,7 +3,6 @@ import re
 import sys
 from pathlib import Path
 
-import pytest
 from jinja2 import DictLoader, Environment
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -40,11 +39,16 @@ def test_templates_have_no_cyrillic():
     assert offenders == {}
 
 
+def missing_keys(path, ui):
+    """Ключи t('…') шаблона, которых нет в файле языка, — отсортированным списком."""
+    return sorted(key for key in set(T_CALL.findall(path.read_text(encoding="utf-8")))
+                  if key not in ui)
+
+
 def test_template_keys_exist():
     ui = load_locale("ru").ui
-    missing = {path.relative_to(TEMPLATES_DIR).as_posix(): key
-               for path in template_files()
-               for key in T_CALL.findall(path.read_text(encoding="utf-8")) if key not in ui}
+    missing = {path.relative_to(TEMPLATES_DIR).as_posix(): keys
+               for path in template_files() if (keys := missing_keys(path, ui))}
     assert missing == {}
 
 

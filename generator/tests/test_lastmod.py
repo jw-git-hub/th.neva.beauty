@@ -18,6 +18,8 @@ from locales import load_locale
 
 LOCALE = load_locale("ru")
 TODAY = "2026-08-31"
+NBSP = "\u00a0"
+HUMAN_TODAY = f"31{NBSP}августа 2026{NBSP}года"
 
 
 def test_page_digest_ignores_asset_fingerprints():
@@ -52,7 +54,7 @@ def test_page_digest_ignores_lastmod_placeholder():
 
 def test_format_date_renders_visible_stamp():
     """Число не отрывается от месяца, год — от слова «года»: пробелы неразрывные."""
-    assert format_date("2026-08-31", LOCALE) == "31 августа 2026 года"
+    assert format_date("2026-08-31", LOCALE) == HUMAN_TODAY
 
 
 def test_russian_date_placeholder_is_unchanged():
@@ -67,7 +69,7 @@ def test_write_page_stamps_both_dates_and_records_journal(tmp_path):
     path = tmp_path / "massazh" / "index.html"
     write_page(path, "/massazh/", html, journal, {}, TODAY, LOCALE)
     written = path.read_text(encoding="utf-8")
-    assert "Обновлено 31 августа 2026 года" in written
+    assert f"Обновлено {HUMAN_TODAY}" in written
     assert f'"dateModified": "{TODAY}"' in written
     assert journal["/massazh/"] == {"hash": page_digest(html), "date": TODAY}
 

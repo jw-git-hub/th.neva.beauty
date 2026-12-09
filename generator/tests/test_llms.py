@@ -94,10 +94,12 @@ def prepared_published_data():
 
 
 def test_russian_llms_block_unchanged():
-    """Русский блок после выноса строк в язык — тот же файл, что уже опубликован."""
+    """Русский блок после выноса строк в язык — начало опубликованного файла: после
+    выхода английского в llms.txt за ним идёт блок языка, и весь файл русскому не равен."""
     site, content, prices, products, locale, routes = prepared_published_data()
     built = build_llms(site, content, prices, products, locale, routes)
-    assert built == PUBLISHED_LLMS.read_text(encoding="utf-8")
+    published = PUBLISHED_LLMS.read_text(encoding="utf-8")
+    assert published == built or published.startswith(built + "\n")
 
 
 def test_llms_lists_every_url_once():
