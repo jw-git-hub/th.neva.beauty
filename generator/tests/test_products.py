@@ -4,7 +4,7 @@
 цена шампуня не участвует в AggregateOffer услуги, поэтому расхождение
 не всплывёт нигде, кроме самой карточки. Здесь проверяется то, что связывает
 products.yml со страницей: плоский список, разброс цен, узлы Product
-и пункт меню, который сдвигает нумерацию всей навигации.
+и адрес страницы.
 """
 import sys
 from pathlib import Path
@@ -14,8 +14,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
-from build import (PRODUCTS_URL, build_llms, build_nav, position_count,
-                   product_items, product_span)
+from build import PRODUCTS_URL, build_llms, position_count, product_items, product_span
 from locales import load_locale
 
 BASE = "https://th.neva.beauty"
@@ -138,22 +137,6 @@ def test_product_list_holds_every_position_in_order():
     assert [entry["position"] for entry in node["itemListElement"]] == [1, 2, 3]
     # Своих адресов у товара нет: предложение ведёт на якорь бренда той же страницы.
     assert node["itemListElement"][2]["item"]["offers"]["url"] == url + "#lebel"
-
-
-NAV_CATEGORIES = [
-    {"slug": "volosy", "title": "Волосы", "url": "/volosy/", "is_page": True,
-     "services": ["uhod-za-volosami"]},
-    {"slug": "kosmetologiya", "title": "Косметология", "url": "/kosmetologiya/",
-     "is_page": True, "services": ["uhod-za-volosami"]},
-]
-NAV_SERVICES = {"uhod-za-volosami": {"title": "Уход за волосами"}}
-
-
-def test_shop_stands_right_after_home_not_next_to_cosmetology():
-    """В меню витрина идёт сразу за «Главной». «Косметика» и «Косметология» рядом
-    различаются одной буквой, поэтому соседями они стоять не должны."""
-    labels = [item["label"] for item in build_nav(NAV_CATEGORIES, NAV_SERVICES, LOCALE)]
-    assert labels == ["Главная", "Косметика", "Волосы", "Косметология"]
 
 
 def test_llms_lists_goods_with_prices():

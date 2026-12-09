@@ -13,7 +13,7 @@
 {% block content %}
 <section class="section container section--lead section--lead-bare">
   <nav class="breadcrumbs breadcrumbs--lead" aria-label="Хлебные крошки">
-    <a href="{{ base_path }}/">Главная</a>
+    <a href="{{ href('home') }}">Главная</a>
     <span class="breadcrumbs__sep" aria-hidden="true">/</span>
     <span aria-current="page">Косметика</span>
   </nav>
@@ -83,7 +83,7 @@
   <div class="section-head" data-reveal><p class="eyebrow">Процедуры</p><h2>{{ page_data.services_title }}</h2></div>
   <nav class="cat-links" aria-label="Услуги для волос">
     {% for svc in services %}
-    <a class="cat-links__item" href="{{ base_path }}/{{ svc.slug }}/">{{ svc.title }} {{ icon('arrow-right') }}</a>
+    <a class="cat-links__item" href="{{ href(svc.slug) }}">{{ svc.title }} {{ icon('arrow-right') }}</a>
     {% endfor %}
   </nav>
 </section>

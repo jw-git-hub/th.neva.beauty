@@ -5,7 +5,7 @@
 {% block content %}
 <section class="section container section--lead">
   <nav class="breadcrumbs breadcrumbs--lead" aria-label="Хлебные крошки">
-    <a href="{{ base_path }}/">Главная</a>
+    <a href="{{ href('home') }}">Главная</a>
     <span class="breadcrumbs__sep" aria-hidden="true">/</span>
     <span aria-current="page">{{ cat.title }}</span>
   </nav>
@@ -23,7 +23,7 @@
   <h2 class="visually-hidden">Услуги раздела «{{ cat.title }}»</h2>
   <div class="related-grid" data-reveal-children>
     {% for slug in cat.services %}{% set r = services.get(slug) %}{% if r %}
-    <a class="related-card card" href="{{ base_path }}/{{ slug }}/">
+    <a class="related-card card" href="{{ href(slug) }}">
       <div class="related-card__media">{{ responsive_img(card_image(r.hero_image), 'related_card', r.image_alt | default(r.title ~ ' — ' ~ cat.title ~ ', ' ~ site.brand_full, true)) }}</div>
       <div class="related-card__body">
         <h3>{{ r.title }}</h3>
@@ -50,7 +50,7 @@
       <tbody role="rowgroup">
         {% for row in cat.compare.rows %}
         <tr role="row">
-          <th scope="row" role="rowheader"><a href="{{ base_path }}/{{ row.slug }}/">{{ row.label }}</a></th>
+          <th scope="row" role="rowheader"><a href="{{ href(row.slug) }}">{{ row.label }}</a></th>
           {% for cell in row.cells %}<td role="cell" data-label="{{ cat.compare.columns[loop.index0] }}">{{ cell }}</td>{% endfor %}
         </tr>
         {% endfor %}
@@ -78,7 +78,7 @@
   <div class="section-head" data-reveal><p class="eyebrow">Другие направления</p><h2>Что ещё делают в Neva Beauty кроме раздела «{{ cat.title }}»</h2></div>
   <nav class="cat-links" aria-label="Другие направления">
     {% for other in siblings %}
-    <a class="cat-links__item" href="{{ base_path }}{{ other.url }}">{{ other.title }} {{ icon('arrow-right') }}</a>
+    <a class="cat-links__item" href="{{ other.href }}">{{ other.title }} {{ icon('arrow-right') }}</a>
     {% endfor %}
   </nav>
 </section>

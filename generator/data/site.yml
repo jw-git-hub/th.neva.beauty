@@ -93,3 +93,5 @@ business:
   # openingHours не задаём — приём по записи (см. site.hours)
 
 locales: [ru]
+# Язык для hreflang="x-default" (страница «для всех остальных»). Пока язык один, это он.
+x_default_locale: ru
