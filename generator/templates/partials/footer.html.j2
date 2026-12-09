@@ -13,8 +13,8 @@
         <a class="site-footer__link" href="{{ site.shop.href }}">{{ site.shop.title }}</a>
       </nav>
     </div>
-    <nav class="site-footer__col site-footer__col--wide" aria-label="Услуги">
-      <h2 class="site-footer__title">Услуги</h2>
+    <nav class="site-footer__col site-footer__col--wide" aria-label="{{ t('footer.services_title') }}">
+      <h2 class="site-footer__title">{{ t('footer.services_title') }}</h2>
       {% for item in site.nav %}
         {% if item.children %}{% for c in item.children %}<a class="site-footer__link" href="{{ c.href }}">{{ c.label }}</a>{% endfor %}
         {% elif not item.is_home and not item.is_shop %}<a class="site-footer__link" href="{{ item.href }}">{{ item.label }}</a>
@@ -22,7 +22,7 @@
       {% endfor %}
     </nav>
     <div class="site-footer__col">
-      <h2 class="site-footer__title">Контакты</h2>
+      <h2 class="site-footer__title">{{ t('footer.contacts_title') }}</h2>
       <a class="site-footer__link" {{ contact('whatsapp', 'footer') }}>WhatsApp</a>
       <a class="site-footer__link" {{ contact('telegram', 'footer') }}>Telegram</a>
       <a class="site-footer__link" {{ contact('instagram', 'footer') }}>Instagram</a>
@@ -35,7 +35,7 @@
         проверяли; разметка отвечает роботу, а цитирует ИИ то, что читает в тексте.
         Служебные страницы (noindex) собираются мимо write_page, и заглушку там
         менять некому — поэтому даты у них нет. #}
-    <span>© {{ site.brand_full }}{% if not page.noindex %}. Страница обновлена <time datetime="{{ lastmod_placeholder }}">{{ lastmod_human_placeholder }}</time>{% endif %}</span>
-    <a href="{{ href('privacy') }}">Политика конфиденциальности</a>
+    <span>© {{ site.brand_full }}{% if not page.noindex %}. {{ t('footer.updated') }} <time datetime="{{ lastmod_placeholder }}">{{ lastmod_human_placeholder }}</time>{% endif %}</span>
+    <a href="{{ href('privacy') }}">{{ t('footer.privacy') }}</a>
   </div>
 </footer>

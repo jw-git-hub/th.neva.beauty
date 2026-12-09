@@ -80,11 +80,11 @@ def test_price_span_is_none_without_prices():
 def test_og_title_comes_from_heading_not_from_seo_title():
     entry = {"h1": "Массаж на Самуи", "title": "Профессиональный массаж",
              "seo_title": "Массаж на Самуи — Neva Beauty"}
-    assert og_title(entry, SITE) == "Массаж на Самуи — Neva Beauty"
+    assert og_title(entry, SITE, LOCALE) == "Массаж на Самуи — Neva Beauty"
 
 
 def test_og_title_falls_back_to_title():
-    assert og_title({"title": "Массаж"}, SITE) == "Массаж — Neva Beauty"
+    assert og_title({"title": "Массаж"}, SITE, LOCALE) == "Массаж — Neva Beauty"
 
 
 def test_page_digest_ignores_asset_fingerprints():

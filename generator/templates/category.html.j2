@@ -4,8 +4,8 @@
 {% from "partials/picture.html.j2" import responsive_img %}
 {% block content %}
 <section class="section container section--lead">
-  <nav class="breadcrumbs breadcrumbs--lead" aria-label="Хлебные крошки">
-    <a href="{{ href('home') }}">Главная</a>
+  <nav class="breadcrumbs breadcrumbs--lead" aria-label="{{ t('nav.breadcrumbs_label') }}">
+    <a href="{{ href('home') }}">{{ t('nav.home') }}</a>
     <span class="breadcrumbs__sep" aria-hidden="true">/</span>
     <span aria-current="page">{{ cat.title }}</span>
   </nav>
@@ -13,22 +13,22 @@
       перед глазами, а ожидание reveal.js откладывало его отрисовку на 0,5 с
       (LCP 2056 → 1496 мс на телефоне, задача 141). Карточки ниже появляются как прежде. #}
   <div class="section-head">
-    <p class="eyebrow">Направление</p><h1>{{ cat.h1 | default(cat.title, true) }}</h1><p>{{ cat.intro }}</p>
+    <p class="eyebrow">{{ t('category.eyebrow') }}</p><h1>{{ cat.h1 | default(cat.title, true) }}</h1><p>{{ cat.intro }}</p>
     {# Кнопка в шапке раздела: до неё первая точка записи на странице лежала
        на 5.5 экрана, а из поиска сюда приходят не реже, чем на услугу. #}
     <p class="section-head__action">
-      <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_page', title=cat.title)) }}>Записаться</a>
+      <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_page', title=cat.title)) }}>{{ t('cta.book') }}</a>
     </p>
   </div>
-  <h2 class="visually-hidden">Услуги раздела «{{ cat.title }}»</h2>
+  <h2 class="visually-hidden">{{ t('category.services_heading', title=cat.title) }}</h2>
   <div class="related-grid" data-reveal-children>
     {% for slug in cat.services %}{% set r = services.get(slug) %}{% if r %}
     <a class="related-card card" href="{{ href(slug) }}">
-      <div class="related-card__media">{{ responsive_img(card_image(r.hero_image), 'related_card', r.image_alt | default(r.title ~ ' — ' ~ cat.title ~ ', ' ~ site.brand_full, true)) }}</div>
+      <div class="related-card__media">{{ responsive_img(card_image(r.hero_image), 'related_card', r.image_alt | default(t('category.card_alt', title=r.title, category=cat.title, brand=site.brand_full), true)) }}</div>
       <div class="related-card__body">
         <h3>{{ r.title }}</h3>
         {% if price_from(slug) %}<span class="related-card__price">{{ price_from(slug) }}</span>{% endif %}
-        <span class="related-card__more">Подробнее {{ icon('arrow-right') }}</span>
+        <span class="related-card__more">{{ t('cta.more') }} {{ icon('arrow-right') }}</span>
       </div>
     </a>
     {% endif %}{% endfor %}
@@ -37,7 +37,7 @@
 
 {% if cat.compare %}
 <section class="section container" id="sravnenie">
-  <div class="section-head" data-reveal><p class="eyebrow">Сравнение</p><h2>{{ cat.compare.title }}</h2></div>
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('category.compare_eyebrow') }}</p><h2>{{ cat.compare.title }}</h2></div>
   <div class="compare" data-reveal>
     {#- Роли ARIA дублируют родные намеренно: уже 768 px CSS складывает строки
         в блоки, и Safari без явных ролей перестаёт считать это таблицей.
@@ -45,7 +45,7 @@
     <table class="compare__table" role="table">
       <caption class="visually-hidden">{{ cat.compare.title }} — {{ cat.title }}, {{ site.brand_full }}</caption>
       <thead role="rowgroup">
-        <tr role="row"><th scope="col" role="columnheader">Метод</th>{% for col in cat.compare.columns %}<th scope="col" role="columnheader">{{ col }}</th>{% endfor %}</tr>
+        <tr role="row"><th scope="col" role="columnheader">{{ t('category.compare_method') }}</th>{% for col in cat.compare.columns %}<th scope="col" role="columnheader">{{ col }}</th>{% endfor %}</tr>
       </thead>
       <tbody role="rowgroup">
         {% for row in cat.compare.rows %}
@@ -57,26 +57,26 @@
       </tbody>
     </table>
   </div>
-  {{ cta_inline(site, 'Не уверены, какой метод ваш? Опишите задачу — подскажем.', cat.title) }}
+  {{ cta_inline(t('category.compare_cta'), cat.title) }}
 </section>
 {% endif %}
 
 {% if cat.faq %}
 <section class="section container" id="faq">
-  <div class="section-head" data-reveal><p class="eyebrow">Вопросы и ответы</p><h2>Частые вопросы — {{ cat.title }}</h2></div>
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('faq.eyebrow') }}</p><h2>{{ t('faq.title', title=cat.title) }}</h2></div>
   {{ faq_list(cat.faq) }}
 </section>
 {% endif %}
 
-{{ booking(site, cat.booking_title, 'Напишите, какая процедура раздела «' ~ cat.title ~ '» вам интересна, — подберём и метод, и время.', cat.title) }}
+{{ booking(site, cat.booking_title, t('category.booking_lead', title=cat.title), cat.title) }}
 
 {# Переход в соседний раздел: со страницы услуги назад ведут и крошки,
    и «Смотрите также», а с раздела в соседний — только через меню в шапке. #}
 {% set siblings = categories | rejectattr('slug', 'equalto', cat.slug) | list %}
 {% if siblings %}
 <section class="section container">
-  <div class="section-head" data-reveal><p class="eyebrow">Другие направления</p><h2>Что ещё делают в Neva Beauty кроме раздела «{{ cat.title }}»</h2></div>
-  <nav class="cat-links" aria-label="Другие направления">
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('category.others') }}</p><h2>{{ t('category.others_title', brand=site.brand, title=cat.title) }}</h2></div>
+  <nav class="cat-links" aria-label="{{ t('category.others') }}">
     {% for other in siblings %}
     <a class="cat-links__item" href="{{ other.href }}">{{ other.title }} {{ icon('arrow-right') }}</a>
     {% endfor %}

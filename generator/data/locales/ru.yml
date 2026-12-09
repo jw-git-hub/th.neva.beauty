@@ -10,13 +10,24 @@ url_prefix: ""
 ui:
   nav:
     home: "Главная"
+    main_label: "Основная навигация"
+    open_menu: "Открыть меню"
+    close_menu: "Закрыть меню"
+    drawer_label: "Мобильное меню"
+    breadcrumbs_label: "Хлебные крошки"
     # Подпись длинная: в мобильном меню и подвале она отличает витрину от раздела
     # «Косметология». Витрина больше не только про волосы: на ней солнцезащита
     # Ph. Hubby и уход для лица From The Factory (решение владельца 07.12.2026).
     shop_label: "Косметика"
     shop_title: "Косметика для дома"
+  cta:
+    book: "Записаться"
+    services: "Услуги"
+    more: "Подробнее"
+    to_home: "На главную"
   price:
     from: "от {price}"
+    promo: "Акция"
   # Текст, который гость отправляет в мессенджер кнопкой записи. Страница и товар
   # подставляются в {title} и {product}.
   contact:
@@ -24,3 +35,80 @@ ui:
     text_page: "Здравствуйте! Хочу записаться на: {title}"
     text_shop: "Здравствуйте! Хочу купить косметику"
     text_product: "Здравствуйте! Интересует {product}"
+  faq:
+    eyebrow: "Вопросы и ответы"
+    title: "Частые вопросы — {title}"
+  booking:
+    eyebrow: "Запись"
+  home:
+    services_eyebrow: "Услуги"
+    services_title: "Направления красоты"
+    services_lead: "Аппаратные и уходовые процедуры под ваши задачи."
+    services_cta: "Знаете, что хотите? Напишите — подберём время."
+    benefits_eyebrow: "Почему {brand}"
+    popular_eyebrow: "Популярное"
+    popular_title: "Частые процедуры"
+    popular_lead: "Цены указаны в тайских батах (฿)."
+    popular_cta: "Не нашли свою процедуру? Спросите — подскажем цену и время."
+    faq_title: "Коротко о {brand}"
+    booking_lead: "Напишите, какая процедура интересует, — ответим в мессенджере, назовём цену и предложим свободное время."
+  category:
+    eyebrow: "Направление"
+    services_heading: "Услуги раздела «{title}»"
+    card_alt: "{title} — {category}, {brand}"
+    compare_eyebrow: "Сравнение"
+    compare_method: "Метод"
+    compare_cta: "Не уверены, какой метод ваш? Опишите задачу — подскажем."
+    booking_lead: "Напишите, какая процедура раздела «{title}» вам интересна, — подберём и метод, и время."
+    others: "Другие направления"
+    others_title: "Что ещё делают в {brand} кроме раздела «{title}»"
+  service:
+    hero_alt: "{title} — {brand}"
+    overview_eyebrow: "В салоне"
+    benefits_eyebrow: "Преимущества"
+    price_eyebrow: "Стоимость"
+    facts:
+      duration: "Сколько длится"
+      included: "Что входит в цену"
+      sun: "Солнце и море"
+      course: "Интервал в курсе"
+      effect: "Когда виден результат"
+    price_tabs_label: "Разделы прайса — {title}"
+    price_section_default: "Цены"
+    col_service: "Услуга"
+    col_price: "Цена"
+    price_cta: "Цена подошла? Напишите — забронируем время."
+    booking_lead: "Напишите — уточним, подходит ли вам «{title}», и предложим свободное время."
+    related_eyebrow: "Дополните уход"
+    related_title: "Что выбирают вместе с услугой «{title}»"
+  shop:
+    eyebrow: "Витрина"
+    write: "Написать в WhatsApp"
+    brands_label: "Бренды на витрине"
+    brand_eyebrow: "Бренд"
+    ask: "Спросить о наличии"
+    ask_label: "Спросить о наличии: {product}"
+    steps_eyebrow: "Покупка"
+    services_eyebrow: "Процедуры"
+    services_label: "Услуги для волос"
+  footer:
+    services_title: "Услуги"
+    contacts_title: "Контакты"
+    updated: "Страница обновлена"
+    privacy: "Политика конфиденциальности"
+  locations:
+    title: "Наши салоны"
+    here: "вы здесь"
+  not_found:
+    title: "Страница не найдена"
+    text: "Возможно, ссылка устарела. Вернитесь на главную или выберите услугу в меню."
+    seo_title: "Страница не найдена — {brand}"
+    seo_desc: "Такой страницы нет. Загляните в услуги и цены салона {brand}."
+  privacy:
+    seo_title: "Политика конфиденциальности — {brand}"
+    seo_desc: "Сайт {brand} не собирает данные: форм нет, переписка остаётся в мессенджерах, счёт визитов обезличен."
+  og:
+    title: "{heading} — {brand}"
+    image_alt: "{title} — {brand}"
+  schema:
+    sections_name: "Направления салона {brand}"

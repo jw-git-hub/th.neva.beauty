@@ -5,7 +5,7 @@ from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import images, schema, taxonomy
 from contacts import contact_link, fill_contact_links, tracking_attrs
-from locales import load_locale
+from locales import LOCALES_DIR, load_locale
 from price_display import item_price_label, price_from, price_span, price_view, price_with_note
 from price_tokens import price_index, render_page_prices, render_prices
 from pricing import format_price, price_aggregate, price_values, service_offer_catalog
@@ -59,7 +59,8 @@ def load():
     return site, content, prices, products
 
 def env():
-    e = Environment(loader=FileSystemLoader(ROOT/"templates"),
+    # Второй каталог — тексты языка (locales/<код>/privacy.html.j2), которые подключает шаблон.
+    e = Environment(loader=FileSystemLoader([ROOT/"templates", LOCALES_DIR]),
                     autoescape=select_autoescape(["html","j2"]))
     e.filters["handle"] = social_handle
     e.filters["price"] = format_price
@@ -120,14 +121,14 @@ def og_image_path(slug):
     return path if (OUT / path.lstrip("/")).exists() else None
 
 
-def og_title(entry, site):
+def og_title(entry, site, locale):
     """Заголовок карточки ссылки в мессенджере — из h1, а не из title.
 
     Это разные задачи: title пишется под выдачу и несёт поисковый запрос,
     а карточку в WhatsApp читает человек, которому ссылку прислали. Заголовок
     страницы для него понятнее строки с перечислением ключей."""
     heading = entry.get("h1") or entry["title"]
-    return f"{heading} — {site['brand']}"
+    return locale.t("og.title", heading=heading, brand=site["brand"])
 
 
 def render_rich_text(text, contacts, place, routes, locale, prices_index=None):
@@ -413,12 +414,18 @@ def bind_routes(environment, routes, locale):
     environment.globals["x_default"] = routes.x_default
 
 
-def bind_contacts(environment, contacts, locale):
-    """Ссылки связи и тексты обращения в шаблонах: contact(канал, место, текст) собирает
-    атрибуты ссылки по адресам из site.yml, t(ключ) берёт строку из файла языка."""
+def bind_locale(environment, locale):
+    """Язык в шаблонах: t(ключ, **параметры) берёт строку интерфейса из файла языка,
+    locale даёт коды языка для разметки (html_lang, og_locale) и выбор текста политики."""
+    environment.globals["t"] = locale.t
+    environment.globals["locale"] = locale
+
+
+def bind_contacts(environment, contacts):
+    """Ссылки связи в шаблонах: contact(канал, место, текст) собирает атрибуты ссылки
+    по адресам из site.yml."""
     environment.globals["contact"] = lambda channel, place, message=None: contact_link(
         contacts, channel, place, message)
-    environment.globals["t"] = locale.t
 
 
 def main():
@@ -441,7 +448,8 @@ def main():
     routes = Routes([locale], taxonomy.page_ids(content), site["base_url"],
                     site["x_default_locale"], base_path)
     bind_routes(e, routes, locale)
-    bind_contacts(e, site["contacts"], locale)
+    bind_locale(e, locale)
+    bind_contacts(e, site["contacts"])
     taxonomy.enrich_categories(content, routes, locale)
     taxonomy.fill_related(content)
     site["nav"] = taxonomy.build_nav(content, routes, locale)
@@ -471,7 +479,7 @@ def main():
     # Список направлений: главная показывает пять разделов карточками, а в графе
     # этого не было — из разметки не следовало, что у салона вообще есть разделы.
     home_sections = schema.item_list_node(
-        f"Направления салона {site['brand_full']}",
+        locale.t("schema.sections_name", brand=site["brand_full"]),
         [{"name": cat["title"], "url": routes.url(locale, cat["page_id"])}
          for cat in content["categories"]],
         home_url)
@@ -490,7 +498,8 @@ def main():
             "schema_json": schema.render(site, home_nodes),
             "hero_image": "/assets/img/hero.webp",  # LCP-элемент → preload в base.html.j2
             "hero_stem": "hero", "hero_slot": "home_hero",
-            "og_image_alt": site["og_image"]["default_alt"]}
+            "og_image_alt": site["og_image"]["default_alt"],
+            "verification": locale.code == site["locales"][0]}
     write_page(OUT/routes.out_file(locale, HOME), routes.path(locale, HOME),
                render_html(e.get_template("home.html.j2"), locale.html_lang,
         site=site, page=page, home=content["home"], categories=content["categories"],
@@ -536,12 +545,13 @@ def main():
                                              prices_index)
             nodes.append(schema.faq_node(svc["faq"], url))
         page = {"id": slug, "url": routes.path(locale, slug), "seo_title": svc["seo_title"], "seo_desc": svc["seo_desc"],
-                "og_title": svc.get("og_title") or og_title(svc, site),
+                "og_title": svc.get("og_title") or og_title(svc, site, locale),
                 "schema_json": schema.render(site, nodes),
                 "hero_image": f"/assets/img/{svc['hero_image']}.webp",  # LCP → preload
                 "hero_stem": svc["hero_image"], "hero_slot": "service_hero",
                 "og_image": og_image_path(slug),
-                "og_image_alt": svc.get("image_alt") or f"{svc['title']} — {site['brand_full']}"}
+                "og_image_alt": svc.get("image_alt") or locale.t(
+                    "og.image_alt", title=svc["title"], brand=site["brand_full"])}
         write_page(OUT/routes.out_file(locale, slug), routes.path(locale, slug), render_html(tpl, locale.html_lang,
             site=site, page=page, svc=svc, slug=slug, category=cat,
             sections=price_view(sections), services=content["services"]),
@@ -574,10 +584,11 @@ def main():
                                              prices_index)
             nodes.append(schema.faq_node(cat["faq"], url))
         page = {"id": cat["page_id"], "url": cat["url"], "seo_title": cat["seo_title"], "seo_desc": cat["seo_desc"],
-                "og_title": cat.get("og_title") or og_title(cat, site),
+                "og_title": cat.get("og_title") or og_title(cat, site, locale),
                 "schema_json": schema.render(site, nodes),
                 "og_image": og_image_path(cat["slug"]),
-                "og_image_alt": cat.get("image_alt") or f"{cat['title']} — {site['brand_full']}"}
+                "og_image_alt": cat.get("image_alt") or locale.t(
+                    "og.image_alt", title=cat["title"], brand=site["brand_full"])}
         write_page(OUT/routes.out_file(locale, cat["page_id"]), cat["url"], render_html(cat_tpl, locale.html_lang,
             site=site, page=page, cat=cat, services=content["services"],
             categories=content["categories"]),
@@ -602,12 +613,13 @@ def main():
     ]
     shop_og = og_image_path(SHOP)
     page = {"id": SHOP, "url": routes.path(locale, SHOP), "seo_title": shop["seo_title"], "seo_desc": shop["seo_desc"],
-            "og_title": og_title(shop, site),
+            "og_title": og_title(shop, site, locale),
             "schema_json": schema.render(site, nodes),
             "og_image": shop_og,
             # Подпись только к своей карточке: без неё в разметку уходит общая
             # обложка, и описывать её должен её собственный alt из site.yml.
-            "og_image_alt": f"{shop['h1']} — {site['brand_full']}" if shop_og else None}
+            "og_image_alt": locale.t("og.image_alt", title=shop["h1"], brand=site["brand_full"])
+            if shop_og else None}
     write_page(OUT/routes.out_file(locale, SHOP), routes.path(locale, SHOP),
                render_html(e.get_template("products.html.j2"), locale.html_lang,
                    site=site, page=page, page_data=shop, brands=products["brands"],
@@ -615,15 +627,13 @@ def main():
                              for slug in shop["services"]]),
                journal, history, today)
     # privacy (служебная — не индексируем; seo_desc нужен для превью ссылки в мессенджере)
-    page = {"id": PRIVACY, "url": routes.path(locale, PRIVACY), "seo_title": f"Политика конфиденциальности — {site['brand']}",
-            "seo_desc": f"Сайт {site['brand_full']} не собирает данные: форм нет, "
-                        "переписка остаётся в мессенджерах, счёт визитов обезличен.",
+    page = {"id": PRIVACY, "url": routes.path(locale, PRIVACY), "seo_title": locale.t("privacy.seo_title", brand=site["brand"]),
+            "seo_desc": locale.t("privacy.seo_desc", brand=site["brand_full"]),
             "schema_json": base_schema, "noindex": True}
     write(OUT/routes.out_file(locale, PRIVACY), render_html(e.get_template("privacy.html.j2"), locale.html_lang, site=site, page=page))
     # 404 (служебная — не индексируем)
-    page = {"id": NOT_FOUND, "url": routes.path(locale, NOT_FOUND), "seo_title": f"Страница не найдена — {site['brand']}",
-            "seo_desc": "Такой страницы нет. Загляните в услуги и цены "
-                        f"салона {site['brand_full']}.",
+    page = {"id": NOT_FOUND, "url": routes.path(locale, NOT_FOUND), "seo_title": locale.t("not_found.seo_title", brand=site["brand"]),
+            "seo_desc": locale.t("not_found.seo_desc", brand=site["brand_full"]),
             "schema_json": base_schema, "noindex": True}
     write(OUT/routes.out_file(locale, NOT_FOUND), render_html(e.get_template("404.html.j2"), locale.html_lang, site=site, page=page))
     # sitemap (собирается после страниц: дата берётся из отпечатка готового HTML)

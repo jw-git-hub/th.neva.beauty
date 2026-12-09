@@ -5,7 +5,7 @@
        кнопка переключателя салонов, а кнопка не может стоять внутри ссылки.
        В подвале и дровере город ничего не открывает, там остаётся brand_mark. #}
     {{ loc_switch(site, 'plumeria') }}
-    <nav class="nav" aria-label="Основная навигация">
+    <nav class="nav" aria-label="{{ t('nav.main_label') }}">
       {% for item in site.nav %}
         {% if item.children %}
         <div class="nav__group">
@@ -22,7 +22,7 @@
     </nav>
     {# Кнопка только на десктопе — как на vn.neva.beauty: до 1024 px в шапке
        остаются логотип и бургер, запись идёт из первого экрана и из дровера. #}
-    <a class="btn btn--primary site-header__cta" {{ contact('whatsapp', 'header', t('contact.text_generic')) }}>Записаться</a>
-    <button class="burger" data-drawer-open aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="btn btn--primary site-header__cta" {{ contact('whatsapp', 'header', t('contact.text_generic')) }}>{{ t('cta.book') }}</a>
+    <button class="burger" data-drawer-open aria-label="{{ t('nav.open_menu') }}" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>

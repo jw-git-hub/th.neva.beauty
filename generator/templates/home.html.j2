@@ -5,12 +5,13 @@
 {% from "partials/picture.html.j2" import responsive_img %}
 {# Подтверждение прав в Search Console и Вебмастере. Только на главной:
    обе панели читают корень сайта, на остальных страницах тег бесполезен.
-   Значения — в site.yml, там же причина, почему способ мета-тег, а не DNS. #}
+   Значения — в site.yml, там же причина, почему способ мета-тег, а не DNS.
+   Теги ставит только главная основного языка: сборка выставляет page.verification. #}
 {% block extra_head %}
-{%- if site.verification.google %}
+{%- if page.verification and site.verification.google %}
   <meta name="google-site-verification" content="{{ site.verification.google }}">
 {%- endif %}
-{%- if site.verification.yandex %}
+{%- if page.verification and site.verification.yandex %}
   <meta name="yandex-verification" content="{{ site.verification.yandex }}">
 {%- endif %}{% endblock %}
 {% block content %}
@@ -21,8 +22,8 @@
       <h1 class="hero__title">{% for line in home.hero_title_lines %}<span>{{ line }}</span>{{ " " }}{% endfor %}</h1>
       <p class="hero__sub">{{ home.hero_sub }}</p>
       <div class="hero__actions">
-        <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_generic')) }}>Записаться</a>
-        <a class="btn btn--ghost" href="#services">Услуги</a>
+        <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_generic')) }}>{{ t('cta.book') }}</a>
+        <a class="btn btn--ghost" href="#services">{{ t('cta.services') }}</a>
       </div>
     </div>
     <div class="hero__media">
@@ -35,21 +36,21 @@
 {{ contact_strip(site) }}
 
 <section class="section container" id="services">
-  <div class="section-head" data-reveal><p class="eyebrow">Услуги</p><h2>Направления красоты</h2><p>Аппаратные и уходовые процедуры под ваши задачи.</p></div>
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('home.services_eyebrow') }}</p><h2>{{ t('home.services_title') }}</h2><p>{{ t('home.services_lead') }}</p></div>
   <div class="cat-grid" data-reveal-children>
     {% for c in categories %}
     <a class="cat-card card" href="{{ c.href }}">
       <div class="cat-card__media">{{ responsive_img(c.image, 'category_cover', c.image_alt | default(c.title, true)) }}</div>
-      <div class="cat-card__body"><h3>{{ c.title }}</h3><span class="cat-card__more">Подробнее {{ icon('arrow-right') }}</span></div>
+      <div class="cat-card__body"><h3>{{ c.title }}</h3><span class="cat-card__more">{{ t('cta.more') }} {{ icon('arrow-right') }}</span></div>
     </a>
     {% endfor %}
   </div>
-  {{ cta_inline(site, 'Знаете, что хотите? Напишите — подберём время.', wide=true) }}
+  {{ cta_inline(t('home.services_cta'), wide=true) }}
 </section>
 
 <section class="section benefits-section">
   <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">Почему {{ site.brand }}</p><h2>{{ home.benefits_title }}</h2></div>
+    <div class="section-head" data-reveal><p class="eyebrow">{{ t('home.benefits_eyebrow', brand=site.brand) }}</p><h2>{{ home.benefits_title }}</h2></div>
     <div class="benefits-grid" data-reveal-children>
       {% for b in home.benefits %}
       <div class="benefit"><span class="benefit__icon">{{ icon(b.icon) }}</span><h3>{{ b.title }}</h3><p>{{ b.text }}</p></div>
@@ -59,7 +60,7 @@
 </section>
 
 <section class="section container">
-  <div class="section-head" data-reveal><p class="eyebrow">Популярное</p><h2>Частые процедуры</h2><p>Цены {{ site.business.currency_note | lower }}</p></div>
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('home.popular_eyebrow') }}</p><h2>{{ t('home.popular_title') }}</h2><p>{{ t('home.popular_lead') }}</p></div>
   <div class="popular-grid" data-reveal-children>
     {% for p in home.popular %}
     <a class="popular-card card" href="{{ href(p.slug) }}">
@@ -71,17 +72,17 @@
     </a>
     {% endfor %}
   </div>
-  {{ cta_inline(site, 'Не нашли свою процедуру? Спросите — подскажем цену и время.', wide=true) }}
+  {{ cta_inline(t('home.popular_cta'), wide=true) }}
 </section>
 
 <section class="section container" id="faq">
   <div class="section-head" data-reveal>
-    <p class="eyebrow">Вопросы и ответы</p>
-    <h2>Коротко о {{ site.brand }}</h2>
+    <p class="eyebrow">{{ t('faq.eyebrow') }}</p>
+    <h2>{{ t('home.faq_title', brand=site.brand) }}</h2>
     <p>{{ home.about_lead }}</p>
   </div>
   {{ faq_list(home.faq) }}
 </section>
 
-{{ booking(site, home.booking_title, 'Напишите, какая процедура интересует, — ответим в мессенджере, назовём цену и предложим свободное время.') }}
+{{ booking(site, home.booking_title, t('home.booking_lead')) }}
 {% endblock %}

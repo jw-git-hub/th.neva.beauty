@@ -12,23 +12,23 @@
 {% from "partials/picture.html.j2" import responsive_img %}
 {% block content %}
 <section class="section container section--lead section--lead-bare">
-  <nav class="breadcrumbs breadcrumbs--lead" aria-label="Хлебные крошки">
-    <a href="{{ href('home') }}">Главная</a>
+  <nav class="breadcrumbs breadcrumbs--lead" aria-label="{{ t('nav.breadcrumbs_label') }}">
+    <a href="{{ href('home') }}">{{ t('nav.home') }}</a>
     <span class="breadcrumbs__sep" aria-hidden="true">/</span>
-    <span aria-current="page">Косметика</span>
+    <span aria-current="page">{{ t('nav.shop_label') }}</span>
   </nav>
   {#- Первый экран без появления — так же, как у разделов (category.html.j2). #}
   <div class="section-head">
-    <p class="eyebrow">Витрина</p><h1>{{ page_data.h1 }}</h1><p>{{ page_data.intro }}</p>
+    <p class="eyebrow">{{ t('shop.eyebrow') }}</p><h1>{{ page_data.h1 }}</h1><p>{{ page_data.intro }}</p>
     <p class="section-head__action">
-      <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_shop')) }}>Написать в WhatsApp</a>
+      <a class="btn btn--primary" {{ contact('whatsapp', 'hero', t('contact.text_shop')) }}>{{ t('shop.write') }}</a>
     </p>
   </div>
   {#- Заголовок обещает несколько брендов, а до второго на телефоне 7,5 тысячи
       пикселей прокрутки мимо десяти карточек Davines. Якоря у секций были с самого начала,
       ссылок на них не было ни одной. Список берётся из тех же brands, что и сами
       секции: появится третий бренд — появится и пункт. #}
-  <nav class="cat-links" aria-label="Бренды на витрине">
+  <nav class="cat-links" aria-label="{{ t('shop.brands_label') }}">
     {% for brand in brands %}<a class="cat-links__item" href="#{{ brand.slug }}">{{ brand.name }}</a>{% endfor %}
   </nav>
 </section>
@@ -36,7 +36,7 @@
 {% for brand in brands %}
 <section class="section container" id="{{ brand.slug }}">
   <div class="section-head" data-reveal>
-    <p class="eyebrow">Бренд</p><h2>{{ brand.heading }}</h2><p>{{ brand.lead }}</p>
+    <p class="eyebrow">{{ t('shop.brand_eyebrow') }}</p><h2>{{ brand.heading }}</h2><p>{{ brand.lead }}</p>
   </div>
   <div class="product-grid" data-reveal-children>
     {% for item in brand.products %}
@@ -57,7 +57,7 @@
           {#- Подпись у всех ссылок одна, и списком ссылок страницы
               она читается как столбец одинаковых пунктов. aria-label
               называет товар — экранный диктор произносит, о чём спрашивают. #}
-          <a class="product-card__more" {{ contact('whatsapp', 'product', t('contact.text_product', product=product)) }} aria-label="Спросить о наличии: {{ product }}">Спросить о наличии {{ icon('arrow-right') }}</a>
+          <a class="product-card__more" {{ contact('whatsapp', 'product', t('contact.text_product', product=product)) }} aria-label="{{ t('shop.ask_label', product=product) }}">{{ t('shop.ask') }} {{ icon('arrow-right') }}</a>
         </p>
       </div>
     </div>
@@ -69,7 +69,7 @@
 {# Шаги вместо корзины: страница обязана объяснить, что происходит после клика. #}
 <section class="section benefits-section" id="kak-kupit">
   <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">Покупка</p><h2>{{ page_data.steps_title }}</h2></div>
+    <div class="section-head" data-reveal><p class="eyebrow">{{ t('shop.steps_eyebrow') }}</p><h2>{{ page_data.steps_title }}</h2></div>
     <div class="steps-grid" data-reveal-children>
       {% for step in page_data.steps %}
       <div class="benefit"><span class="benefit__icon">{{ icon(step.icon) }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></div>
@@ -80,8 +80,8 @@
 
 {% if services %}
 <section class="section container">
-  <div class="section-head" data-reveal><p class="eyebrow">Процедуры</p><h2>{{ page_data.services_title }}</h2></div>
-  <nav class="cat-links" aria-label="Услуги для волос">
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('shop.services_eyebrow') }}</p><h2>{{ page_data.services_title }}</h2></div>
+  <nav class="cat-links" aria-label="{{ t('shop.services_label') }}">
     {% for svc in services %}
     <a class="cat-links__item" href="{{ href(svc.slug) }}">{{ svc.title }} {{ icon('arrow-right') }}</a>
     {% endfor %}
@@ -91,7 +91,7 @@
 
 {% if page_data.faq %}
 <section class="section container" id="faq">
-  <div class="section-head" data-reveal><p class="eyebrow">Вопросы и ответы</p><h2>{{ page_data.faq_title }}</h2></div>
+  <div class="section-head" data-reveal><p class="eyebrow">{{ t('faq.eyebrow') }}</p><h2>{{ page_data.faq_title }}</h2></div>
   {{ faq_list(page_data.faq) }}
 </section>
 {% endif %}

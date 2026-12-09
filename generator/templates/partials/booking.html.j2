@@ -19,7 +19,7 @@
 {%- set message = t('contact.text_page', title=subject) if subject else t('contact.text_generic') %}
 <section class="section">
   <div class="container booking">
-    <div class="section-head" data-reveal><p class="eyebrow">{{ eyebrow | default('Запись', true) }}</p><h2>{{ title }}</h2><p>{{ lead }}</p></div>
+    <div class="section-head" data-reveal><p class="eyebrow">{{ eyebrow | default(t('booking.eyebrow'), true) }}</p><h2>{{ title }}</h2><p>{{ lead }}</p></div>
     <div class="booking__actions">
       <a class="btn btn--primary" {{ contact('whatsapp', 'booking', message) }}>{{ icon('message-circle') }} WhatsApp</a>
       <a class="btn btn--ghost" {{ contact('telegram', 'booking') }}>{{ icon('send') }} Telegram</a>
@@ -39,10 +39,10 @@
    Без него ближайшая кнопка записи лежит через два экрана вниз.
    `wide` — когда сверху лежит блок во всю ширину контейнера (сетки главной):
    плашка должна совпадать с ним по краям, иначе выглядит съехавшей. #}
-{% macro cta_inline(site, text, subject=None, wide=false) %}
+{% macro cta_inline(text, subject=None, wide=false) %}
 {%- set message = t('contact.text_page', title=subject) if subject else t('contact.text_generic') %}
 <p class="cta-inline{{ ' cta-inline--wide' if wide }}">
   <span class="cta-inline__text">{{ text }}</span>
-  <a class="btn btn--primary" {{ contact('whatsapp', 'inline', message) }}>{{ icon('message-circle') }} Записаться</a>
+  <a class="btn btn--primary" {{ contact('whatsapp', 'inline', message) }}>{{ icon('message-circle') }} {{ t('cta.book') }}</a>
 </p>
 {% endmacro %}
