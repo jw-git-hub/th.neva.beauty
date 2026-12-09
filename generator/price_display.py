@@ -4,8 +4,10 @@
 слова вокруг цены берутся из языка (Locale.format_from), поэтому модуль не знает,
 как «от» звучит на конкретном языке.
 """
-from pricing import (FROM_MARK, NBSP, PRICE_TEXT_KEY, format_price, is_from_price, item_offer, offer_bounds,
-                     open_ended, price_catalog, price_name_parts, price_offer)
+from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, catalog_bounds, catalog_offers,
+                     format_price, is_from_price, item_offer, offer_bounds, open_ended,
+                     price_name_parts, price_offer)
+from typography import NBSP
 
 
 def shown_price(item, locale):
@@ -47,8 +49,7 @@ def price_from(sections, currency_sign, locale):
     и название: выбирая между тремя видами эпиляции, клиент вынужден открыть
     каждую страницу, чтобы увидеть цену. Берём ту же нижнюю границу, что уходит
     в AggregateOffer, — расхождение с прайсом невозможно."""
-    bounds = [offer_bounds(item["offer"])
-              for section in price_catalog(sections) for item in section["items"]]
+    bounds = catalog_bounds(sections)
     if not bounds:
         return None
     lowest = format_price(str(min(low for low, _ in bounds)))
@@ -65,9 +66,7 @@ def price_span(sections_list, currency_sign, locale):
     нет, и закрытый диапазон её выдумает. Такой прайс сворачивается в «от … ฿»:
     у Tokio Inkarami все три длины стоят «от», и «3000–6000 ฿» обещало потолок,
     которого салон не называл."""
-    offers = [item["offer"]
-              for sections in sections_list
-              for section in price_catalog(sections) for item in section["items"]]
+    offers = [offer for sections in sections_list for offer in catalog_offers(sections)]
     if not offers:
         return None
     bounds = [offer_bounds(offer) for offer in offers]
@@ -96,7 +95,7 @@ def pricier_variant(sections, name):
     if not base:
         return False
     ceiling = offer_bounds(base)[1]
-    prefix = name + " - "
+    prefix = name + NAME_QUALIFIER_SEP
     return any(offer_bounds(offer)[0] > ceiling
                for section in sections for item in section["items"]
                if item["name"].startswith(prefix) and (offer := item_offer(item)))

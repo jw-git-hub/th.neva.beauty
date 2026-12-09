@@ -14,7 +14,7 @@ from typing import Optional
 
 from typography_rules import RULES_BY_LANGUAGE
 
-NBSP = " "
+NBSP = "\u00a0"
 
 # Элементы, чьё содержимое не текст для чтения: служебная часть документа, код,
 # иконки. <time> здесь из-за сборки: в нём стоит заглушка даты, которую подменяют
@@ -78,14 +78,6 @@ def _glue_with(patterns, text):
     if patterns.before_particle:
         text = patterns.before_particle.sub(NBSP, text)
     return text
-
-
-def glue_text(text, lang):
-    """Текст, в котором обычный пробел заменён неразрывным в четырёх положениях:
-    после короткого слова, перед тире, между числом и словом, перед частицей.
-    Слова берутся из правил языка lang; языка без правил — текст как есть."""
-    patterns = _patterns_for(lang)
-    return _glue_with(patterns, text) if patterns else text
 
 
 def _opens_inline(tag):

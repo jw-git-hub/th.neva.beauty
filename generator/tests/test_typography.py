@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pytest
 
 import typography
-from typography import NBSP, glue_text, typograph_html
+from typography import NBSP, typograph_html
 from typography_rules import RULES_BY_LANGUAGE, LanguageRules
 
 RUSSIAN = "ru"
@@ -19,42 +19,47 @@ ENGLISH = "en"
 WITHOUT_SHORT_WORDS = "xx"
 
 
+def glued(text, language):
+    """Текст абзаца после типографа: так склеивает страницу сборка."""
+    return typograph_html(f"<p>{text}</p>", language)[len("<p>"):-len("</p>")]
+
+
 def test_short_word_holds_the_next_one():
-    assert glue_text("Запись в салон", RUSSIAN) == f"Запись в{NBSP}салон"
+    assert glued("Запись в салон", RUSSIAN) == f"Запись в{NBSP}салон"
 
 
 def test_short_words_in_a_row_are_all_glued():
-    assert glue_text("и в салоне, и на дому", RUSSIAN) == f"и{NBSP}в{NBSP}салоне, и{NBSP}на{NBSP}дому"
+    assert glued("и в салоне, и на дому", RUSSIAN) == f"и{NBSP}в{NBSP}салоне, и{NBSP}на{NBSP}дому"
 
 
 def test_capital_letter_at_sentence_start_counts():
-    assert glue_text("У нас. С поправкой", RUSSIAN) == f"У{NBSP}нас. С{NBSP}поправкой"
+    assert glued("У нас. С поправкой", RUSSIAN) == f"У{NBSP}нас. С{NBSP}поправкой"
 
 
 def test_part_of_a_longer_word_is_left_alone():
     """«то» в «что-то» и «на» в «она» — не предлоги."""
-    assert glue_text("что-то она знает", RUSSIAN) == "что-то она знает"
+    assert glued("что-то она знает", RUSSIAN) == "что-то она знает"
 
 
 def test_dash_stays_with_the_previous_word():
-    assert glue_text("Neva Beauty — Koh Samui", RUSSIAN) == f"Neva Beauty{NBSP}— Koh Samui"
+    assert glued("Neva Beauty — Koh Samui", RUSSIAN) == f"Neva Beauty{NBSP}— Koh Samui"
 
 
 def test_number_stays_with_its_word():
-    assert glue_text("курс 10 процедур, 250 ml", RUSSIAN) == f"курс 10{NBSP}процедур, 250{NBSP}ml"
+    assert glued("курс 10 процедур, 250 ml", RUSSIAN) == f"курс 10{NBSP}процедур, 250{NBSP}ml"
 
 
 def test_number_is_not_glued_to_another_number():
-    assert glue_text("с 2025 2026", RUSSIAN) == f"с{NBSP}2025 2026"
+    assert glued("с 2025 2026", RUSSIAN) == f"с{NBSP}2025 2026"
 
 
 def test_particle_stays_with_the_word_before_it():
-    assert glue_text("тот же состав, если бы", RUSSIAN) == f"тот{NBSP}же состав, если{NBSP}бы"
+    assert glued("тот же состав, если бы", RUSSIAN) == f"тот{NBSP}же состав, если{NBSP}бы"
 
 
 def test_result_is_stable_on_second_pass():
-    once = glue_text("и в то же время — 2 часа", RUSSIAN)
-    assert glue_text(once, RUSSIAN) == once
+    once = glued("и в то же время — 2 часа", RUSSIAN)
+    assert glued(once, RUSSIAN) == once
 
 
 def test_attributes_keep_plain_spaces():
@@ -98,12 +103,12 @@ def test_short_word_before_a_block_tag_is_not_glued():
 
 
 def test_english_short_words_glue():
-    assert glue_text("a day to relax in Samui", ENGLISH) == (
+    assert glued("a day to relax in Samui", ENGLISH) == (
         f"a{NBSP}day to{NBSP}relax in{NBSP}Samui")
 
 
 def test_russian_prepositions_are_not_glued_in_english():
-    assert glue_text("Запись в салон", ENGLISH) == "Запись в салон"
+    assert glued("Запись в салон", ENGLISH) == "Запись в салон"
 
 
 def test_unknown_language_unchanged():
@@ -114,7 +119,7 @@ def test_unknown_language_unchanged():
 def test_empty_particles_do_not_glue_spaces():
     """Пустой список частиц не строит правило: пустая альтернатива склеила бы пробелы
     перед знаками препинания, сущностями и любым тегом."""
-    assert glue_text("one (two) three", ENGLISH) == "one (two) three"
+    assert glued("one (two) three", ENGLISH) == "one (two) three"
     html = "<p>Book <b>now</b></p>"
     assert typograph_html(html, ENGLISH) == html
 
@@ -130,7 +135,7 @@ def language_without_short_words(monkeypatch):
 def test_empty_short_words_do_not_glue_spaces(language_without_short_words):
     """Пустой список коротких слов не строит правило: пустая альтернатива склеила бы
     пробел после любого знака препинания. Остальные правила языка работают."""
-    assert glue_text("Да, нет ли — так", language_without_short_words) == (
+    assert glued("Да, нет ли — так", language_without_short_words) == (
         f"Да, нет{NBSP}ли{NBSP}— так")
     html = "<p>Да, <b>нет</b> &amp; так</p>"
     assert typograph_html(html, language_without_short_words) == html

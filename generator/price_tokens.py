@@ -6,6 +6,7 @@
 import re
 
 from price_display import paired_items, shown_price
+from typography import NBSP
 
 # Цена позиции прайса прямо в тексте: {price:слаг-услуги:Точное название позиции}.
 # Цифры в content.yml не дублируются — их подставляет сборка из prices.json,
@@ -68,7 +69,7 @@ def render_prices(text, index):
                            "или подписью: {price:слаг:Название|Уточнение}")
         # Пробелы внутри цены — неразрывные: в потоке текста «2000 ฿» иначе
         # разрывается переносом строки и знак бата уезжает на следующую строку.
-        return index[key].replace(" ", " ")
+        return index[key].replace(" ", NBSP)
     return _PRICE_TOKEN_RE.sub(replace, text)
 
 

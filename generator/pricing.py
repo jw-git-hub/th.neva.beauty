@@ -8,6 +8,7 @@
 import re
 
 import schema
+from typography import NBSP
 
 # Формат prices.json: «от» — нижняя граница, «+» — доплата к другой процедуре,
 # «/» — тариф за единицу времени. Это язык данных заказчика, он не меняется
@@ -18,6 +19,11 @@ PER_UNIT_MARK = "/"
 # Ключ позиции с переводом цены-слова: только для показа (price_display.shown_price),
 # вычисления читают price — строку мастера.
 PRICE_TEXT_KEY = "price_text"
+# Название позиции: «Услуга - уточнение» (модификатор приклеен дефисом), а метка
+# «Акция» в начале названия делает уточнением саму услугу. Русский ui.price.promo
+# обязан совпадать с PROMO_PREFIX, иначе акционные строки не опознаются.
+NAME_QUALIFIER_SEP = " - "
+PROMO_PREFIX = "Акция"
 
 # Число цены: первая цифра и дальше цифры с разделителями разрядов (обычный
 # и неразрывный — оба входят в \s). «1 600 000» — одно число, «600 -1200» — два.
@@ -26,10 +32,11 @@ _PRICE_NUMBER_RE = re.compile(r"\d[\d\s]*")
 _FROM_PRICE_RE = re.compile(rf"{FROM_MARK}\s*\d", re.IGNORECASE)
 
 
-# --- подача прайса ---------------------------------------------------------
+# --- подача прайса: типографика цены и разбор названия -----------------------
 # Цены и названия хранятся в prices.json ровно как на старом сайте — это
-# источник истины и предмет парити-теста. Всё ниже меняет только подачу
-# на странице: типографику и разбор названия. Значения не трогаются.
+# источник истины и предмет парити-теста. Всё до price_name_parts включительно
+# меняет только подачу на странице: типографику и разбор названия. Значения
+# не трогаются.
 
 # Диапазон в выгрузке записан тремя способами: «600 -1200», «500-1000»,
 # «300–500». Для клиента это одна форма, и выглядеть она должна одинаково.
@@ -38,7 +45,6 @@ _DIGIT_GROUP_RE = re.compile(r"\d+")
 # С какой разрядности сумма получает разделитель: четырёхзначные в русской
 # типографике пишут слитно, у пятизначных без пробела теряется порядок.
 GROUPED_FROM_DIGITS = 5
-NBSP = " "
 
 
 def _group_digits(match):
@@ -56,10 +62,6 @@ def format_price(price):
     return _DIGIT_GROUP_RE.sub(_group_digits, _PRICE_RANGE_RE.sub(r"\1–\2", price.strip()))
 
 
-NAME_QUALIFIER_SEP = " - "
-PROMO_PREFIX = "Акция"
-
-
 def price_name_parts(name, promo_prefix=PROMO_PREFIX):
     """Название позиции как «услуга + уточнение цены».
 
@@ -75,6 +77,10 @@ def price_name_parts(name, promo_prefix=PROMO_PREFIX):
     if head == promo_prefix:
         return {"name": tail, "note": "", "promo": True}
     return {"name": head, "note": tail, "promo": False}
+
+
+# --- разбор цены: самостоятельные цены, предложения, границы ----------------
+# Вычисления идут по строке мастера, на показ они не влияют.
 
 
 def price_values(price):
@@ -155,14 +161,23 @@ def offer_bounds(offer):
     return offer["min"], offer.get("max", offer["min"])
 
 
+def catalog_offers(sections):
+    """Предложения всех позиций каталога прайса — те же, что уходят в OfferCatalog."""
+    return [item["offer"] for section in price_catalog(sections) for item in section["items"]]
+
+
+def catalog_bounds(sections):
+    """Нижняя и верхняя границы цены каждой позиции каталога: [(низ, верх), …]."""
+    return [offer_bounds(offer) for offer in catalog_offers(sections)]
+
+
 def price_aggregate(sections, currency):
     """Диапазон цен услуги (min/max/кол-во позиций) для AggregateOffer.
 
     Считается из того же каталога, что и попозиционная разметка, поэтому
     диапазон не может разойтись с ценами конкретных услуг. Возвращает None,
     если самостоятельных цен нет (числа не выдумываем, берём ровно из прайса)."""
-    bounds = [offer_bounds(item["offer"])
-              for section in price_catalog(sections) for item in section["items"]]
+    bounds = catalog_bounds(sections)
     if not bounds:
         return None
     values = [value for pair in bounds for value in pair]

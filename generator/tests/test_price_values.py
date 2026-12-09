@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest
 
-from pricing import is_from_price, price_aggregate, price_values
+from pricing import catalog_bounds, is_from_price, price_aggregate, price_values
 
 
 def test_simple_price():
@@ -88,3 +88,13 @@ def test_word_starting_with_ot_is_not_from_price(price):
     """«отдельно» начинается с тех же букв, но открытой ценой не является: без границы
     показ напечатал бы «от дельно»."""
     assert not is_from_price(price)
+
+
+def test_catalog_bounds_cover_only_standalone_prices():
+    sections = [{"section": "Цены", "items": [
+        {"name": "Стрижка", "desc": "", "price": "2000 ฿"},
+        {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"},
+        {"name": "Диапазон", "desc": "", "price": "500-1000 ฿"},
+        {"name": "Игла", "desc": "", "price": "+100 ฿"},
+        {"name": "Минута", "desc": "", "price": "35 ฿/минута"}]}]
+    assert catalog_bounds(sections) == [(2000, 2000), (4000, 4000), (500, 1000)]
