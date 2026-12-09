@@ -11,12 +11,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build
 from locales import (Locale, load_locale, localized_site, merge_overrides, parse_locale,
                      site_problems, site_strings, ui_problems)
+from tests.pseudo_translation import ENGLISH_MONTHS
 
-NBSP = "\xa0"  # неразрывный пробел, как в build.py
+NBSP = "\xa0"  # неразрывный пробел, как в typography.py
 UNSAFE_CHARS = "&<>\"'"
 MINIMAL_LOCALE_YAML = (
     "code: {code}\nhtml_lang: ru\nog_locale: ru_RU\nurl_prefix: \"\"\n"
     "months: [a, b, c, d, e, f, g, h, i, j, k, l]\nplural_rule: east_slavic\nui: {{}}\n")
+
+
+RAW = {"code": "en", "html_lang": "en", "og_locale": "en_GB", "url_prefix": "/en",
+       "months": ENGLISH_MONTHS, "plural_rule": "english", "ui": {}}
 
 
 def make_locale(ui):
@@ -28,8 +33,8 @@ def test_t_unknown_key_raises():
         load_locale("ru").t("nav.nope")
 
 
-def test_t_missing_param_raises():
-    with pytest.raises(KeyError):
+def test_t_missing_param_names_the_file_and_the_key():
+    with pytest.raises(KeyError, match=r"locales/xx\.yml ui price\.from.*price"):
         make_locale({"price.from": "от {price}"}).t("price.from")
 
 
@@ -46,6 +51,71 @@ def test_load_locale_without_months_raises(tmp_path):
         encoding="utf-8")
     with pytest.raises(ValueError, match="months"):
         load_locale("xx", tmp_path)
+
+
+def parse_with(**changes):
+    return parse_locale({**RAW, **changes}, "en.yml")
+
+
+@pytest.mark.parametrize("content", [None, ["code: en"], "code: en"])
+def test_parse_locale_content_must_be_a_mapping(content):
+    with pytest.raises(ValueError, match="^en.yml: содержимое файла должно быть словарём"):
+        parse_locale(content, "en.yml")
+
+
+def test_load_locale_empty_file_names_the_file(tmp_path):
+    (tmp_path / "en.yml").write_text("", encoding="utf-8")
+    with pytest.raises(ValueError, match="^en.yml: содержимое файла должно быть словарём"):
+        load_locale("en", tmp_path)
+
+
+@pytest.mark.parametrize("ui", [None, [], "Home", ["nav"]])
+def test_parse_locale_ui_must_be_a_mapping(ui):
+    with pytest.raises(ValueError, match="^en.yml: ui должен быть словарём"):
+        parse_with(ui=ui)
+
+
+@pytest.mark.parametrize("name", ["site", "slugs"])
+@pytest.mark.parametrize("value", [["tagline"], "Salon", 5])
+def test_parse_locale_site_and_slugs_must_be_mapping_or_empty(name, value):
+    with pytest.raises(ValueError, match=f"^en.yml: {name} должен быть словарём"):
+        parse_with(**{name: value})
+
+
+@pytest.mark.parametrize("name", ["site", "slugs"])
+def test_parse_locale_site_and_slugs_may_be_empty(name):
+    assert getattr(parse_with(**{name: None}), name) == {}
+
+
+@pytest.mark.parametrize("slugs", [{"massazh": 5}, {"massazh": None}, {5: "massage"}])
+def test_parse_locale_slugs_are_strings_to_strings(slugs):
+    with pytest.raises(ValueError, match="^en.yml: slugs.*строка"):
+        parse_with(slugs=slugs)
+
+
+@pytest.mark.parametrize("months", [
+    ", ".join(ENGLISH_MONTHS), [], ENGLISH_MONTHS[:11], ENGLISH_MONTHS + ["Extra"],
+    [*ENGLISH_MONTHS[:11], ""], [*ENGLISH_MONTHS[:11], "  "], [*ENGLISH_MONTHS[:11], 12]])
+def test_parse_locale_months_are_twelve_non_empty_strings(months):
+    with pytest.raises(ValueError, match="^en.yml: months должен быть списком из 12"):
+        parse_with(months=months)
+
+
+def test_parse_locale_unknown_plural_rule_names_the_file():
+    with pytest.raises(ValueError, match="^en.yml: plural_rule 'klingon'.*english"):
+        parse_with(plural_rule="klingon")
+
+
+@pytest.mark.parametrize("prefix", ["en", "/En", "/en/us", "/1en", "/-en", "/en_us", "/en us", 5])
+def test_parse_locale_url_prefix_must_be_empty_or_slash_and_lowercase_word(prefix):
+    with pytest.raises(ValueError, match="^en.yml: url_prefix"):
+        parse_with(url_prefix=prefix)
+
+
+@pytest.mark.parametrize("prefix, expected", [
+    ("", ""), ("/", ""), ("/en", "/en"), ("/en/", "/en"), ("/en-gb", "/en-gb"), ("/e2", "/e2")])
+def test_parse_locale_url_prefix_is_normalised(prefix, expected):
+    assert parse_with(url_prefix=prefix).url_prefix == expected
 
 
 def test_ru_locale_carries_months_and_plural_rule():
@@ -70,10 +140,6 @@ def test_ru_ui_has_no_escaped_chars():
 
 def test_ru_price_from_keeps_non_breaking_space():
     assert load_locale("ru").format_from("2500") == f"от{NBSP}2500"
-
-
-RAW = {"code": "en", "html_lang": "en", "og_locale": "en_GB", "url_prefix": "/en",
-       "months": [], "plural_rule": "english", "ui": {}}
 
 
 def test_merge_overrides_merges_dictionaries_by_key():
@@ -111,7 +177,7 @@ def test_localized_site_errors_name_the_locale_file():
         localized_site({"og_image": {"default_alt": "Альт"}}, locale)
 
 
-def test_site_strings_are_the_five_groups_of_the_real_site():
+def test_site_strings_are_the_six_groups_of_the_real_site():
     assert sorted(site_strings(build.load().site)) == [
         "booking_rule", "hours", "location", "locations[0].city", "locations[0].country",
         "locations[1].city", "locations[1].country", "og_image.default_alt", "tagline"]
@@ -144,7 +210,38 @@ def test_ui_problems_missing_extra_and_lost_param():
         "ui nav.extra: лишний ключ — в основном языке его нет"]
 
 
-def test_ui_problems_extra_param_is_allowed():
+def ui_problems_of(main, **changes):
+    return ui_problems(main, replace(main, code="en", ui={**main.ui, **changes}))
+
+
+@pytest.mark.parametrize("empty", ["", "   ", NBSP])
+def test_ui_problems_empty_translation_of_non_empty_string(empty):
+    assert ui_problems_of(load_locale("ru"), **{"nav.home": empty}) == [
+        "ui nav.home: пустой перевод"]
+
+
+def test_ui_problems_empty_date_placeholder_is_a_problem():
+    assert ui_problems_of(load_locale("ru"), **{"date.placeholder": ""}) == [
+        "ui date.placeholder: пустой перевод"]
+
+
+def test_ui_problems_empty_translation_of_empty_string_is_fine():
     main = load_locale("ru")
-    key = next(key for key, text in main.ui.items() if "{" not in text)
-    assert ui_problems(main, replace(main, code="en", ui={**main.ui, key: "Text {title}"})) == []
+    main = replace(main, ui={**main.ui, "nav.home": ""})
+    assert ui_problems(main, replace(main, code="en")) == []
+
+
+@pytest.mark.parametrize("text", ["from {price", "from price}", "from {price} {", "{{ {price"])
+def test_ui_problems_unbalanced_brace_is_a_problem_not_an_exception(text):
+    problems = ui_problems_of(load_locale("ru"), **{"price.from": text})
+    assert problems == ["ui price.from: непарная фигурная скобка — "
+                        "буквальные { и } пишутся удвоенными"]
+
+
+def test_ui_problems_extra_param_is_a_problem():
+    problems = ui_problems_of(load_locale("ru"), **{"nav.home": "Home {brand}"})
+    assert problems == ["ui nav.home: лишний параметр {brand} — в русской строке его нет"]
+
+
+def test_ui_problems_doubled_braces_are_not_params():
+    assert ui_problems_of(load_locale("ru"), **{"nav.home": "Home {{brand}}"}) == []

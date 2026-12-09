@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from locales import load_locale, parse_locale
 from price_display import price_from, price_view, shown_price
 from pricing import format_price, price_name_parts
+from tests.pseudo_translation import ENGLISH_MONTHS
 
 NBSP = " "
 LOCALE = load_locale("ru")
@@ -102,7 +103,8 @@ def test_price_from_is_none_without_standalone_prices():
 def test_from_wording_comes_from_locale():
     english = parse_locale({
         "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-        "months": [], "plural_rule": "english", "ui": {"price": {"from": "from {price}"}}}, "test")
+        "months": ENGLISH_MONTHS, "plural_rule": "english",
+        "ui": {"price": {"from": "from {price}"}}}, "test")
     from_price = [{"section": "Цены", "items": [
         {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"}]}]
     assert price_from(from_price, "฿", english) == f"from 4000{NBSP}฿"
@@ -110,7 +112,7 @@ def test_from_wording_comes_from_locale():
 
 ENGLISH = parse_locale({
     "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-    "months": [], "plural_rule": "english",
+    "months": ENGLISH_MONTHS, "plural_rule": "english",
     "ui": {"price": {"from": "from {price}", "promo": "Promo"}}}, "test")
 OPEN_ENDED = [{"section": "Цены", "items": [
     {"name": "Акция - Окрашивание", "desc": "", "price": "от 4000 ฿"},

@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from locales import load_locale, parse_locale
 from price_tokens import price_index, render_prices
+from tests.pseudo_translation import ENGLISH_MONTHS
 
 PRICES = {
     "uhod-za-volosami": [
@@ -90,6 +91,7 @@ def test_text_without_placeholders_is_unchanged(index):
 def test_open_ended_price_reads_from_in_english_text():
     english = parse_locale({
         "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-        "months": [], "plural_rule": "english", "ui": {"price": {"from": "from {price}"}}}, "test")
+        "months": ENGLISH_MONTHS, "plural_rule": "english",
+        "ui": {"price": {"from": "from {price}"}}}, "test")
     text = render_prices("{price:uhod-za-volosami:Tokio Inkarami}", price_index(PRICES, english))
     assert text == "from\xa03000\xa0฿"

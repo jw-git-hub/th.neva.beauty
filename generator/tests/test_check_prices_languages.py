@@ -19,6 +19,7 @@ import check_prices
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
 from locales import parse_locale
 from routes import Routes
+from tests.pseudo_translation import ENGLISH_MONTHS
 
 NBSP = "\u00a0"
 NARROW_NBSP = "\u202f"
@@ -158,7 +159,8 @@ CARD_PRICES = {PAGE_WITH_OPEN_PRICES: [{"section": "Цены", "items": [
 
 def english_locale():
     return parse_locale({"code": "en", "html_lang": "en", "og_locale": "en_GB",
-                         "url_prefix": "/en", "months": [], "plural_rule": "english",
+                         "url_prefix": "/en", "months": ENGLISH_MONTHS,
+                         "plural_rule": "english",
                          "ui": {"price": {"from": "from {price}"}},
                          "slugs": {PAGE_WITH_OPEN_PRICES: "tokio-hair"}}, "en.yml")
 

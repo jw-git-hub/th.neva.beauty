@@ -6,24 +6,31 @@ Jinja-фрагмент (PRIVACY_FILE), а не готовый HTML; склоне
 и месяцы для даты (months) — только у th; переводимые строки site.yml — свои:
 слоган, локация, часы, правило переноса, названия и страны салонов, подпись карточки
 превью (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса
-в site.yml нет.
+в site.yml нет. Договор файла языка проверяет parse_locale (тип содержимого, ui, site,
+slugs, months, plural_rule, url_prefix); ui_problems отвергает пустой перевод, непарную
+скобку и лишний параметр; Locale.t при недостающем параметре называет файл и ключ.
 
 Ядро сборки не знает языков по имени. Язык описан файлом data/locales/<код>.yml;
 новый язык — новый файл, без правок в коде.
 """
 import copy
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from string import Formatter
 
 import yaml
 
-from plural import plural_form
+from plural import RULES, plural_form
 
 ROOT = Path(__file__).resolve().parent
 LOCALES_DIR = ROOT / "data" / "locales"
 REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plural_rule", "ui")
 PRIVACY_FILE = "privacy.html.j2"  # текст политики языка: data/locales/<код>/privacy.html.j2
+MONTHS_IN_YEAR = 12
+# Префикс адреса языка: пусто (корень домена) или «/» и слово: строчная латиница, цифры,
+# дефис, первая — буква. Без слеша в начале адрес склеился бы с доменом («beautyen»).
+_URL_PREFIX_RE = re.compile(r"(/[a-z][a-z0-9-]*)?")
 
 
 def _flatten(tree, prefix=""):
@@ -57,7 +64,11 @@ class Locale:
             raise KeyError(f"Нет строки интерфейса {key!r} в locales/{self.code}.yml")
         # Формат всегда, даже без параметров: строка с {title}, которому шаблон
         # не передал значение, должна уронить сборку, а не выйти на страницу скобками.
-        return self.ui[key].format(**params)
+        try:
+            return self.ui[key].format(**params)
+        except KeyError as error:
+            raise KeyError(f"locales/{self.code}.yml ui {key}: шаблон просит параметр "
+                           f"{error.args[0]!r}, передано {sorted(params)}") from error
 
     def count(self, key, count):
         """Число с согласованным словом: count(«count.position», 24) → «24 позиции».
@@ -73,13 +84,61 @@ class Locale:
         return self.slugs.get(page_id, page_id)
 
 
-def parse_locale(data, source):
+def _check_content(data, source):
+    if not isinstance(data, dict):
+        raise ValueError(f"{source}: содержимое файла должно быть словарём ключей, "
+                         f"а не {data!r}")
+
+
+def _check_mapping(value, source, name, empty_allowed=False):
+    if isinstance(value, dict) or (empty_allowed and value is None):
+        return
+    expected = "словарём или быть пустым" if empty_allowed else "словарём"
+    raise ValueError(f"{source}: {name} должен быть {expected}, а не {value!r}")
+
+
+def _check_slugs(slugs, source):
+    for page_id, slug in slugs.items():
+        if not (isinstance(page_id, str) and isinstance(slug, str)):
+            raise ValueError(f"{source}: slugs — строка → строка, а тут {page_id!r}: {slug!r}")
+
+
+def _check_months(months, source):
+    valid = (isinstance(months, list) and len(months) == MONTHS_IN_YEAR
+             and all(isinstance(month, str) and month.strip() for month in months))
+    if not valid:
+        raise ValueError(f"{source}: months должен быть списком из {MONTHS_IN_YEAR} непустых "
+                         f"строк, с января, а не {months!r}")
+
+
+def _check_plural_rule(rule, source):
+    if rule not in RULES:
+        raise ValueError(f"{source}: plural_rule {rule!r} неизвестно, есть {sorted(RULES)}")
+
+
+def _check_url_prefix(prefix, source):
+    if not (isinstance(prefix, str) and _URL_PREFIX_RE.fullmatch(prefix.rstrip("/"))):
+        raise ValueError(f"{source}: url_prefix должен быть пустым (корень) или вида "
+                         f"\"/en\": слеш, строчная латиница, цифры, дефис, первая — буква; "
+                         f"а не {prefix!r}")
+
+
+def _check_contract(data, source):
+    _check_content(data, source)
     missing = [key for key in REQUIRED_KEYS if key not in data]
     if missing:
         raise ValueError(f"{source}: нет обязательных ключей {missing}")
-    if not isinstance(data["url_prefix"], str):
-        raise ValueError(f"{source}: url_prefix должен быть строкой (\"\" для корня), "
-                         f"а не {data['url_prefix']!r}")
+    _check_mapping(data["ui"], source, "ui")
+    for name in ("site", "slugs"):
+        _check_mapping(data.get(name), source, name, empty_allowed=True)
+    _check_slugs(data.get("slugs") or {}, source)
+    _check_months(data["months"], source)
+    _check_plural_rule(data["plural_rule"], source)
+    _check_url_prefix(data["url_prefix"], source)
+
+
+def parse_locale(data, source):
+    _check_contract(data, source)
     return Locale(
         code=data["code"], html_lang=data["html_lang"], og_locale=data["og_locale"],
         url_prefix=data["url_prefix"].rstrip("/"), ui=_flatten(data["ui"]),
@@ -184,8 +243,24 @@ def site_problems(site, locale):
 
 
 def _params(text):
-    """Имена параметров строки: «от {price}» → {"price"}. Удвоенные скобки — не параметр."""
+    """Имена параметров строки: «от {price}» → {"price"}. Удвоенные скобки — не параметр.
+    Непарная скобка — ValueError."""
     return {name for _, name, _, _ in Formatter().parse(text) if name}
+
+
+def _params_problem(main_text, other_text, key):
+    try:
+        other_params = _params(other_text)
+    except ValueError:
+        return (f"ui {key}: непарная фигурная скобка — "
+                f"буквальные {{ и }} пишутся удвоенными")
+    main_params = _params(main_text)
+    if main_params - other_params:
+        return f"ui {key}: потерян параметр {{{sorted(main_params - other_params)[0]}}}"
+    if other_params - main_params:
+        return (f"ui {key}: лишний параметр {{{sorted(other_params - main_params)[0]}}} "
+                f"— в русской строке его нет")
+    return None
 
 
 def _key_problem(main, other, key):
@@ -193,13 +268,15 @@ def _key_problem(main, other, key):
         return f"ui {key}: нет перевода"
     if not isinstance(other.ui[key], str):
         return f"ui {key}: перевод должен быть строкой, а не {type(other.ui[key]).__name__}"
-    lost = sorted(_params(main.ui[key]) - _params(other.ui[key]))
-    return f"ui {key}: потерян параметр {{{lost[0]}}}" if lost else None
+    if main.ui[key].strip() and not other.ui[key].strip():
+        return f"ui {key}: пустой перевод"
+    return _params_problem(main.ui[key], other.ui[key], key)
 
 
 def ui_problems(main, other):
-    """Строки интерфейса перевода против основного языка. Ключи совпадают, параметры
-    русской строки сохранены: «from» вместо «от {price}» молча убрал бы цену."""
+    """Строки интерфейса перевода против основного языка. Ключи совпадают, перевод не пуст,
+    параметры те же, что в русской строке: «from» вместо «от {price}» молча убрал бы цену,
+    а лишний «{brand}» уронил бы страницу при отрисовке."""
     problems = [problem for key in sorted(main.ui)
                 if (problem := _key_problem(main, other, key))]
     problems += [f"ui {key}: лишний ключ — в основном языке его нет"
