@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
+import locales
 from locales import (SITE_LANGUAGE_LINKS, Locale, _merge_dicts, load_locale, localized_site,
                      merge_overrides, parse_locale, site_problems, site_strings, ui_problems)
 from tests.pseudo_translation import ENGLISH_MONTHS
@@ -287,7 +288,35 @@ def test_ui_problems_unbalanced_brace_is_a_problem_not_an_exception(text):
 
 def test_ui_problems_extra_param_is_a_problem():
     problems = ui_problems_of(load_locale("ru"), **{"nav.home": "Home {brand}"})
-    assert problems == ["ui nav.home: лишний параметр {brand} — в русской строке его нет"]
+    assert problems == ["ui nav.home: лишний параметр {brand} — в русской строке его нет; "
+                        "намеренный — в UI_EXTRA_PARAMS"]
+
+
+def test_ui_problems_extra_param_listed_for_the_key_is_allowed(monkeypatch):
+    monkeypatch.setattr(locales, "UI_EXTRA_PARAMS", {"nav.home": ("brand",)})
+    assert ui_problems_of(load_locale("ru"), **{"nav.home": "Home {brand}"}) == []
+
+
+@pytest.mark.parametrize("allowed", [{"nav.home": ("brand",)}, {"nav.open_menu": ("brand",)}])
+def test_ui_problems_other_extra_param_is_a_problem(monkeypatch, allowed):
+    """Разрешён только записанный параметр и только для своего ключа."""
+    monkeypatch.setattr(locales, "UI_EXTRA_PARAMS", allowed)
+    text = "Home {city}" if "nav.home" in allowed else "Home {brand}"
+    problems = ui_problems_of(load_locale("ru"), **{"nav.home": text})
+    assert len(problems) == 1
+    assert problems[0].startswith("ui nav.home: лишний параметр {")
+
+
+def test_ui_extra_params_keys_exist_in_main_language():
+    assert set(locales.UI_EXTRA_PARAMS) <= set(load_locale("ru").ui)
+
+
+def test_ui_extra_params_are_not_in_the_main_string():
+    """Параметр, уже стоящий в русской строке, в списке лишний."""
+    main = load_locale("ru")
+    redundant = {key: names for key, names in locales.UI_EXTRA_PARAMS.items()
+                 if set(names) & locales._params(main.ui[key])}
+    assert redundant == {}
 
 
 @pytest.mark.parametrize("field", ["", "0", "0.title", "[0]"])
