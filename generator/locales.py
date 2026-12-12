@@ -8,7 +8,8 @@ Jinja-фрагмент (PRIVACY_FILE), а не готовый HTML; склоне
 превью (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса
 в site.yml нет. Договор файла языка проверяет parse_locale (тип содержимого, ui, site,
 slugs, months, plural_rule, url_prefix); ui_problems отвергает пустой перевод, непарную
-скобку и лишний параметр; Locale.t при недостающем параметре называет файл и ключ;
+скобку, позиционную подстановку, подстановку с преобразованием или форматом и лишний
+параметр; Locale.t при сбое подстановки называет файл и ключ;
 site_problems пускает в блок site только переводимые строки и адреса из SITE_LANGUAGE_LINKS
 и допускает пустой перевод пустой строки мастера.
 
@@ -30,6 +31,7 @@ LOCALES_DIR = ROOT / "data" / "locales"
 REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plural_rule", "ui")
 PRIVACY_FILE = "privacy.html.j2"  # текст политики языка: data/locales/<код>/privacy.html.j2
 MONTHS_IN_YEAR = 12
+EMPTY_VALUES = (None, [], "")  # «ничего не задано» в YAML: ключ без значения, [] и ""
 # Префикс адреса языка: пусто (корень домена) или «/» и слово: строчная латиница, цифры,
 # дефис, первая — буква. Без слеша в начале адрес склеился бы с доменом («beautyen»).
 _URL_PREFIX_RE = re.compile(r"(/[a-z][a-z0-9-]*)?")
@@ -74,6 +76,10 @@ class Locale:
         except IndexError as error:
             raise IndexError(f"locales/{self.code}.yml ui {key}: позиционная подстановка — "
                              f"допустимы только именованные") from error
+        except ValueError as error:
+            raise ValueError(f"locales/{self.code}.yml ui {key}: строка не подставляется "
+                             f"({error}) — допустимы только простые именованные {{имя}}, "
+                             f"буквальные {{ и }} пишутся удвоенными") from error
 
     def count(self, key, count):
         """Число с согласованным словом: count(«count.position», 24) → «24 позиции».
@@ -96,7 +102,7 @@ def _check_content(data, source):
 
 
 def _check_mapping(value, source, name, empty_allowed=False):
-    if isinstance(value, dict) or (empty_allowed and value is None):
+    if isinstance(value, dict) or (empty_allowed and value in EMPTY_VALUES):
         return
     expected = "словарём или быть пустым" if empty_allowed else "словарём"
     raise ValueError(f"{source}: {name} должен быть {expected}, а не {value!r}")
@@ -248,7 +254,11 @@ LIST_INDEX_RE = re.compile(r"\[\d+\]")
 
 
 def _leaf_paths(node, path=""):
-    """Пути листьев дерева в форме site_strings: «locations[1].city»."""
+    """Пути листьев дерева в форме site_strings: «locations[1].city». Пустой словарь или
+    список не в корне — лист: иначе он прошёл бы мимо белого списка, а merge_overrides
+    подменил бы им значение мастера (`same_as: []` стёр бы ссылки)."""
+    if isinstance(node, (dict, list)) and not node and path:
+        return [path]
     if isinstance(node, dict):
         children = [(f"{path}.{key}" if path else str(key), value) for key, value in node.items()]
     elif isinstance(node, list):
@@ -274,10 +284,17 @@ def site_problems(site, locale):
     return missing + _untranslatable_problems(site, locale)
 
 
-def _field_names(text):
-    """Имена полей строки как написано: «от {price}» → ["price"], «{}» → [""].
-    Удвоенные скобки — не поле. Непарная скобка — ValueError."""
-    return [name for _, name, _, _ in Formatter().parse(text) if name is not None]
+def _fields(text):
+    """Поля строки как написано, (имя, преобразование, формат): «от {price}» →
+    [("price", None, "")], «{}» → [("", None, "")]. Удвоенные скобки — не поле.
+    Непарная скобка — ValueError."""
+    return [(name, conversion, spec)
+            for _, name, spec, conversion in Formatter().parse(text) if name is not None]
+
+
+def _field_text(name, conversion, spec):
+    """Поле, как оно записано в строке: «price!s:>10»."""
+    return name + (f"!{conversion}" if conversion else "") + (f":{spec}" if spec else "")
 
 
 def _is_positional(name):
@@ -288,26 +305,39 @@ def _is_positional(name):
 
 def _params(text):
     """Имена параметров строки: «от {price}» → {"price"}."""
-    return {name for name in _field_names(text) if name}
+    return {name for name, _, _ in _fields(text) if name}
 
 
-def _params_problem(main_text, other_text, key):
-    try:
-        fields = _field_names(other_text)
-    except ValueError:
-        return (f"ui {key}: непарная фигурная скобка — "
-                f"буквальные {{ и }} пишутся удвоенными")
-    positional = [name for name in fields if _is_positional(name)]
+def _syntax_problem(fields, key):
+    """Подстановка не простая именованная: позиционная или с преобразованием/форматом."""
+    positional = [name for name, _, _ in fields if _is_positional(name)]
     if positional:
         return (f"ui {key}: позиционная подстановка {{{positional[0]}}} — "
                 f"допустимы только именованные, как в русской строке")
-    other_params, main_params = set(fields), _params(main_text)
+    decorated = [_field_text(*field) for field in fields if field[1] or field[2]]
+    if decorated:
+        return (f"ui {key}: подстановка {{{decorated[0]}}} с преобразованием или форматом — "
+                f"допустимы только простые именованные, как в русской строке")
+    return None
+
+
+def _names_problem(main_params, other_params, key):
     if main_params - other_params:
         return f"ui {key}: потерян параметр {{{sorted(main_params - other_params)[0]}}}"
     if other_params - main_params:
         return (f"ui {key}: лишний параметр {{{sorted(other_params - main_params)[0]}}} "
                 f"— в русской строке его нет")
     return None
+
+
+def _params_problem(main_text, other_text, key):
+    try:
+        fields = _fields(other_text)
+    except ValueError:
+        return (f"ui {key}: непарная фигурная скобка — "
+                f"буквальные {{ и }} пишутся удвоенными")
+    return (_syntax_problem(fields, key)
+            or _names_problem(_params(main_text), {name for name, _, _ in fields}, key))
 
 
 def _key_problem(main, other, key):

@@ -83,8 +83,9 @@ def test_parse_locale_site_and_slugs_must_be_mapping_or_empty(name, value):
 
 
 @pytest.mark.parametrize("name", ["site", "slugs"])
-def test_parse_locale_site_and_slugs_may_be_empty(name):
-    assert getattr(parse_with(**{name: None}), name) == {}
+@pytest.mark.parametrize("value", [None, [], ""])
+def test_parse_locale_site_and_slugs_may_be_empty(name, value):
+    assert getattr(parse_with(**{name: value}), name) == {}
 
 
 @pytest.mark.parametrize("slugs", [{"massazh": 5}, {"massazh": None}, {5: "massage"}])
@@ -211,11 +212,17 @@ def untranslatable(site):
     return [problem for problem in problems if "нет перевода" not in problem]
 
 
+def test_site_problems_empty_site_root_is_not_a_problem():
+    assert untranslatable({}) == []
+
+
 @pytest.mark.parametrize("path, site", [
     ("business.currency", {"business": {"currency": "USD"}}),
     ("contacts.whatsapp_url", {"contacts": {"whatsapp_url": "https://wa.me/1"}}),
     ("business.telephone", {"business": {"telephone": "+1 555"}}),
-    ("locations[0].current", {"locations": [{"current": False}, {}]}),
+    ("locations[0].current", {"locations": [{"current": False}, {"city": "Da Nang"}]}),
+    ("business.same_as", {"business": {"same_as": []}}),
+    ("contacts", {"contacts": {}}),
 ])
 def test_site_problems_untranslatable_field_is_one_problem(path, site):
     assert untranslatable(site) == [
@@ -223,7 +230,7 @@ def test_site_problems_untranslatable_field_is_one_problem(path, site):
 
 
 @pytest.mark.parametrize("site", [
-    {"locations": [{}, {"url": "https://vn.neva.beauty/en/"}]},
+    {"locations": [{"city": "Koh Samui"}, {"url": "https://vn.neva.beauty/en/"}]},
     {"og_image": {"default": "/assets/img/og-cover-en.jpg"}},
     {"tagline": "Salon", "locations": [{"city": "Samui"}, {"country": "Vietnam"}],
      "og_image": {"default_alt": "Alt"}},
@@ -298,3 +305,16 @@ def test_t_positional_field_names_the_file_and_the_key(text):
 
 def test_ui_problems_doubled_braces_are_not_params():
     assert ui_problems_of(load_locale("ru"), **{"nav.home": "Home {{brand}}"}) == []
+
+
+@pytest.mark.parametrize("field", ["price!r", "price:d", "price!s:>10", "price:{width}"])
+def test_ui_problems_conversion_or_format_spec_is_one_problem(field):
+    problems = ui_problems_of(load_locale("ru"), **{"price.from": f"from {{{field}}}"})
+    assert problems == [f"ui price.from: подстановка {{{field}}} с преобразованием или "
+                        f"форматом — допустимы только простые именованные, как в русской строке"]
+
+
+@pytest.mark.parametrize("text", ["от {price:d}", "от {price!x}", "от {price"])
+def test_t_malformed_field_names_the_file_and_the_key(text):
+    with pytest.raises(ValueError, match=r"locales/xx\.yml ui price\.from: строка не подставляется"):
+        make_locale({"price.from": text}).t("price.from", price="฿400")

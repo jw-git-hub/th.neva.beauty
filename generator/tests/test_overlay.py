@@ -143,6 +143,16 @@ def test_empty_master_list_does_not_need_the_key_and_takes_no_text():
         "page.hero_title_lines: в мастере пусто — перевод тоже пустой"]
 
 
+@pytest.mark.parametrize("field, empty, fields", [
+    ("booking_rule", "", PRODUCT_FIELDS), ("hero_title_lines", [], CONTENT_FIELDS)])
+def test_null_in_place_of_an_empty_master_leaf_is_fine(field, empty, fields):
+    """Ключ без значения в YAML (`booking_rule:`) — тоже пустой лист, не текст."""
+    master = {"page": {field: empty, "h1": "Косметика"}}
+    merged, problems = merge_translation(master, {"page": {field: None, "h1": "Cosmetics"}}, fields)
+    assert problems == []
+    assert merged["page"][field] == empty
+
+
 PRODUCT_MASTER = {"brands": [{"name": "Davines", "heading": "Марка", "products": [
     {"title": "LOVE CURL Shampoo", "kind": "Шампунь"}]}],
     "page": {"steps": [{"title": "Напишите"}]}}
