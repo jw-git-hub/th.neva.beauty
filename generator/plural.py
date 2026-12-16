@@ -2,7 +2,7 @@
 
 Модуль только у th: в vn.neva.beauty слов при числе нет. Когда понадобится — перенести
 туда как копию. Правило названо в файле языка (plural_rule); сами слова — строки ui
-(`count.<слово>.one|few|many`), здесь только выбор формы.
+(`count.<слово>.<форма>`), здесь только выбор формы и список форм правила.
 """
 LAST_DIGIT_ONE = 1
 LAST_DIGIT_FEW = range(2, 5)
@@ -26,11 +26,22 @@ def _english(count):
 
 
 RULES = {"east_slavic": _east_slavic, "english": _english}
+# Формы каждого правила: строка при числе есть ровно для них (у английского формы few нет).
+FORMS = {"east_slavic": ("one", "few", "many"), "english": ("one", "many")}
+
+
+def _known_rule(rule):
+    if rule not in RULES:
+        raise ValueError(f"Неизвестное правило склонения {rule!r}, есть {sorted(RULES)}")
+    return rule
+
+
+def forms(rule: str) -> tuple[str, ...]:
+    """Формы слова при числе по правилу языка. Неизвестное правило — ошибка."""
+    return FORMS[_known_rule(rule)]
 
 
 def plural_form(count: int, rule: str) -> str:
     """Форма слова при числе по правилу языка. Неизвестное правило — ошибка:
     молча выбранная форма дала бы «24 позиций» на странице."""
-    if rule not in RULES:
-        raise ValueError(f"Неизвестное правило склонения {rule!r}, есть {sorted(RULES)}")
-    return RULES[rule](count)
+    return RULES[_known_rule(rule)](count)

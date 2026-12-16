@@ -9,7 +9,9 @@
 (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса в site.yml нет;
 адреса языка в блоке site (SITE_LANGUAGE_LINKS) — ссылка на сайт салона и карточка превью,
 у vn список пуст; запись суммы — ключ money договора файла языка и поле Locale.money
-(MoneyFormat: знак валюты перед числом или после, разделитель и порог разрядов), только у th.
+(MoneyFormat: знак валюты перед числом или после, разделитель и порог разрядов), только у th;
+строки склонения (ui `<основа>.<форма>`) перевод даёт ровно по формам своего правила
+(plural.forms): ui_problems сверяет их по правилу перевода, у vn таких строк нет.
 
 Ядро сборки не знает языков по имени. Язык описан файлом data/locales/<код>.yml;
 новый язык — новый файл, без правок в коде.
@@ -22,7 +24,7 @@ from string import Formatter
 
 import yaml
 
-from plural import RULES, plural_form
+from plural import FORMS, RULES, forms, plural_form
 
 ROOT = Path(__file__).resolve().parent
 LOCALES_DIR = ROOT / "data" / "locales"
@@ -385,23 +387,71 @@ def _params_problem(main_text, other_text, key):
             or _names_problem(_params(main_text), {name for name, _, _ in fields}, key))
 
 
-def _key_problem(main, other, key):
+def _key_problem(main, other, key, main_key=None):
+    """Проблема одной строки перевода; main_key — строка основного языка, с которой её сверять
+    (по умолчанию та же)."""
+    main_text = main.ui[main_key or key]
     if key not in other.ui:
         return f"ui {key}: нет перевода"
     if not isinstance(other.ui[key], str):
         return f"ui {key}: перевод должен быть строкой, а не {type(other.ui[key]).__name__}"
-    if main.ui[key].strip() and not other.ui[key].strip():
+    if main_text.strip() and not other.ui[key].strip():
         return f"ui {key}: пустой перевод"
-    return _params_problem(main.ui[key], other.ui[key], key)
+    return _params_problem(main_text, other.ui[key], key)
+
+
+ALL_FORMS = {form for rule_forms in FORMS.values() for form in rule_forms}
+# Форма основного языка, с которой сверяется форма перевода, которой у основного нет.
+FALLBACK_FORM = "many"
+
+
+def _split_form(key):
+    """«count.position.few» → («count.position», «few»); не форма склонения → (key, None)."""
+    stem, _, form = key.rpartition(".")
+    return (stem, form) if form in ALL_FORMS else (key, None)
+
+
+def _plural_stems(main):
+    """Основы строк склонения: у них в основном языке есть ключи <основа>.<форма>."""
+    return {stem for stem, form in map(_split_form, main.ui) if form}
+
+
+def _is_plural_key(key, stems):
+    stem, form = _split_form(key)
+    return bool(form) and stem in stems
+
+
+def _expected_keys(main, other):
+    """Строки, которые перевод обязан дать: обычные ключи основного языка и строки склонения
+    по формам правила самого перевода."""
+    stems = _plural_stems(main)
+    ordinary = [key for key in main.ui if not _is_plural_key(key, stems)]
+    return ordinary + [f"{stem}.{form}" for stem in sorted(stems) for form in forms(other.plural_rule)]
+
+
+def _main_key(main, key):
+    """Строка основного языка для сверки параметров: та же форма, а если такой формы у основного
+    языка нет, — FALLBACK_FORM."""
+    if key in main.ui:
+        return key
+    return f"{_split_form(key)[0]}.{FALLBACK_FORM}"
+
+
+def _extra_problem(main, other, key):
+    if _is_plural_key(key, _plural_stems(main)):
+        form = _split_form(key)[1]
+        return f"ui {key}: лишний ключ — у правила {other.plural_rule} формы {form} нет"
+    return f"ui {key}: лишний ключ — в основном языке его нет"
 
 
 def ui_problems(main, other):
     """Строки интерфейса перевода против основного языка. Ключи совпадают, перевод не пуст,
     параметры те же, что в русской строке (лишние — только из UI_EXTRA_PARAMS), подстановки
     простые именованные: «from» вместо «от {price}» молча убрал бы цену, а позиционная или
-    непарная скобка уронила бы страницу при отрисовке."""
-    problems = [problem for key in sorted(main.ui)
-                if (problem := _key_problem(main, other, key))]
-    problems += [f"ui {key}: лишний ключ — в основном языке его нет"
-                 for key in sorted(set(other.ui) - set(main.ui))]
+    непарная скобка уронила бы страницу при отрисовке. Строки склонения (`<основа>.<форма>`)
+    перевод даёт по формам своего правила: у английского one и many, без few."""
+    expected = _expected_keys(main, other)
+    problems = [problem for key in sorted(expected)
+                if (problem := _key_problem(main, other, key, _main_key(main, key)))]
+    problems += [_extra_problem(main, other, key) for key in sorted(set(other.ui) - set(expected))]
     return problems

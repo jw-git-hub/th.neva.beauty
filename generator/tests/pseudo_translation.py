@@ -18,6 +18,7 @@ import yaml
 import overlay
 import price_translation as pt
 from locales import LOCALES_DIR, SITE_LOCATION_FIELDS, SITE_OG_FIELDS, SITE_TEXT_FIELDS
+from plural import FORMS, forms
 from pricing import NAME_QUALIFIER_SEP
 
 PREFIX = "EN "
@@ -28,6 +29,7 @@ ENGLISH_BRAND_SUFFIX = " | Neva Beauty"
 # Аппарат по-русски «Morpheus 8», по-английски «Morpheus8»: псевдоперевод пишет по-английски.
 RUSSIAN_MORPHEUS, ENGLISH_MORPHEUS = "Morpheus 8", "Morpheus8"
 FROM_PHRASE = "from {price}"
+RUSSIAN_PLURAL_RULE, ENGLISH_PLURAL_RULE = "east_slavic", "english"
 # Запись суммы английского: «฿20,000», разряды с четырёх цифр («฿2,500»).
 ENGLISH_MONEY = {"sign_first": True, "group_separator": ",", "group_from_digits": 4}
 ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -127,14 +129,22 @@ def pseudo_ui(tree):
             for key, value in tree.items()}
 
 
+def english_plural_forms(tree):
+    """Строки склонения — только формы правила english: русские one/few/many теряют few."""
+    if set(tree) == set(FORMS[RUSSIAN_PLURAL_RULE]):
+        return {form: tree[form] for form in forms(ENGLISH_PLURAL_RULE)}
+    return {key: english_plural_forms(value) if isinstance(value, dict) else value
+            for key, value in tree.items()}
+
+
 def pseudo_locale_file(code, html_lang, og_locale, site):
     """Файл языка data/locales/<код>.yml: русский файл с чужими кодами, строками, слоганом
     и слагами трёх страниц."""
     russian = yaml.safe_load((LOCALES_DIR / "ru.yml").read_text(encoding="utf-8"))
-    ui = pseudo_ui(russian["ui"])
+    ui = english_plural_forms(pseudo_ui(russian["ui"]))
     ui["price"]["from"] = FROM_PHRASE
     return {"code": code, "html_lang": html_lang, "og_locale": og_locale,
-            "url_prefix": f"/{code}", "months": ENGLISH_MONTHS, "plural_rule": "english",
+            "url_prefix": f"/{code}", "months": ENGLISH_MONTHS, "plural_rule": ENGLISH_PLURAL_RULE,
             "money": ENGLISH_MONEY,
             "slugs": {page_id: f"{code}-{page_id}" for page_id in SLUGGED_PAGES},
             "ui": ui, "site": pseudo_site(site)}

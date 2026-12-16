@@ -12,7 +12,7 @@ import build
 import locales
 from locales import (SITE_LANGUAGE_LINKS, Locale, MoneyFormat, _merge_dicts, load_locale, localized_site,
                      merge_overrides, parse_locale, site_problems, site_strings, ui_problems)
-from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
+from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS, pseudo_locale_file
 
 NBSP = "\xa0"  # неразрывный пробел, как в typography.py
 UNSAFE_CHARS = "&<>\"'"
@@ -296,6 +296,57 @@ def ui_problems_of(main, **changes):
     return ui_problems(main, replace(main, code="en", ui={**main.ui, **changes}))
 
 
+POSITION_FORMS = ("count.position.one", "count.position.few", "count.position.many")
+
+
+def english_of(main, drop=(), **changes):
+    """Перевод по правилу english: русские строки без форм из drop, с заменами changes."""
+    ui = {key: text for key, text in {**main.ui, **changes}.items() if key not in drop}
+    return replace(main, code="en", plural_rule="english", ui=ui)
+
+
+def test_ui_problems_english_gives_one_and_many_without_few():
+    main = load_locale("ru")
+    assert ui_problems(main, english_of(main, drop=["count.position.few"])) == []
+
+
+def test_ui_problems_english_with_few_is_an_extra_key_of_the_rule():
+    main = load_locale("ru")
+    assert ui_problems(main, english_of(main)) == [
+        "ui count.position.few: лишний ключ — у правила english формы few нет"]
+
+
+def test_ui_problems_english_without_many_is_a_missing_translation():
+    main = load_locale("ru")
+    other = english_of(main, drop=["count.position.few", "count.position.many"])
+    assert ui_problems(main, other) == ["ui count.position.many: нет перевода"]
+
+
+def test_ui_problems_english_many_without_count_loses_the_param():
+    main = load_locale("ru")
+    other = english_of(main, drop=["count.position.few"], **{"count.position.many": "items"})
+    assert ui_problems(main, other) == ["ui count.position.many: потерян параметр {count}"]
+
+
+def test_ui_problems_russian_without_few_is_a_missing_translation():
+    main = load_locale("ru")
+    other = replace(main, code="en", ui={k: v for k, v in main.ui.items()
+                                         if k != "count.position.few"})
+    assert ui_problems(main, other) == ["ui count.position.few: нет перевода"]
+
+
+def test_ui_problems_unknown_form_of_a_plural_stem_is_not_in_the_main_language():
+    main = load_locale("ru")
+    other = english_of(main, drop=["count.position.few"], **{"count.position.zero": "none"})
+    assert ui_problems(main, other) == ["ui count.position.zero: лишний ключ — в основном языке его нет"]
+
+
+def test_ui_problems_form_name_outside_a_plural_stem_is_an_ordinary_key():
+    main = load_locale("ru")
+    other = english_of(main, drop=["count.position.few"], **{"nav.few": "few"})
+    assert ui_problems(main, other) == ["ui nav.few: лишний ключ — в основном языке его нет"]
+
+
 @pytest.mark.parametrize("empty", ["", "   ", NBSP])
 def test_ui_problems_empty_translation_of_non_empty_string(empty):
     assert ui_problems_of(load_locale("ru"), **{"nav.home": empty}) == [
@@ -381,3 +432,12 @@ def test_ui_problems_conversion_or_format_spec_is_one_problem(field):
 def test_t_malformed_field_names_the_file_and_the_key(text):
     with pytest.raises(ValueError, match=r"locales/xx\.yml ui price\.from: строка не подставляется"):
         make_locale({"price.from": text}).t("price.from", price="฿400")
+
+
+def test_pseudo_english_has_one_and_many_and_passes_ui_problems():
+    main = load_locale("ru")
+    raw = pseudo_locale_file("en", "en", "en_GB", build.load().site)
+    english = parse_locale(raw, "en.yml")
+    forms_given = sorted(key for key in english.ui if key.startswith("count.position."))
+    assert forms_given == ["count.position.many", "count.position.one"]
+    assert ui_problems(main, english) == []
