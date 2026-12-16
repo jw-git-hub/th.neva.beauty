@@ -15,7 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pair_exceptions
 import pair_terms
 import translation_pairs as tp
+from locales import LOCALES_DIR
 
+REAL_LOCALES = LOCALES_DIR  # настоящие файлы языка: проверки ниже идут, когда перевод установлен
+MIN_REQUIRED_TERMS = 60  # как у vn; в глоссарии th 62 обязательных термина
 NBSP = " "
 NARROW_NBSP = " "
 THIN = " "
@@ -508,3 +511,28 @@ def test_pair_paths_of_content_and_products_never_meet():
     content = set(overlay.source_strings(data.content, overlay.CONTENT_FIELDS))
     products = set(overlay.source_strings(data.products, overlay.PRODUCT_FIELDS))
     assert content and products and not content & products
+
+
+def real_file_present(name):
+    return (REAL_LOCALES / "en" / name).exists()
+
+
+@pytest.mark.skipif(not real_file_present(pair_exceptions.EXCEPTIONS_FILE),
+                    reason="pair_exceptions.yml английского не установлен")
+def test_real_exceptions_file_has_only_valid_shape():
+    entries = pair_exceptions.load_exceptions("en", REAL_LOCALES)
+    assert all(isinstance(entry, dict) for entry in entries)
+
+
+@pytest.mark.skipif(not real_file_present(pair_terms.GLOSSARY_FILE),
+                    reason="glossary.yml английского не установлен")
+def test_every_required_term_is_recognised_in_its_own_russian_term():
+    """Основа каждого термина находит сам термин: иначе проверка молча пропускала бы его."""
+    entries = yaml.safe_load((REAL_LOCALES / "en" / pair_terms.GLOSSARY_FILE).read_text(
+        encoding="utf-8"))["terms"]
+    required = [entry for entry in entries if entry.get("required")]
+    assert len(required) > MIN_REQUIRED_TERMS
+    real_terms = pair_terms.load_terms("en", REAL_LOCALES)
+    for entry in required:
+        found = pair_terms.required_terms(entry["ru"], real_terms)
+        assert entry["required"] in [term.required for term, _ in found], entry["ru"]
