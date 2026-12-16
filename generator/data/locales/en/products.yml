@@ -1,0 +1,143 @@
+# Витрина /en/shop/ — накладка на generator/data/products.yml: те же пути, только
+# переводимые поля. Официальные названия товаров, объём, цена, картинки, слаги,
+# список услуг и google_categories берутся из мастера; page.booking_rule в мастере пуст.
+
+page:
+  seo_title: 'Davines, LEBEL & Ph. Hubby Shop on Koh Samui | Neva Beauty'
+  seo_desc: 'Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.'
+  h1: "Hair & Skin Care Products on Koh Samui: Davines, LEBEL, Ph.\u00A0Hubby and From The Factory"
+  intro: "Davines and LEBEL are hair care brands used by the stylists at Neva Beauty — Koh Samui, a beauty salon in Thailand. Ph.\u00A0Hubby and From The Factory are Korean sun protection and facial skincare. Anything on the shelf can go home with you. There's no shopping cart on the site: message us, then choose whatever is easier for you — pick it up at the salon or have it delivered anywhere in Thailand."
+  booking_title: 'Pick Up Your Products at the Salon or Have Them Delivered'
+  booking_lead: 'Tell us which product you need, or describe your hair or skin — we''ll find the right one, set it aside and agree on how to get it to you.'
+  booking_eyebrow: 'Order'
+
+  steps_title: 'How to Buy without a Shopping Cart'
+  steps:
+    - title: 'Message Us'
+      text: 'Tell us what you need, or describe your hair or skin — we''ll suggest what will work for you.'
+    - title: 'We Will Set It Aside for You'
+      text: 'We''ll check that the product is on the shelf and hold it until your visit.'
+    - title: 'Pick It Up or Get It Delivered'
+      text: 'You can pick it up at the salon — we''ll send you the address in our chat. If you''re not on Samui, we''ll arrange delivery anywhere in Thailand.'
+
+  services_title: 'Hair Services at the Same Salon'
+
+  faq_title: 'Product FAQ'
+  faq:
+    - q: 'Are these genuine products?'
+      a: "Yes, every product in the Neva Beauty — Koh Samui shop is genuine. Davines and LEBEL are professional lines used by the salon's stylists. Ph.\u00A0Hubby and From The Factory are Korean brands: sun protection and facial skincare."
+    - q: 'Can I buy products without booking a treatment?'
+      a: 'Yes, you can buy products at Neva Beauty — Koh Samui without booking a treatment. Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a> with what you need, and we''ll agree on the easiest way for you to get it: stop by the salon or arrange delivery.'
+    - q: 'How do I know what''s right for my hair?'
+      a: 'Describe in our chat what''s going on with your hair: it gets frizzy, gets static or the color fades after swimming in the sea. Or ask your stylist during your treatment — they can see your hair in person.'
+    - q: 'Do you deliver?'
+      a: 'Yes, Neva Beauty — Koh Samui ships products anywhere in Thailand. On Samui, it''s easier to pick them up at the salon — we''ll send you the address in our chat. There''s no shopping cart on the site: we discuss the delivery method and timing on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a> when you order.'
+
+brands:
+  - heading: 'Davines: Professional Hair Care from Italy'
+    lead: 'A family-owned brand from Italy and its professional Essential Haircare line. We use it in the salon, and at home it helps you maintain the results.'
+    products:
+      - kind: 'Shampoo'
+        desc: 'A gentle shampoo for wavy and curly hair with baobab pulp extract: it cleanses without drying hair out and brings the bounce back to your curls.'
+        image_alt: 'Bottle of Davines LOVE CURL Shampoo, 250 ml'
+
+      - kind: 'Shampoo'
+        desc: 'A smoothing shampoo with apple extract for frizzy hair: it tames the lengths and makes styling easier.'
+        image_alt: 'Bottle of Davines LOVE SMOOTHING Shampoo, 250 ml'
+
+      - kind: 'Shampoo'
+        desc: 'A shampoo for color-treated hair with green coffee extract: it cleanses gently and helps your color stay vibrant longer.'
+        image_alt: 'Bottle of Davines MINU Shampoo, 250 ml'
+
+      - kind: 'Conditioner'
+        desc: 'A conditioner for curls: half a minute on your hair, and it combs through without tangles while the curls hold their shape.'
+        image_alt: 'Jar of Davines LOVE CURL Conditioner, 250 ml'
+
+      - kind: 'Hair mask'
+        desc: 'A nourishing mask for wavy and curly hair with the same baobab: it softens hair and makes the curl pattern more defined.'
+        image_alt: 'Jar of Davines LOVE CURL Mask, 250 ml'
+
+      - kind: 'Hair mask'
+        desc: 'A mask for color-treated hair: it nourishes the lengths and adds shine, helping keep your color rich between color appointments.'
+        image_alt: 'Jar of Davines MINU Mask, 250 ml'
+
+      - kind: 'Scalp scrub'
+        desc: 'A sea salt scrub for deep scalp cleansing: it removes buildup from styling products and hard water.'
+        image_alt: 'Jar of Davines SOLU Sea Salt Scrub, 250 ml'
+
+      - kind: 'Hair oil'
+        desc: 'A multipurpose oil with roucou oil: shine, softness and protection against frizz. The small bottle is fine for carry-on luggage.'
+        image_alt: 'Bottle of Davines OI Oil, 50 ml'
+
+      - kind: 'Hair oil'
+        desc: 'The same oil in a large bottle for everyday use: on damp hair before styling or on dry hair as a finishing touch.'
+        image_alt: 'Large bottle of Davines OI Oil, 135 ml'
+
+      - kind: 'Shine treatment'
+        desc: 'A rinse-out fluid treatment: a minute on your hair brings mirror-like shine and silkiness without weighing it down.'
+        image_alt: 'Bottle of Davines OI Liquid Luster, 300 ml'
+
+  - heading: 'LEBEL: Professional Hair Care from Japan'
+    lead: 'A brand from Japan that we also use in the salon. Two lines are on the shelf: viege, a shampoo and an after-shampoo treatment with plant-based ingredients, and IAU, three Essence leave-in treatments for different hair types plus the Cell Care weekly at-home treatment.'
+    products:
+      - kind: 'Shampoo'
+        desc: 'A shampoo with plant extracts — luffa, perilla and licorice. It gently cleanses a sensitive scalp and has a scent of grapefruit and fresh greens.'
+        image_alt: 'Bottle of LEBEL viege Shampoo, 240 ml'
+
+      - kind: 'Rinse-out treatment'
+        desc: 'An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Soft version adds softness.'
+        image_alt: 'Tube of LEBEL viege Hair Treatment Soft, 240 ml'
+
+      - kind: 'Rinse-out treatment'
+        desc: 'An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Volume version adds bounce.'
+        image_alt: 'Tube of LEBEL viege Hair Treatment Volume, 240 ml'
+
+      - kind: 'Leave-in treatment'
+        desc: 'A leave-in cream gel for hair that lacks volume and for light styles: it gives hair bounce and leaves it pleasant to the touch.'
+        image_alt: 'Bottle of LEBEL IAU Essence Forti, 100 ml'
+
+      - kind: 'Leave-in treatment'
+        desc: 'A leave-in milk for hair prone to dryness and for wavy styles: it isn''t sticky, and hair falls neatly into place right down to the ends.'
+        image_alt: 'Bottle of LEBEL IAU Essence Moist, 100 ml'
+
+      - kind: 'Leave-in treatment'
+        desc: 'A leave-in oil for frizzy hair and straight styles: fingers glide easily through the strands, and hair stays sleek right down to the ends.'
+        image_alt: 'Bottle of LEBEL IAU Essence Sleek, 100 ml'
+
+      - kind: 'Weekly treatment'
+        desc: 'An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The M (Melt) version leaves hair hydrated and soft.'
+        image_alt: 'Tube of LEBEL IAU Cell Care 5M, 40 ml'
+
+      - kind: 'Weekly treatment'
+        desc: 'An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The S (Silky) version leaves hair smooth and light.'
+        image_alt: 'Tube of LEBEL IAU Cell Care 5S, 40 ml'
+
+  - heading: "Ph.\u00A0Hubby: Korean Sun Protection, One Gram at a Time"
+    lead: 'A Korean brand that specializes in sun protection. Its idea is precise dosing: one application on the face takes about a gram of cream. That''s why the cream comes in single-use stick packs of 1 g, and the tube comes with a measuring spoon. Every product is SPF 50+ PA++++.'
+    products:
+      - kind: 'Sunscreen in single-use stick packs'
+        desc: 'A hydrating SPF 50+ PA++++ cream for dry skin that isn''t sticky. The box holds 50 stick packs, a gram each: one pack is one application on the face and easy to carry with you. The packaging is marked Reef-Safe.'
+        image_alt: 'Box of Ph. Hubby 1g Sun Cream Intensive Protection sunscreen, 50 stick packs of 1 g'
+
+      - kind: 'Sunscreen in a tube'
+        desc: 'The same hydrating SPF 50+ PA++++ cream for dry skin, just in a tube. It comes with a 1 g measuring spoon — the amount you need for one application on the face.'
+        image_alt: 'Tube of Ph. Hubby 1g Sun Cream Intensive Protection sunscreen, 50 g'
+
+      - kind: 'Sunscreen in single-use stick packs'
+        desc: 'A semi-matte SPF 50+ PA++++ cream for oily and combination skin: it absorbs sebum and goes on like a primer, so it sits well under makeup. The box holds 50 stick packs, a gram each.'
+        image_alt: 'Box of Ph. Hubby 1g Sun Cream Soft Matte sunscreen, 50 stick packs of 1 g'
+
+      - kind: 'Sunscreen essence'
+        desc: 'A fluid SPF 50+ PA++++ milk for all skin types: it absorbs quickly and hydrates. The manufacturer describes it as reef-safe. Reapply every 3–4 hours, and more often in strong sun.'
+        image_alt: 'Bottle of Ph. Hubby UV Essential Shield sunscreen essence, 50 ml'
+
+  - heading: 'From The Factory: Minimalist Korean Skincare'
+    lead: 'A Korean brand with a simple idea: spend less on advertising and packaging, and put more care into the product itself. On the shelf: a face cream and an eye serum.'
+    products:
+      - kind: 'Face cream'
+        desc: 'A hydrating cream with squalane and plant wax: rich in the jar, it spreads easily on the skin and holds in moisture throughout the day. Contains fragrance.'
+        image_alt: 'Jar of From The Factory DT Cream face cream, 50 g'
+
+      - kind: 'Eye serum'
+        desc: 'A lightweight serum for the skin around the eyes with B-Circadin, a plant extract from lespedeza. It hydrates and refreshes tired skin.'
+        image_alt: 'Bottle of From The Factory Eye Serum, 30 g'

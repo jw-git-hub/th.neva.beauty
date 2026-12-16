@@ -1,0 +1,230 @@
+# Перевод строк прайса (generator/data/prices.json) на английский.
+# Ключ — русская строка дословно, значение — перевод по глоссарию (EN-глоссарий.md, §3 и §11).
+# Название позиции «Название - уточнение» переводится двумя ключами в names; уточнение стоит
+# на странице отдельной строкой под названием, поэтому пишется с большой буквы.
+# В descs и prices числа заменены масками {0}, {1}… по порядку; сборка подставит их из русской
+# строки. Знак бата — перед маской. Цен и цифр перед ฿ здесь нет по построению.
+# overrides не нужны: каждая русская строка во всех услугах переводится одинаково.
+
+sections:
+  'Цены': 'Prices'
+  'Комбинированные сеты': 'Combo sets'
+  'Комплексные предложения': 'Combo offers'
+  'Стрижки': 'Haircuts'
+  'Окрашивание': 'Color'
+  'Осветление': 'Lightening'
+  'Уходы для волос': 'Hair treatments'
+  'Укладка': 'Styling'
+  'Дополнительно': 'Extras'
+  'Morpheus 8': 'Morpheus8'
+  'Scarlet S': 'Scarlet S'
+  'Чистки и уходовые процедуры': 'Cleansing facials & skin treatments'
+  'Hydra Facial': 'HydraFacial'
+  'Дополнительные услуги': 'Add-on services'
+  'Цена за 1 ед': 'Price per unit'
+
+names:
+  # Лазерная эпиляция
+  'Верхняя губа': 'Upper lip'
+  'Подбородок': 'Chin'
+  'Бакенбарды': 'Sideburns'
+  'Шея': 'Neck'
+  'Переносица': 'Between the brows'
+  'Лицо полностью': 'Full face'
+  'Руки до локтя': 'Forearms'
+  'Руки полностью': 'Full arms'
+  'Подмышки': 'Underarms'
+  'Плечи': 'Shoulders'
+  'Кисти': 'Hands'
+  'Ареолы': 'Areolas'
+  'Декольте': 'Decollete'
+  'Белая линия живота': 'Navel line'
+  'Поясница': 'Lower back'
+  'Спина полностью': 'Full back'
+  'Ягодицы': 'Buttocks'
+  'Голень с коленом': 'Lower legs with knees'
+  'Бёдра': 'Thighs'
+  'Ноги полностью': 'Full legs'
+  'Пальцы ног': 'Toes'
+  'Межъягодичная зона': 'Buttock strip'
+  'Классическое бикини': 'Bikini line'
+  'Глубокое бикини': 'Brazilian'
+  'Подмышки + глубокое бикини': 'Underarms + Brazilian'
+  'Подмышки + классическое бикини + ноги до колен': 'Underarms + bikini line + lower legs'
+  'Глубокое бикини + ноги до колен': 'Brazilian + lower legs'
+  'Глубокое бикини + ноги полностью': 'Brazilian + full legs'
+  'Подмышки + глубокое бикини + ноги до колен': 'Underarms + Brazilian + lower legs'
+  'Подмышки + глубокое бикини + ноги полностью': 'Underarms + Brazilian + full legs'
+  'Подмышки + глубокое бикини + ноги до колен + руки + белая линия живота + ареолы': 'Underarms + Brazilian + lower legs + arms + navel line + areolas'
+  'Подмышки + глубокое бикини + ноги полностью + руки + белая линия живота + пальцы ног': 'Underarms + Brazilian + full legs + arms + navel line + toes'
+
+  # Электроэпиляция
+  'Одноразовая игла': 'Disposable needle'
+  'До 5 волос': 'Up to 5 hairs'
+  'До 10 волос': 'Up to 10 hairs'
+  'До 20 волос': 'Up to 20 hairs'
+  'Остальное тело': 'Other body areas'
+  'Обработка после процедуры: гель и пудра': 'Aftercare: gel and powder'
+
+  # Сахарная эпиляция (Глубокое бикини, Классическое бикини, Ноги полностью, Руки полностью,
+  # Руки до локтя, Поясница, Лицо полностью, Подбородок — общие с лазерной)
+  'Подмышечные впадины': 'Underarms'
+  'Ноги до колена': 'Lower legs'
+  'Дорожка на животе': 'Navel line'
+  'Живот': 'Abdomen'
+  'Усики': 'Upper lip'
+  'Уши': 'Ears'
+  'Нос': 'Nose'
+  'Щёки': 'Cheeks'
+  'Глубокое бикини, ноги до колена, подмышечные впадины': 'Brazilian, lower legs, underarms'
+  'Глубокое бикини, руки, ноги, подмышечные впадины': 'Brazilian, arms, legs, underarms'
+
+  # Уход за волосами
+  'Женская': 'Women''s'
+  'Длинные / густые волосы': 'Long / thick hair'
+  'Детская': 'Kids'''
+  'Чёлка': 'Bangs'
+  'Кончики': 'Trim'
+  'Мужская': 'Men''s'
+  'Корни или длина': 'Roots or lengths'
+  'Корни + длина': 'Roots + lengths'
+  'Двойное тонирование': 'Double toning'
+  'Окрашивание бороды': 'Beard color'
+  'Контуринг': 'Contouring'
+  'Балаяж, шатуш': 'Balayage, shatush'
+  'Частичное осветление в сложных техниках': 'Partial lightening, advanced techniques'
+  'Вся голова в сложных техниках': 'Full head, advanced techniques'
+  'Тотал блонд': 'All-over blonde'
+  'Стойкое окрашивание корней': 'Permanent root color'
+  'Davines Naturaltech Tailoring': 'Davines Naturaltech Tailoring'
+  'Happiness for hair LEBEL': 'Happiness for hair LEBEL'
+  'Tokio Inkarami': 'Tokio Inkarami'
+  'По форме стрижки': 'Blowout'
+  'Лёгкие локоны': 'Soft curls'
+  'Локоны, текстура, тщательная проработка': 'Curls, texture and detailed styling'
+  'Выход из чёрного': 'Color correction from black'
+  'Консультация специалиста': 'Consultation with a specialist'
+
+  # Tokio Inkarami (и уточнения Tokio Inkarami в уходе за волосами)
+  'Короткие волосы': 'Short hair'
+  'Средние волосы': 'Medium-length hair'
+  'Длинные волосы': 'Long hair'
+
+  # Биозавивка
+  'Короткие волосы со стрижкой': 'Short hair, haircut included'
+  'Средние волосы со стрижкой': 'Medium-length hair, haircut included'
+  'Длинные волосы со стрижкой': 'Long hair, haircut included'
+
+  # Кератиновое выпрямление и ботокс волос
+  '20 см': '20 cm'
+  '30 см': '30 cm'
+  '40 см': '40 cm'
+  '50 см': '50 cm'
+  '60 см': '60 cm'
+  '70 см': '70 cm'
+  'Доплата за густоту': 'Extra for thick hair'
+
+  # Davines Naturaltech Tailoring
+  'Любая длина': 'Any length'
+
+  # Игольчатый РФ-лифтинг (Лицо полностью, Шея, Декольте, Живот, Ягодицы, Кисти — общие)
+  'Глаза': 'Eye area'
+  'Руки': 'Arms'
+  'Колени': 'Knees'
+  'Внутренняя сторона бедра': 'Inner thighs'
+  'Локти': 'Elbows'
+  'Нано насадка': 'Nano tip'
+  'Лицо + шея': 'Face + neck'
+  'Лицо + глаза': 'Face + eye area'
+  'Лицо + шея + декольте': 'Face + neck + decollete'
+  'Лицо + шея + глаза': 'Face + neck + eye area'
+  'Нано насадка РФ-лифтинг': 'Nano tip RF microneedling'
+  'Периорбитальная зона': 'Periorbital area'
+  'Лицо + периорбитальная зона': 'Face + periorbital area'
+  'Лицо + шея + периорбитальная зона': 'Face + neck + periorbital area'
+
+  # SMAS-лифтинг (Шея, Декольте, Периорбитальная зона — общие)
+  'Лицо': 'Face'
+  'Средняя + нижняя треть лица': 'Mid + lower face'
+  'Нижняя треть лица': 'Lower face'
+  # «Акция - Фулфейс + …»: метку акции даёт ui.price.promo, в словаре только сам набор.
+  'Фулфейс + зона шеи + декольте': 'Full face + neck + decollete'
+
+  # Удаление тату и татуажа: «Тату - 2×3 см» — название и уточнение-размер.
+  'Брови': 'Eyebrows'
+  'Веки': 'Eyelids'
+  'Губы': 'Lips'
+  'Тату': 'Tattoo'
+  '1,5×1,5 см': '1.5 × 1.5 cm'
+  '2×3 см': '2 × 3 cm'
+  '3×3 см': '3 × 3 cm'
+  '3×5 см': '3 × 5 cm'
+  '5×5 см': '5 × 5 cm'
+  '5×10 см': '5 × 10 cm'
+  '8×7 см': '8 × 7 cm'
+
+  # Уходовая косметология
+  'Ультразвуковая чистка': 'Ultrasonic cleansing facial'
+  'Комбинированная чистка': 'Combination cleansing facial'
+  'Механическая глубокая чистка': 'Deep cleansing facial with manual extractions'
+  'Чистка на косметике Renoderm': 'Renoderm cleansing facial'
+  'Карбоновый лазерный пилинг + маска': 'Carbon laser peel + mask'
+  'Атравматичная чистка Christina (Comodex)': 'Gentle Christina (Comodex) cleansing facial'
+  'Чистка спины': 'Back facial'
+  'Базовая процедура': 'Basic treatment'
+  'Дополнительные программы к основной': 'Add-on programs'
+  'Карбокситерапия на аппарате Oxygen': 'Carboxytherapy with the Oxygen device'
+  'Пилинги': 'Peels'
+  'Уходовые ампулы': 'Treatment ampoules'
+  'Маски на выбор': 'Mask of your choice'
+
+  # Ботулинотерапия. Refinex — до ответа салона на вопрос 10 (написание латиницей).
+  'Диспорт (1:3)': 'Dysport (1:3)'
+  'Набота': 'Nabota'
+  'Ботулакс': 'Botulax'
+  'Иннотокс': 'Innotox'
+  'Рефайнекс': 'Refinex'
+
+  # Эндосфера-терапия (Живот — общий)
+  'Всё тело': 'Full body'
+  'Ноги и бёдра': 'Legs and thighs'
+  'Курс': 'Course'
+
+  # Массаж: «Курс - 10 процедур» — название «Курс» и уточнение.
+  'Массаж тела': 'Body massage'
+  'Массаж лица': 'Facial massage'
+  'Антицеллюлитный массаж': 'Anti-cellulite massage'
+  '10 процедур': '10 treatments'
+
+descs:
+  'до {0} лет.': 'Under {0}.'
+  '*Только совместно с другой процедурой.': '*Only together with another service.'
+  'Краевая зона лица и головы.': 'Face-framing area along the hairline.'
+  'Лёгкое осветление без фольги.': 'Soft lightening without foils.'
+  'Не более {0} см корней.': 'Up to {0} cm of roots.'
+  'К стоимости сложной техники': 'Added to the price of an advanced technique'
+  'Первое посещение. Далее — {0} ฿': 'First visit. After that, ฿{0}'
+  'Кислотная смывка + техника.': 'Acid color remover + lightening technique.'
+  'При заказе услуги входит в её стоимость.': 'Included in the price when you book a service.'
+  'Каре': 'Bob length'
+  'До поясницы': 'Waist-length'
+  'Ниже поясницы': 'Below the waist'
+  'Одна процедура': 'Single session'
+  'Оба локтя': 'Both elbows'
+  'Обе кисти': 'Both hands'
+  'Область вокруг глаз': 'Around the eyes'
+  'Механическая + ультразвуковая': 'Manual extractions + ultrasonic'
+  'Акне': 'For acne'
+  '{0} этапов': '{0} steps'
+  'Женщины': 'Women'
+  'Мужчины': 'Men'
+  'Лицо + шея': 'Face + neck'
+  'Алмазная шлифовка, RF, микротоки': 'Diamond microdermabrasion, RF, microcurrent'
+  '{0} час': '{0} hour'
+  '{0} минут': '{0} minutes'
+  '{0} сеансов': '{0} sessions'
+  '+ {0} массаж в подарок': '+ {0} free massage'
+
+prices:
+  '{0} ฿/минута': '฿{0} per minute'
+  'бесплатно': 'Free'

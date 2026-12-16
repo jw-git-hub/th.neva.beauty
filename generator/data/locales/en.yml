@@ -1,0 +1,196 @@
+code: en
+html_lang: en
+og_locale: en_US
+url_prefix: "/en"
+months: [January, February, March, April, May, June, July, August, September, October, November, December]
+plural_rule: english
+# Запись суммы (остановка 1, развилка 4а): знак бата перед числом, разряды через запятую с четырёх знаков.
+money:
+  sign_first: true
+  group_separator: ","
+  group_from_digits: 4
+slugs:            # остановка 1, §2 — заморожены
+  volosy: hair-salon
+  uhod-za-volosami: haircut-and-color
+  tokio-inkarami: tokio-inkarami
+  biozavivka-volos: bio-perm
+  keratinovoe-vypryamlenie-volos: keratin-treatment
+  davines-naturaltech-tailoring: davines-naturaltech-tailoring
+  epilyaciya: hair-removal
+  lazernaya-epilyaciya: laser-hair-removal
+  elektroepilyaciya: electrolysis
+  saharnaya-epilyaciya: sugaring
+  apparatnaya-kosmetologiya: device-based-treatments
+  igolchatyj-rf-lifting: rf-microneedling
+  smas-lifting: hifu-treatment
+  udalenie-tatuirovok-lazerom: tattoo-removal
+  fotoomolozhenie-m22: m22-photorejuvenation
+  kosmetologiya: facials-and-injections
+  uhodovaya-kosmetologiya: facial-treatments
+  botulinoterapiya: botulinum-toxin-injections
+  korrekciya-figury: body-contouring
+  endosfera-terapiya: endosphere-therapy
+  massazh: massage
+  kosmetika: shop
+
+# Строки site.yml на английском. locations — в том же порядке, что в site.yml; у Дананга —
+# английская главная vn (остановка 1, §4 и §8). Валюта, телефон, мессенджеры — из site.yml.
+site:
+  # Без «·» из русского слогана: знака нет в шрифтах сайта.
+  tagline: "Beauty Salon on Koh Samui"
+  location: "Koh Samui, Thailand"
+  hours: "By appointment only"
+  booking_rule: "You can reschedule or cancel your appointment at least 24 hours in advance."
+  og_image:
+    default_alt: "Neva Beauty — Koh Samui: beauty salon and aesthetics on Samui"
+  locations:
+    - city: "Koh Samui"
+      country: "Thailand"
+    - city: "Da Nang"
+      country: "Vietnam"
+      url: "https://vn.neva.beauty/en/"
+
+ui:
+  # Меню, подвал, крошки, подписи экранных читалок — остановка 1, §4.
+  nav:
+    home: "Home"
+    main_label: "Main navigation"
+    open_menu: "Open menu"
+    close_menu: "Close menu"
+    drawer_label: "Mobile menu"
+    breadcrumbs_label: "Breadcrumb"
+    shop_label: "Shop"
+    shop_title: "Shop Our Products"
+  cta:
+    book: "Book now"
+    services: "Services"
+    more: "Learn more"
+    to_home: "Back to home"
+  price:
+    from: "from {price}"
+    # Метка акции в прайсе (глоссарий, маски прайса): слово стоит и в начале акционных строк.
+    promo: "Special offer"
+  # Текст, который гость отправляет в мессенджер кнопкой записи (остановка 1, §4).
+  contact:
+    text_generic: "Hello! I'd like to book an appointment"
+    text_page: "Hello! I'd like to book: {title}"
+    text_shop: "Hello! I'd like to buy some products"
+    text_product: "Hello! I'm interested in {product}"
+  faq:
+    eyebrow: "Questions & Answers"
+    title: "FAQ: {title}"
+  booking:
+    eyebrow: "Booking"
+  home:
+    services_eyebrow: "Services"
+    services_title: "Our Services"
+    services_lead: "Device-based treatments and beauty care tailored to your goals."
+    services_cta: "Know what you want? Message us and we'll find a time."
+    benefits_eyebrow: "Why {brand}"
+    popular_eyebrow: "Popular"
+    popular_title: "Popular Treatments"
+    popular_lead: "Prices are listed in Thai baht (฿)."
+    popular_cta: "Can't find your treatment? Ask us, and we'll tell you the price and suggest a time."
+    faq_title: "{brand} at a Glance"
+    booking_lead: "Tell us which treatment you're interested in. We'll reply by message, tell you the price and suggest an available time."
+  category:
+    eyebrow: "Category"
+    services_heading: "Services in the {title} Category"
+    card_alt: "{title} — {category} at {brand}"
+    compare_eyebrow: "Comparison"
+    compare_method: "Method"
+    compare_cta: "Not sure which method is right for you? Tell us your goal and we'll suggest one."
+    booking_lead: "Tell us which treatment in the {title} category interests you, and we'll help you choose both the method and a time."
+    others: "Other Services"
+    others_title: "What Else {brand} Offers besides {title}"
+  service:
+    hero_alt: "{title} at {brand}"
+    overview_eyebrow: "At the Salon"
+    benefits_eyebrow: "Benefits"
+    price_eyebrow: "Prices"
+    facts:
+      duration: "How long it takes"
+      included: "What's included"
+      sun: "Sun & sea"
+      course: "Time between sessions"
+      effect: "When you'll see results"
+    price_tabs_label: "Price list sections: {title}"
+    price_section_default: "Prices"
+    col_service: "Service"
+    col_price: "Price"
+    price_cta: "Does the price work for you? Message us and we'll book a time."
+    booking_lead: "Message us and we'll check whether {title} is right for you and suggest an available time."
+    related_eyebrow: "Pair It With"
+    related_title: "What Clients Choose Together with {title}"
+    catalog_name: "{title} — prices"
+  shop:
+    eyebrow: "Shop"
+    write: "Message us on WhatsApp"
+    brands_label: "Brands in the shop"
+    brand_eyebrow: "Brand"
+    ask: "Ask about availability"
+    ask_label: "Ask about availability: {product}"
+    steps_eyebrow: "How to Buy"
+    services_eyebrow: "Treatments"
+    services_label: "Hair services"
+  footer:
+    services_title: "Services"
+    contacts_title: "Contact"
+    updated: "Page updated"
+    privacy: "Privacy Policy"
+  locations:
+    title: "Our Salons"
+    here: "you are here"
+  not_found:
+    title: "Page Not Found"
+    text: "This link may be out of date. Go back to the home page or choose a service from the menu."
+    seo_title: "Page Not Found | {brand}"
+    seo_desc: "This page doesn't exist. Take a look at the services and prices of {brand}."
+  privacy:
+    seo_title: "Privacy Policy | {brand}"
+    seo_desc: "The {brand} website collects no data: there are no forms, your messages stay in the messaging apps, and visit counts are anonymous."
+  # Разделитель перед брендом — « | », как в английских title (остановка 1, §8).
+  og:
+    title: "{heading} | {brand}"
+    image_alt: "{title} at {brand}"
+  schema:
+    sections_name: "Service Categories at {brand}"
+    booking_channel: "Booking via messaging apps"
+  # Служебная заглушка даты: латиница, цифры, пробелы; сборка заменяет её настоящей датой.
+  date:
+    placeholder: "00 Month 0000"
+    human: "{month} {day}, {year}"
+  # У английского формы склонения только one и many (plural_rule: english).
+  count:
+    position:
+      one: "{count} product"
+      many: "{count} products"
+  llms:
+    heading: "# {brand} — English"
+    summary: "> {description}"
+    facts_title: "## Key Facts"
+    location: "- Location: {location} ({region} Province)"
+    hours: "- Visits: {hours}"
+    languages: "- Service languages: Russian, English"
+    currency: "- Price currency: Thai baht ({sign})"
+    phone: "- Phone and WhatsApp: {phone}"
+    reschedule: "- Rescheduling policy: {rule}"
+    absent_title: "## Not on This Site"
+    absent_address: "- The exact address is not published: it's shared when you book via a messaging app."
+    absent_hours: "- No opening hours are listed: the salon sees clients by appointment only."
+    absent_reviews: "- There are no reviews or ratings on the site, and the salon doesn't collect them."
+    absent_clinic: "- {brand} is a beauty salon, not a medical clinic."
+    pages_title: "## Pages"
+    section_with_prices: " — a category with {count} services, prices {span}"
+    section: " — a category"
+    services_title: "## Services"
+    price: "prices {span}"
+    duration: "duration: {duration}"
+    shop_title: "## Products for Sale"
+    shop_summary: " — {positions}, prices {span}"
+    shop_note: "- There is no shopping cart on the site: orders are placed via a messaging app, and products are picked up at the salon or delivered anywhere in Thailand."
+    shop_brand: "### {brand}"
+    product: "- {title}, {volume} — {price} — {kind}. {desc}"
+    faq_title: "## FAQ"
+    faq_question: "### {question}"
+    contacts_title: "## Contact"

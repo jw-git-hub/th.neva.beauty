@@ -1,0 +1,87 @@
+    <h1>Privacy Policy</h1>
+    <p>This English version is a translation provided for convenience. In the event of any discrepancy between this translation and the Russian version, the Russian version shall prevail. The Russian version is available at <a href="https://th.neva.beauty/privacy/" hreflang="ru">https://th.neva.beauty/privacy/</a>.</p>
+
+    <p>{{ site.brand_full }} is a beauty salon on Koh Samui. This website is a showcase: services, prices and contact details. You can book only by messaging us, so the website itself asks you for nothing and stores nothing about you.</p>
+
+    <h2>In Brief</h2>
+    <ul>
+      <li>There are no forms on the website at all: no booking form, no callback request, no subscription. There is nothing to enter here.</li>
+      <li>The salon does not keep a CRM or an electronic appointment book. Your conversation stays where you started it — on WhatsApp, Telegram or Instagram.</li>
+      <li>The website counts visits with Yandex Metrica. These statistics are anonymous: they do not show who exactly visited.</li>
+      <li>We do not sell, share or publish anyone's data, and we do not send out advertising.</li>
+    </ul>
+
+    <h2>What We See When You Message Us</h2>
+    <p>Booking happens through messaging apps. When you open a conversation, you show us exactly what the messaging app shows under its own settings, plus whatever you decide to write yourself: your name, the treatment you would like, a convenient time, sometimes a question about your skin or a photo. How much to share is up to you.</p>
+    <p>This conversation lives with the messaging app and on the salon receptionist's phone. We do not export it to spreadsheets, move it into a database or create a client record for you.</p>
+
+    {#- Роли ARIA дублируют родные намеренно: уже 768 px CSS складывает строки
+        в блоки, и Safari без явных ролей перестаёт считать это таблицей.
+        data-label — подпись колонки, которую на узком экране выводит ::before. #}
+    <table role="table">
+      <caption class="visually-hidden">What data is stored and where</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader">Channel</th>
+          <th role="columnheader">What we see</th>
+          <th role="columnheader">Where the data is kept</th>
+          <th role="columnheader">Whose rules apply</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <td role="rowheader">WhatsApp</td>
+          <td role="cell" data-label="What we see">Phone number, profile name and photo, the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">WhatsApp servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">WhatsApp (Meta)</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Telegram</td>
+          <td role="cell" data-label="What we see">Name and @username, phone number (if your settings make it visible), the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">Telegram servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">Telegram</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Instagram Direct</td>
+          <td role="cell" data-label="What we see">Your account and the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">Instagram servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">Instagram (Meta)</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Website</td>
+          <td role="cell" data-label="What we see">Anonymous visit statistics — no name or phone number</td>
+          <td role="cell" data-label="Where the data is kept">Yandex servers</td>
+          <td role="cell" data-label="Whose rules apply">Yandex Metrica</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>You can delete the conversation on your side with the messaging app's own tools. Ask us, and we will delete it on our side too.</p>
+
+    <h2>What the Website Collects</h2>
+    <p>The website's pages carry Yandex Metrica counter No. {{ site.metrika_id }}. It collects anonymous data: which pages were opened and for how long, from which device and browser, from which city and through which link visitors arrived. It holds no name, phone number or address — the website does not ask for them.</p>
+    <p>Webvisor — session recording with scrolling and cursor movement — is turned off on the counter: sessions are not recorded. Of the optional features, only the click map and link click tracking are on; they contain no personal data, and there is nothing to enter on the website anyway — it has no input fields.</p>
+    <p>Metrica sets its own cookies in your browser. You can block them in your browser settings or <a href="https://yandex.com/support/metrica/general/opt-out.html" rel="noopener">opt out of data collection by Metrica</a> — the website will keep working either way. The collected data is stored by Yandex and is subject to <a href="https://yandex.com/legal/confidential/" rel="noopener">Yandex's privacy policy</a>.</p>
+
+    <h2>What the Website Does Not Have</h2>
+    <ul>
+      <li>No forms, registration, personal account, shopping cart or online payment.</li>
+      <li>No newsletters — there is nowhere to subscribe.</li>
+      <li>No advertising pixels or retargeting: no Meta Pixel, no Google Ads, no Top.Mail.Ru.</li>
+      <li>No sharing of data with third parties: there is nothing to share.</li>
+    </ul>
+    <p>Links to the messaging apps and Instagram lead to other companies' websites, where their own rules apply rather than these.</p>
+
+    <h2>Which Country's Law Applies</h2>
+    <p>The salon operates on Samui and is subject to the laws of Thailand, including the Personal Data Protection Act (PDPA, B.E. 2562).</p>
+
+    <h2>Questions and Requests</h2>
+    <p>You can ask what we have about you, or ask us to delete your conversation, in the same place where you message us:</p>
+    <ul>
+      <li>WhatsApp: <a href="{{ site.contacts.whatsapp_url }}" {{ contact_marks('whatsapp', 'privacy') }}>{{ site.business.telephone }}</a></li>
+      <li>Telegram: <a href="{{ site.contacts.telegram_url }}" {{ contact_marks('telegram', 'privacy') }}>{{ site.contacts.telegram_url | handle }}</a></li>
+      <li>Instagram: <a href="{{ site.contacts.instagram_url }}" {{ contact_marks('instagram', 'privacy') }}>{{ site.contacts.instagram_url | handle }}</a></li>
+    </ul>
+
+    <h2>Changes</h2>
+    <p>This page was last updated on August 31, 2026. The current version is always available at <a href="{{ url('privacy') }}">{{ url('privacy') }}</a>.</p>
