@@ -5,9 +5,9 @@
 накладка есть и у витрины (locales/<код>/products.yml); прайс переводится целиком, а не
 при показе; автотест пар строк (translation_pairs) проверяет и накладку витрины, а
 каталог языков (directory) передаётся и ему — глоссарий и исключения пар берутся оттуда;
-замок перевода (translation_lock) проверяется здесь же, из translation_problems, и сверяет
-и витрину, а prepare начинает ошибку с translation_lock.lock_help, если сборку остановил
-замок (в vn этой инструкции нет); модуль не знает build.
+prepare начинает ошибку с translation_lock.lock_help, если у языка есть замок (в vn этой
+инструкции нет); имена файлов накладок (CONTENT_FILE, PRODUCTS_FILE) живут в locales.py —
+их знает и translation_lock, а импорт translation в нём дал бы круг; модуль не знает build.
 
 Основной язык (первый в site.yml, живёт в корне) — мастер: его данные берутся как
 есть. Любой другой язык собирается из data/locales/<код>/: накладок content.yml и
@@ -111,7 +111,7 @@ def _privacy_texts(locale, main_locale, directory):
     """(русский шаблон, перевод шаблона) политики или None, если перевода нет."""
     if not privacy_exists(locale.code, directory):
         return None
-    return tuple((directory / code / PRIVACY_FILE).read_text(encoding="utf-8")
+    return tuple(translation_lock.load_privacy_source(code, directory)
                  for code in (main_locale.code, locale.code))
 
 
@@ -167,10 +167,12 @@ def translation_problems(locale, main_locale, data, directory=LOCALES_DIR, check
     return data._replace(site=site, content=content, prices=prices, products=products), problems
 
 
-def _lock_header(code, problems):
-    """Инструкция замка — первой строкой ошибки, если сборку остановил именно он."""
-    stopped_by_lock = any(problem.group == translation_problem.LOCK for problem in problems)
-    return translation_lock.lock_help(code) if stopped_by_lock else ""
+def _lock_header(code, directory):
+    """Инструкция замка — первой строкой ошибки, если у языка есть замок: перевод уже
+    принят, и любая ошибка почти всегда значит, что он отстал от русской правки (в замок
+    не входят цены — их правка падает в группе prices); причина названа в списке ниже."""
+    has_lock = translation_lock.load_lock(code, directory) is not None
+    return translation_lock.lock_help(code) if has_lock else ""
 
 
 def prepare(locale, main_locale, data, directory=LOCALES_DIR):
@@ -178,7 +180,7 @@ def prepare(locale, main_locale, data, directory=LOCALES_DIR):
     с проблемами — ошибка со всем списком."""
     language, problems = translation_problems(locale, main_locale, data, directory)
     if problems:
-        raise ValueError(_lock_header(locale.code, problems)
+        raise ValueError(_lock_header(locale.code, directory)
                          + f"Перевод {locale.code} не готов, проблем: {len(problems)}. "
                          f"Список — python generator/translation_status.py {locale.code}\n"
                          + "\n".join(problems))

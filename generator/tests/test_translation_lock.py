@@ -48,7 +48,7 @@ def main():
 
 
 @pytest.fixture
-def synthetic(main):
+def synthetic():
     return build.SiteData(SITE, CONTENT, {}, PRODUCTS)
 
 
@@ -129,7 +129,8 @@ def test_new_and_removed_strings_are_named(current):
     assert lock.lock_problems(current, new, "en") == [
         "замок content.home.new: строки нет в замке — переведите в "
         "data/locales/en/content.yml и поставьте замок заново",
-        "замок privacy: в мастере строки больше нет"]
+        "замок privacy: в мастере строки больше нет — удалите перевод в "
+        "data/locales/en/privacy.html.j2 и поставьте замок заново"]
 
 
 def test_relocking_lists_changed_added_and_removed_paths(current):
@@ -208,7 +209,17 @@ def test_prepare_with_changed_string_starts_with_the_help(data, main, directory)
     assert "русский текст изменился — обновите перевод в data/locales/en/content.yml" in message
 
 
-def test_prepare_without_lock_problems_has_no_help(data, main, directory):
+def test_prepare_with_lock_and_foreign_failure_still_starts_with_the_help(data, main, directory):
+    locked_directory(directory)
+    (directory / "en" / PRIVACY_FILE).unlink()
+    english = load_locale("en", directory)
+    with pytest.raises(ValueError) as error:
+        translation.prepare(english, main, data, directory)
+    assert str(error.value).startswith(lock.lock_help("en"))
+    assert "privacy: нет перевода политики" in str(error.value)
+
+
+def test_prepare_without_lock_has_no_help(data, main, directory):
     (directory / "en" / PRIVACY_FILE).unlink()
     english = load_locale("en", directory)
     with pytest.raises(ValueError) as error:
@@ -225,7 +236,7 @@ def test_lock_problems_are_in_their_own_group(data, main, directory):
     assert translation_status.grouped(problems).keys() == {translation_problem.LOCK}
 
 
-def test_status_prints_the_lock_group(data, directory, capsys):
+def test_status_prints_the_lock_group(directory, capsys):
     locked_directory(directory)
     edited_lock(directory, "ui.nav.home")
     with pytest.raises(SystemExit):
@@ -233,7 +244,7 @@ def test_status_prints_the_lock_group(data, directory, capsys):
     assert "## lock: 1" in capsys.readouterr().out
 
 
-def test_locking_unready_translation_refuses_and_writes_nothing(directory, capsys):
+def test_locking_unready_translation_refuses_and_writes_nothing(directory):
     (directory / "en" / PRIVACY_FILE).unlink()
     with pytest.raises(SystemExit) as error:
         lock_translation.main("en", directory)
@@ -242,7 +253,7 @@ def test_locking_unready_translation_refuses_and_writes_nothing(directory, capsy
     assert not (directory / "en" / lock.LOCK_FILE).exists()
 
 
-def test_locking_ready_translation_writes_the_lock_once(data, directory, capsys):
+def test_locking_ready_translation_writes_the_lock_once(directory, capsys):
     lock_translation.main("en", directory)
     written = lock.load_lock("en", directory)
     first = capsys.readouterr().out
@@ -253,7 +264,7 @@ def test_locking_ready_translation_writes_the_lock_once(data, directory, capsys)
     assert lock.load_lock("en", directory) == written
 
 
-def test_relocking_prints_changed_paths_before_the_count(data, directory, capsys):
+def test_relocking_prints_changed_paths_before_the_count(directory, capsys):
     lock_translation.main("en", directory)
     capsys.readouterr()
     edited_lock(directory, "privacy")
