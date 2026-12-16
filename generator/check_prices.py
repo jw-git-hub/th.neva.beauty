@@ -30,6 +30,7 @@ import re
 import sys
 from collections import Counter
 from functools import lru_cache
+from typing import NamedTuple
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -119,7 +120,9 @@ CURRENCY_CODE = SITE_CONFIG["business"]["currency"]
 CURRENCY_SIGN_PATTERN = rf"(?:{re.escape(CURRENCY_SIGN)}|(?<![A-Za-z]){CURRENCY_CODE}(?![A-Za-z]))"
 SPACE_SEPARATORS = " \u00a0\u202f"
 RANGE_DASH = "[–-]"
-DIGIT_RUN_RE = re.compile(r"\d+")
+# Разделители разрядов, которые знают языки сайта: по ним ищутся все суммы страницы, а
+# записанные не по записи её языка («9,500 ฿» у русской, «9 500 ฿» у английской) — находка.
+KNOWN_SEPARATORS = (" ", ",")
 
 
 def group_pattern(separator):
@@ -141,25 +144,55 @@ def amount_regexes(separators):
     return re.compile(number), re.compile(f"{sign_first}|{sign_last}")
 
 
-def amounts_with_separators(text, separators):
-    """Все суммы текста числами; separators — разделители разрядов, которые здесь допустимы."""
-    number_re, amount_re = amount_regexes(tuple(separators))
+class AmountReading(NamedTuple):
+    """Суммы текста: numbers — записанные по записи языка, misgrouped — с чужими разрядами."""
+    numbers: list
+    misgrouped: list
+
+
+def grouped_numbers(span, separators):
+    """Числа суммы span при разрядах, допустимых separators."""
+    number_re, amount_re = amount_regexes(separators)
     return [int(re.sub(r"\D", "", number))
-            for match in amount_re.finditer(text)
+            for match in amount_re.finditer(span)
             for number in number_re.findall(match.group(0))]
+
+
+def read_amounts(text, separators):
+    """Суммы текста: ищутся по всем известным разделителям, а числа берутся только из тех,
+    что записаны по separators. Сумма с чужими разрядами не читается последней группой:
+    «9,500 ฿» на русской странице — не 500, а находка."""
+    separators = tuple(dict.fromkeys(separators))
+    reading = AmountReading([], [])
+    for match in amount_regexes(KNOWN_SEPARATORS)[1].finditer(text):
+        span = match.group(0)
+        known = grouped_numbers(span, KNOWN_SEPARATORS)
+        if grouped_numbers(span, separators) == known:
+            reading.numbers.extend(known)
+        else:
+            reading.misgrouped.append(clean(span))
+    return reading
+
+
+def page_amounts(text, money):
+    """Суммы текста страницы языка money."""
+    return read_amounts(text, (money.group_separator,))
 
 
 def price_numbers(text, money):
     """Все суммы текста страницы языка money числами: «10 000 ฿» → 10000, «300–5000 ฿» →
     300 и 5000; на английской странице ещё «฿2,500», «THB 400», «฿600–฿1,200»."""
-    return amounts_with_separators(text, (money.group_separator,))
+    return page_amounts(text, money).numbers
+
+
+def llms_amounts(text, locales):
+    """Суммы выжимки для ИИ: в ней блоки всех собранных языков, поэтому разряды читаются
+    по разделителям всех ожидаемых языков сразу."""
+    return read_amounts(text, [locale.money.group_separator for locale in locales])
 
 
 def llms_numbers(text, locales):
-    """Суммы выжимки для ИИ: в ней блоки всех собранных языков, поэтому разряды читаются
-    по разделителям всех ожидаемых языков сразу."""
-    return amounts_with_separators(
-        text, [locale.money.group_separator for locale in locales])
+    return llms_amounts(text, locales).numbers
 
 
 def catalogue_numbers():
@@ -270,9 +303,11 @@ def prose_text(soup):
     return soup.get_text(" ")
 
 
-def check_prose(page_name, numbers, allowed):
-    """Уровень 2: сумма, названная прозой, обязана быть в прайсе."""
-    for number in numbers:
+def check_prose(page_name, reading, allowed, language):
+    """Уровень 2: сумма, названная прозой, обязана быть в прайсе и записана по записи языка."""
+    for span in reading.misgrouped:
+        problems.append(f"проза {page_name}: сумма «{span}» записана не по записи языка {language}")
+    for number in reading.numbers:
         if number not in allowed:
             problems.append(f"проза {page_name}: суммы {number} {CURRENCY_SIGN} "
                             f"нет ни в одном прайсе")
@@ -296,10 +331,11 @@ def check_pages():
                                                    if soup.html else "", LOCALES))
             continue
         check_cards(page_name, soup, locale)
-        check_prose(page_name, price_numbers(prose_text(soup), locale.money),
-                    with_products if page_name in shop_pages else allowed)
+        check_prose(page_name, page_amounts(prose_text(soup), locale.money),
+                    with_products if page_name in shop_pages else allowed, locale.code)
     llms_text = (SITE / LLMS_TXT).read_text(encoding="utf-8")
-    check_prose(LLMS_TXT, llms_numbers(llms_text, LOCALES), with_products)
+    check_prose(LLMS_TXT, llms_amounts(llms_text, LOCALES), with_products,
+                ", ".join(locale.code for locale in LOCALES))
 
 
 # ── Уровень 5: витрина товара против products.yml ─────────────────────────────

@@ -115,8 +115,44 @@ def test_english_page_reads_amounts_with_the_sign_on_either_side(text, expected)
     assert check_prices.price_numbers(text, ENGLISH) == expected
 
 
-def test_space_is_not_a_group_separator_on_an_english_page():
-    assert check_prices.price_numbers("THB 10 000", ENGLISH) == [10]
+# ── Разряды не по записи языка страницы ───────────────────────────────────────
+
+CATALOGUE_AMOUNT = 500
+
+
+@pytest.mark.parametrize("money, text, span", [
+    (RUSSIAN, "Курс — 9,500 ฿", "9,500 ฿"),
+    (RUSSIAN, "Курс — 12,300 ฿", "12,300 ฿"),
+    (ENGLISH, "Course 9 500 ฿", "9 500 ฿"),
+    (ENGLISH, "Course ฿100 500", "฿100 500"),
+    (ENGLISH, "THB 10 000", "THB 10 000"),
+])
+def test_amount_grouped_not_by_the_page_language_is_no_number_but_a_finding(money, text, span):
+    reading = check_prices.read_amounts(text, (money.group_separator,))
+    assert reading.numbers == [] and reading.misgrouped == [span]
+    assert check_prices.price_numbers(text, money) == []
+
+
+@pytest.mark.parametrize("money, text", [
+    (RUSSIAN, f"Курс — 9{NBSP}500{NBSP}฿ и 2500 ฿"),
+    (ENGLISH, "Course ฿9,500 and THB 400, from 2,500 ฿"),
+    (ENGLISH, "from ฿2,500 per 3 sessions"),
+])
+def test_amount_grouped_by_the_page_language_has_no_finding(money, text):
+    reading = check_prices.read_amounts(text, (money.group_separator,))
+    assert reading.misgrouped == [] and reading.numbers
+
+
+@pytest.mark.parametrize("money, text, span", [
+    (RUSSIAN, "Курс — 9,500 ฿", "9,500 ฿"),
+    (ENGLISH, "Course 9 500 ฿", "9 500 ฿"),
+])
+def test_misgrouped_amount_is_reported_even_if_its_last_group_is_in_the_catalogue(
+        money, text, span):
+    reading = check_prices.read_amounts(text, (money.group_separator,))
+    check_prices.check_prose("страница", reading, {CATALOGUE_AMOUNT}, "ru")
+    assert len(check_prices.problems) == 1
+    assert f"«{span}» записана не по записи языка ru" in check_prices.problems[0]
 
 
 def test_llms_reads_the_amounts_of_every_expected_language():
@@ -126,7 +162,7 @@ def test_llms_reads_the_amounts_of_every_expected_language():
 
 
 def test_llms_of_a_single_language_does_not_read_the_other_ones_commas():
-    assert check_prices.llms_numbers("฿2,500", [check_prices.LOCALE]) == [2]
+    assert check_prices.llms_numbers("฿2,500", [check_prices.LOCALE]) == []
 
 
 # ── Позиционное равенство ─────────────────────────────────────────────────────
@@ -225,6 +261,16 @@ def test_catalogue_english_amount_in_prose_passes(english_site, tmp_path):
     point_at(directory)
     check_prices.check_pages()
     assert check_prices.problems == []
+
+
+def test_misgrouped_english_amount_in_prose_is_reported(english_site, tmp_path):
+    directory = copy_site(english_site, tmp_path)
+    page = english_page(directory, PAGE_WITH_OPEN_PRICES, english_site)
+    edit_file(page, add_prose("<p>Treatment from 4 000 ฿ today.</p>"))
+    point_at(directory)
+    check_prices.check_pages()
+    assert any(page.name in problem and "«4 000 ฿» записана не по записи языка en" in problem
+               for problem in check_prices.problems), check_prices.problems
 
 
 def test_invented_english_amount_in_llms_is_reported(english_site, tmp_path):

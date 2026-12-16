@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import check_prices
 from check_prices import (cross_page_conflicts, check_cards, check_prose,
-                          price_numbers, prose_text)
+                          page_amounts, price_numbers, prose_text)
 
 NBSP = " "
 RUSSIAN = check_prices.LOCALE.money
@@ -61,12 +61,12 @@ def test_number_without_currency_ignored():
 # ── Уровень 2: суммы в прозе ──────────────────────────────────────────────────
 
 def test_prose_price_from_catalogue_passes():
-    check_prose("страница", price_numbers("Процедура стоит 2500 ฿.", RUSSIAN), {2500})
+    check_prose("страница", page_amounts("Процедура стоит 2500 ฿.", RUSSIAN), {2500}, "ru")
     assert check_prices.problems == []
 
 
 def test_invented_prose_price_caught():
-    check_prose("страница", price_numbers("Процедура стоит 2400 ฿.", RUSSIAN), {2500})
+    check_prose("страница", page_amounts("Процедура стоит 2400 ฿.", RUSSIAN), {2500}, "ru")
     assert len(check_prices.problems) == 1
     assert "2400" in check_prices.problems[0]
 
