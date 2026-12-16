@@ -106,6 +106,31 @@ def test_link_leaving_en_is_reported(built):
                for problem in problems), problems
 
 
+def test_link_with_hreflang_of_another_language_is_a_language_switch(built):
+    problems = page_problems(built, HOME,
+                             append_to_main('<a href="/privacy/" hreflang="ru">x</a>'))
+    assert not any("/privacy/" in problem for problem in problems), problems
+
+
+def test_link_out_of_en_without_hreflang_is_still_reported(built):
+    problems = page_problems(built, HOME, append_to_main('<a href="/privacy/">x</a>'))
+    assert any("ведёт за пределы /en/" in problem and "/privacy/" in problem
+               for problem in problems), problems
+
+
+def test_link_with_hreflang_of_its_own_language_out_of_en_is_reported(built):
+    problems = page_problems(built, HOME,
+                             append_to_main('<a href="/privacy/" hreflang="en">x</a>'))
+    assert any("ведёт за пределы /en/" in problem and "/privacy/" in problem
+               for problem in problems), problems
+
+
+def test_language_switch_to_a_missing_file_is_reported(built):
+    problems = page_problems(built, HOME,
+                             append_to_main('<a href="/no-such-page/" hreflang="ru">x</a>'))
+    assert any("нет файла /no-such-page/" in problem for problem in problems), problems
+
+
 def test_link_to_a_missing_file_is_reported(built):
     problems = page_problems(built, HOME, append_to_main('<a href="/en/no-such-page/">x</a>'))
     assert any("нет файла /en/no-such-page/" in problem for problem in problems)

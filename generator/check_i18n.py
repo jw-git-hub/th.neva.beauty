@@ -10,7 +10,7 @@
 пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов ожидаемых языков, а не только страница под префиксом
-языка; урезаны проверка base_path и переключатель языков — их на сайте ещё нет.
+языка; урезана проверка base_path — её на сайте ещё нет.
 
 Английская версия ломается тихо: страница открывается и выглядит правильно, а поисковик
 видит лишний hreflang, ссылка ведёт на несуществующий файл или в русский раздел, а в
@@ -199,11 +199,17 @@ def file_exists(site_dir, path):
     return (target / INDEX_FILE).is_file() if target.is_dir() else target.is_file()
 
 
+def is_language_switch(tag, locale):
+    """Ссылка с hreflang чужого языка (переключатель, оговорка политики) уходит из языка намеренно."""
+    return tag.name == "a" and tag.get("hreflang") not in (None, locale.html_lang)
+
+
 def link_problem(tag, path, locale, site_dir):
     if not file_exists(site_dir, path):
         return f"нет файла {path}"
     prefix = locale.url_prefix + "/"
-    if tag.name == "a" and is_page_path(path) and not (path + "/").startswith(prefix):
+    if tag.name == "a" and is_page_path(path) and not is_language_switch(tag, locale) \
+            and not (path + "/").startswith(prefix):
         return f"ссылка {path} ведёт за пределы {prefix}"
     return None
 
