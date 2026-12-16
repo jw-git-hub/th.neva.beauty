@@ -341,6 +341,26 @@ def test_ui_problems_unknown_form_of_a_plural_stem_is_not_in_the_main_language()
     assert ui_problems(main, other) == ["ui count.position.zero: лишний ключ — в основном языке его нет"]
 
 
+@pytest.mark.parametrize("lone_form", ["one", "many"])
+def test_ui_problems_lone_form_key_is_an_ordinary_key_not_a_plural_stem(lone_form):
+    main = load_locale("ru")
+    key = f"booking.{lone_form}"
+    main = replace(main, ui={**main.ui, key: "Booking"})
+    other = english_of(main, drop=["count.position.few"])
+    assert ui_problems(main, other) == []
+    assert ui_problems(main, replace(other, ui={k: v for k, v in other.ui.items() if k != key})) == [
+        f"ui {key}: нет перевода"]
+
+
+def test_ui_problems_form_missing_in_main_is_compared_with_the_many_form():
+    main = replace(load_locale("ru"), plural_rule="english", ui={
+        "count.position.one": "{count} item", "count.position.many": "{count} items"})
+    other = replace(main, code="ru", plural_rule="east_slavic", ui={
+        "count.position.one": "{count} позиция", "count.position.few": "позиции",
+        "count.position.many": "{count} позиций"})
+    assert ui_problems(main, other) == ["ui count.position.few: потерян параметр {count}"]
+
+
 def test_ui_problems_form_name_outside_a_plural_stem_is_an_ordinary_key():
     main = load_locale("ru")
     other = english_of(main, drop=["count.position.few"], **{"nav.few": "few"})

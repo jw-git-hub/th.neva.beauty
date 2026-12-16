@@ -56,7 +56,7 @@ def test_plural_form_is_always_one_of_the_forms_of_the_rule(rule):
     assert {plural_form(count, rule) for count in range(300)} == set(forms(rule))
 
 
-def test_locale_count_in_english_has_only_one_and_many(tmp_path):
+def test_locale_count_in_english_has_only_one_and_many():
     locale = replace(load_locale("ru"), plural_rule="english", ui={
         "count.position.one": "{count} item", "count.position.many": "{count} items"})
     assert [locale.count("count.position", n) for n in (1, 2, 24)] == [

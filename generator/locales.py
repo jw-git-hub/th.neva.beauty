@@ -99,7 +99,7 @@ class Locale:
 
     def count(self, key, count):
         """Число с согласованным словом: count(«count.position», 24) → «24 позиции».
-        Форму выбирает правило склонения языка, строки — ключи `<key>.one|few|many`."""
+        Форму выбирает правило склонения языка, строки — ключи `<key>.<форма>` по формам этого правила."""
         return self.t(f"{key}.{plural_form(count, self.plural_rule)}", count=count)
 
     def format_from(self, price):
@@ -387,10 +387,8 @@ def _params_problem(main_text, other_text, key):
             or _names_problem(_params(main_text), {name for name, _, _ in fields}, key))
 
 
-def _key_problem(main, other, key, main_key=None):
-    """Проблема одной строки перевода; main_key — строка основного языка, с которой её сверять
-    (по умолчанию та же)."""
-    main_text = main.ui[main_key or key]
+def _key_problem(main_text, other, key):
+    """Проблема одной строки перевода; main_text — строка основного языка, с которой её сверять."""
     if key not in other.ui:
         return f"ui {key}: нет перевода"
     if not isinstance(other.ui[key], str):
@@ -412,8 +410,11 @@ def _split_form(key):
 
 
 def _plural_stems(main):
-    """Основы строк склонения: у них в основном языке есть ключи <основа>.<форма>."""
-    return {stem for stem, form in map(_split_form, main.ui) if form}
+    """Основы строк склонения: у них в основном языке есть ключи <основа>.<форма> по всем
+    формам его правила. Одинокий «reviews.many» — обычный ключ, не склонение."""
+    stems = {stem for stem, form in map(_split_form, main.ui) if form}
+    return {stem for stem in stems
+            if all(f"{stem}.{form}" in main.ui for form in forms(main.plural_rule))}
 
 
 def _is_plural_key(key, stems):
@@ -452,6 +453,6 @@ def ui_problems(main, other):
     перевод даёт по формам своего правила: у английского one и many, без few."""
     expected = _expected_keys(main, other)
     problems = [problem for key in sorted(expected)
-                if (problem := _key_problem(main, other, key, _main_key(main, key)))]
+                if (problem := _key_problem(main.ui[_main_key(main, key)], other, key))]
     problems += [_extra_problem(main, other, key) for key in sorted(set(other.ui) - set(expected))]
     return problems
