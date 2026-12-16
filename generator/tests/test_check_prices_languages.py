@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build
 import check_prices
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
-from locales import parse_locale
+from locales import MoneyFormat, parse_locale
 from routes import Routes
 from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
 
@@ -41,6 +41,10 @@ def english_site(built, monkeypatch):
     monkeypatch.setattr(check_prices, "ROUTES", check_prices.ROUTES)
     monkeypatch.setattr(check_prices, "LOCALES", check_prices.LOCALES)
     return built
+
+
+def parse_money(settings):
+    return MoneyFormat(**settings)
 
 
 def point_at(directory):
@@ -70,13 +74,59 @@ def test_range_keeps_both_bounds():
     assert check_prices.integers("600 -1200 ฿") == [600, 1200]
 
 
-def test_prose_price_with_comma_groups_is_one_number():
-    assert check_prices.price_numbers("from 4,000 ฿") == [4000]
-    assert check_prices.price_numbers("300–35,000 ฿") == [300, 35000]
+RUSSIAN = check_prices.LOCALE.money
+ENGLISH = parse_money(ENGLISH_MONEY)
 
 
-def test_decimal_comma_is_not_a_group():
-    assert check_prices.price_numbers("в 2, 5000 ฿") == [5000]
+@pytest.mark.parametrize("text, expected", [
+    ("Сеанс — 15 000 ฿", [15000]),
+    (f"Сеанс — 15{NBSP}000{NBSP}฿", [15000]),
+    (f"15{NARROW_NBSP}000 ฿", [15000]),
+    ("300–5000 ฿", [300, 5000]),
+    ("Morpheus 8 — 15 000 ฿", [15000]),
+    ("2500 ฿", [2500]),
+    ("в 2, 5000 ฿", [5000]),
+    ("курс 10 процедур, 2026 год", []),
+])
+def test_russian_page_reads_amounts_with_the_sign_after(text, expected):
+    assert check_prices.price_numbers(text, RUSSIAN) == expected
+
+
+def test_comma_is_not_a_group_separator_on_a_russian_page():
+    assert 4000 not in check_prices.price_numbers("4,000 ฿", RUSSIAN)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("from ฿2,500", [2500]),
+    ("฿600–฿1,200", [600, 1200]),
+    ("THB 400", [400]),
+    ("THB 1,500–2,000", [1500, 2000]),
+    ("+฿2,000", [2000]),
+    ("2,500 ฿", [2500]),
+    ("฿20,000", [20000]),
+    ("฿35 per minute", [35]),
+    ("from 4,000 ฿", [4000]),
+    ("300–35,000 ฿", [300, 35000]),
+    ("Morpheus8, 3 sessions", []),
+    ("THB 400, 3 sessions", [400]),
+    ("Morpheus 8 — ฿15,000", [15000]),
+])
+def test_english_page_reads_amounts_with_the_sign_on_either_side(text, expected):
+    assert check_prices.price_numbers(text, ENGLISH) == expected
+
+
+def test_space_is_not_a_group_separator_on_an_english_page():
+    assert check_prices.price_numbers("THB 10 000", ENGLISH) == [10]
+
+
+def test_llms_reads_the_amounts_of_every_expected_language():
+    locales = [check_prices.LOCALE, english_locale()]
+    text = f"цены 700–20{NBSP}000{NBSP}฿ / prices from ฿2,500, THB 400"
+    assert check_prices.llms_numbers(text, locales) == [700, 20000, 2500, 400]
+
+
+def test_llms_of_a_single_language_does_not_read_the_other_ones_commas():
+    assert check_prices.llms_numbers("฿2,500", [check_prices.LOCALE]) == [2]
 
 
 # ── Позиционное равенство ─────────────────────────────────────────────────────
@@ -145,6 +195,45 @@ def test_missing_english_page_is_a_problem_not_a_crash(english_site, tmp_path):
     check_prices.check_language_prices()
     assert any("нет страницы" in problem and PAGE_WITH_WORD_PRICES in problem
                for problem in check_prices.problems)
+
+
+# ── Проза английской страницы ─────────────────────────────────────────────────
+
+INVENTED_PROSE = "<p>Treatment from ฿99,999 today.</p>"
+CATALOGUE_PROSE = "<p>Treatment from ฿4,000 today.</p>"
+INVENTED_PROSE_PROBLEM = "суммы 99999 ฿ нет ни в одном прайсе"
+
+
+def add_prose(paragraph):
+    return lambda html: html.replace("</main>", f"{paragraph}</main>", 1)
+
+
+def test_invented_english_amount_in_prose_is_reported(english_site, tmp_path):
+    directory = copy_site(english_site, tmp_path)
+    page = english_page(directory, PAGE_WITH_OPEN_PRICES, english_site)
+    edit_file(page, add_prose(INVENTED_PROSE))
+    point_at(directory)
+    check_prices.check_pages()
+    assert any(page.name in problem and INVENTED_PROSE_PROBLEM in problem
+               for problem in check_prices.problems), check_prices.problems
+
+
+def test_catalogue_english_amount_in_prose_passes(english_site, tmp_path):
+    directory = copy_site(english_site, tmp_path)
+    edit_file(english_page(directory, PAGE_WITH_OPEN_PRICES, english_site),
+              add_prose(CATALOGUE_PROSE))
+    point_at(directory)
+    check_prices.check_pages()
+    assert check_prices.problems == []
+
+
+def test_invented_english_amount_in_llms_is_reported(english_site, tmp_path):
+    directory = copy_site(english_site, tmp_path)
+    edit_file(directory / check_prices.LLMS_TXT, lambda text: f"{text}\nfrom ฿99,999\n")
+    point_at(directory)
+    check_prices.check_pages()
+    assert any(check_prices.LLMS_TXT in problem and INVENTED_PROSE_PROBLEM in problem
+               for problem in check_prices.problems), check_prices.problems
 
 
 # ── Карточки по таблице маршрутов ─────────────────────────────────────────────

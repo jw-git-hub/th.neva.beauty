@@ -19,6 +19,7 @@ from check_prices import (cross_page_conflicts, check_cards, check_prose,
                           price_numbers, prose_text)
 
 NBSP = " "
+RUSSIAN = check_prices.LOCALE.money
 
 
 @pytest.fixture(autouse=True)
@@ -32,40 +33,40 @@ def clear_problems():
 # ── Разбор сумм ───────────────────────────────────────────────────────────────
 
 def test_plain_price():
-    assert price_numbers("2500 ฿") == [2500]
+    assert price_numbers("2500 ฿", RUSSIAN) == [2500]
 
 
 def test_grouped_thousands():
-    assert price_numbers(f"10{NBSP}000{NBSP}฿") == [10000]
+    assert price_numbers(f"10{NBSP}000{NBSP}฿", RUSSIAN) == [10000]
 
 
 def test_range_gives_both_bounds():
-    assert price_numbers(f"300–35{NBSP}000{NBSP}฿") == [300, 35000]
+    assert price_numbers(f"300–35{NBSP}000{NBSP}฿", RUSSIAN) == [300, 35000]
 
 
 def test_spaced_dash_is_punctuation_not_a_range():
     """«Morpheus 8 — 15 000 ฿»: номер модели ценой не становится."""
-    assert price_numbers(f"на Morpheus 8 — 15{NBSP}000{NBSP}฿") == [15000]
+    assert price_numbers(f"на Morpheus 8 — 15{NBSP}000{NBSP}฿", RUSSIAN) == [15000]
 
 
 def test_surcharge_and_per_minute_are_prices_too():
-    assert price_numbers("+500 ฿") == [500]
-    assert price_numbers("35 ฿/минута") == [35]
+    assert price_numbers("+500 ฿", RUSSIAN) == [500]
+    assert price_numbers("35 ฿/минута", RUSSIAN) == [35]
 
 
 def test_number_without_currency_ignored():
-    assert price_numbers("курс 10 процедур, 2026 год") == []
+    assert price_numbers("курс 10 процедур, 2026 год", RUSSIAN) == []
 
 
 # ── Уровень 2: суммы в прозе ──────────────────────────────────────────────────
 
 def test_prose_price_from_catalogue_passes():
-    check_prose("страница", "Процедура стоит 2500 ฿.", {2500})
+    check_prose("страница", price_numbers("Процедура стоит 2500 ฿.", RUSSIAN), {2500})
     assert check_prices.problems == []
 
 
 def test_invented_prose_price_caught():
-    check_prose("страница", "Процедура стоит 2400 ฿.", {2500})
+    check_prose("страница", price_numbers("Процедура стоит 2400 ฿.", RUSSIAN), {2500})
     assert len(check_prices.problems) == 1
     assert "2400" in check_prices.problems[0]
 
@@ -75,7 +76,7 @@ def test_prose_skips_the_pricelist_table():
     soup = BeautifulSoup(
         '<p>от 2500 ฿</p><table class="pricelist"><tr><td>9999 ฿</td></tr></table>',
         "html.parser")
-    assert price_numbers(prose_text(soup)) == [2500]
+    assert price_numbers(prose_text(soup), RUSSIAN) == [2500]
 
 
 # ── Уровень 3: карточки «от … ฿» ──────────────────────────────────────────────

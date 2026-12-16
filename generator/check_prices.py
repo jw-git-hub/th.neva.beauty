@@ -4,7 +4,7 @@
 
 Пять уровней сверки:
   1. таблица прайса — построчно против прайса своей страницы;
-  2. суммы в прозе — каждое число со знаком бата вне таблицы обязано быть
+  2. суммы в прозе — каждое число со знаком бата (฿ или THB) вне таблицы обязано быть
      в прайсе хоть одной услуги (на витрине — ещё и в products.yml);
   3. карточки «от … ฿» — обязаны равняться минимуму той услуги, куда ведут;
   4. противоречия между страницами — услуга со своей страницей, попавшая
@@ -19,7 +19,9 @@
 Языки. Уровни 1, 4 и 5 сверяют русский текст с данными мастера. Страницы другого языка
 сверяются с русскими позиционно (уровень 6): n-я строка прайса переводной страницы несёт
 те же числа, что n-я русская, — слова вокруг цены переводчик меняет, цену не может.
-Карточки и суммы в прозе (уровни 2 и 3) читаются на страницах всех языков. Адреса страниц
+Карточки и суммы в прозе (уровни 2 и 3) читаются на страницах всех языков; суммы прозы — по
+записи суммы языка страницы (<html lang>): «20 000 ฿» у русской, «฿20,000» и «THB 400» у английской,
+выжимка llms.txt — по разделителям разрядов всех ожидаемых языков. Адреса страниц
 берутся из таблицы маршрутов: у переводных страниц свои слаги.
 
 Запуск: cd generator && ../.venv/bin/python check_prices.py [--site DIR | --preview]"""
@@ -27,6 +29,7 @@ import argparse
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -105,26 +108,64 @@ def price_items():
             for item in section["items"]]
 
 
-# Сумма — это цифры перед знаком бата. Диапазон пишется без пробелов вокруг тире
-# («600–1200 ฿»), поэтому «Morpheus 8 — 15 000 ฿» читается как одно число,
-# а не как два: тире с пробелами разделяет, тире без пробелов связывает.
-# Группы разрядов через запятую («4,000 ฿») — запись переводных страниц.
-DIGITS = r"\d[\d  ]*(?:,\d{3}[\d  ]*)*"
-PRICE_RUN_RE = re.compile(rf"{DIGITS}(?:[–-]{DIGITS})?(?={CURRENCY_SIGN})")
-NUMBER_RE = re.compile(DIGITS)
+# Сумма — число со знаком валюты после («2500 ฿») или перед («฿2,500», «THB 400»);
+# диапазон — «ЧИСЛО–ЧИСЛО» со знаком при одном или обоих концах. Диапазон пишется без
+# пробелов вокруг тире («600–1200 ฿»), поэтому «Morpheus 8 — 15 000 ฿» читается как одно
+# число, а не как два: тире с пробелами разделяет, тире без пробелов связывает.
+# Разделитель разрядов — из записи суммы языка страницы: пробел-подобный (пробел,
+# неразрывный, узкий неразрывный) ставит разряды по правилам своего языка, запятая
+# отделяет ровно три цифры. У русской страницы запятая не разделитель: «4,000 ฿» там не 4000.
+CURRENCY_CODE = SITE_CONFIG["business"]["currency"]
+CURRENCY_SIGN_PATTERN = rf"(?:{re.escape(CURRENCY_SIGN)}|(?<![A-Za-z]){CURRENCY_CODE}(?![A-Za-z]))"
+SPACE_SEPARATORS = " \u00a0\u202f"
+RANGE_DASH = "[–-]"
+DIGIT_RUN_RE = re.compile(r"\d+")
 
 
-def price_numbers(text):
-    """Все суммы текста числами: «10 000 ฿» → 10000, «300–5000 ฿» → 300 и 5000."""
+def group_pattern(separator):
+    """Один разряд после разделителя: у пробела — любая группа цифр, у остальных — три."""
+    if separator.isspace():
+        return rf"[{SPACE_SEPARATORS}]\d+"
+    return rf"{re.escape(separator)}\d{{3}}"
+
+
+@lru_cache(maxsize=None)
+def amount_regexes(separators):
+    """Число с разрядами и сумма целиком для набора разделителей: (число, сумма)."""
+    groups = "|".join(dict.fromkeys(group_pattern(separator) for separator in separators))
+    number = rf"\d+(?:{groups})*"
+    before = rf"{CURRENCY_SIGN_PATTERN}\s*"
+    sign_first = rf"{before}{number}(?:{RANGE_DASH}(?:{before})?{number})?"
+    sign_last = (rf"{number}(?:{RANGE_DASH}(?:{before})?{number})?"
+                 rf"[{SPACE_SEPARATORS}]?{CURRENCY_SIGN_PATTERN}")
+    return re.compile(number), re.compile(f"{sign_first}|{sign_last}")
+
+
+def amounts_with_separators(text, separators):
+    """Все суммы текста числами; separators — разделители разрядов, которые здесь допустимы."""
+    number_re, amount_re = amount_regexes(tuple(separators))
     return [int(re.sub(r"\D", "", number))
-            for run in PRICE_RUN_RE.findall(text)
-            for number in NUMBER_RE.findall(run)]
+            for match in amount_re.finditer(text)
+            for number in number_re.findall(match.group(0))]
+
+
+def price_numbers(text, money):
+    """Все суммы текста страницы языка money числами: «10 000 ฿» → 10000, «300–5000 ฿» →
+    300 и 5000; на английской странице ещё «฿2,500», «THB 400», «฿600–฿1,200»."""
+    return amounts_with_separators(text, (money.group_separator,))
+
+
+def llms_numbers(text, locales):
+    """Суммы выжимки для ИИ: в ней блоки всех собранных языков, поэтому разряды читаются
+    по разделителям всех ожидаемых языков сразу."""
+    return amounts_with_separators(
+        text, [locale.money.group_separator for locale in locales])
 
 
 def catalogue_numbers():
     """Все суммы прайсов — единственные числа, которые сайту можно называть ценой."""
     return {number for _, _, item in price_items()
-            for number in price_numbers(item["price"])}
+            for number in price_numbers(item["price"], LOCALE.money)}
 
 
 def product_prices():
@@ -138,7 +179,7 @@ def product_numbers():
     только на витрине, иначе опечатка в прайсе процедуры пройдёт молча,
     случайно совпав с ценой шампуня."""
     return {number for _, _, price in product_prices()
-            for number in price_numbers(price)}
+            for number in price_numbers(price, LOCALE.money)}
 
 
 # ── Уровень 1: таблица прайса против prices.json ──────────────────────────────
@@ -229,9 +270,9 @@ def prose_text(soup):
     return soup.get_text(" ")
 
 
-def check_prose(page_name, text, allowed):
+def check_prose(page_name, numbers, allowed):
     """Уровень 2: сумма, названная прозой, обязана быть в прайсе."""
-    for number in price_numbers(text):
+    for number in numbers:
         if number not in allowed:
             problems.append(f"проза {page_name}: суммы {number} {CURRENCY_SIGN} "
                             f"нет ни в одном прайсе")
@@ -255,9 +296,10 @@ def check_pages():
                                                    if soup.html else "", LOCALES))
             continue
         check_cards(page_name, soup, locale)
-        check_prose(page_name, prose_text(soup),
+        check_prose(page_name, price_numbers(prose_text(soup), locale.money),
                     with_products if page_name in shop_pages else allowed)
-    check_prose(LLMS_TXT, (SITE / LLMS_TXT).read_text(encoding="utf-8"), with_products)
+    llms_text = (SITE / LLMS_TXT).read_text(encoding="utf-8")
+    check_prose(LLMS_TXT, llms_numbers(llms_text, LOCALES), with_products)
 
 
 # ── Уровень 5: витрина товара против products.yml ─────────────────────────────
