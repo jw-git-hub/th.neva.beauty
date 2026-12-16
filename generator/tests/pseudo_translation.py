@@ -5,7 +5,8 @@
 кириллица, оставшаяся на странице языка, — непереведённая строка, а не результат
 псевдоперевода; накладка пишется и для витрины (products.yml), прайс получает словарь
 цен-слов, строки интерфейса переводятся целиком. Подстановки {…} и теги внутри строк
-не трогаются: по ним сборка находит цены и ссылки.
+не трогаются: по ним сборка находит цены и ссылки. Числа пишутся по-английски — разряды
+запятой, дробь точкой: автотест пар разбирает английскую сторону именно так.
 
 Псевдоязык живёт только во временном каталоге теста: настоящего английского в
 generator/data/locales/ нет.
@@ -56,13 +57,23 @@ _KEEP_RE = re.compile(r"(<[^>]*>|\{[^}]*\})")
 # Предлог «с» рядом с латинской «S» («Scarlet S с кожей») дал бы «S s» — повтор слова,
 # которого в настоящем переводе нет: проверка двойных слов приняла бы его за находку.
 _PREPOSITION_RE = re.compile(r"(?<!\w)с(?!\w)")
+# Русская запись числа: дробь запятой («1,5»), разряды пробелом (обычным, неразрывным,
+# узким, тонким — «10 000»). По-английски — «1.5» и «10,000».
+_DECIMAL_COMMA_RE = re.compile(r"(?<=\d),(?=\d)")
+_GROUPED_NUMBER_RE = re.compile(r"(?<!\d)\d{1,3}(?:[ \u00a0\u202f\u2009]\d{3})+(?!\d)")
+_GROUP_SEPARATOR_RE = re.compile(r"[ \u00a0\u202f\u2009]")
 # Подпись ячейки таблицы политики — атрибут, который тоже читает человек.
 _LABEL_RE = re.compile(r'(data-label=")([^"]*)(")')
 
 
+def _english_numbers(chunk):
+    dotted = _DECIMAL_COMMA_RE.sub(".", chunk)
+    return _GROUPED_NUMBER_RE.sub(lambda number: _GROUP_SEPARATOR_RE.sub(",", number[0]), dotted)
+
+
 def _transliterate(chunk):
     english = _PREPOSITION_RE.sub("so", chunk).translate(_TRANSLITERATION)
-    return english.replace(RUSSIAN_MORPHEUS, ENGLISH_MORPHEUS)
+    return _english_numbers(english.replace(RUSSIAN_MORPHEUS, ENGLISH_MORPHEUS))
 
 
 def pseudo_text(text):

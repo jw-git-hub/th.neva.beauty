@@ -4,6 +4,7 @@
 в generator/data/locales/ нет.
 """
 import copy
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -14,13 +15,16 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
+import price_translation
 import translation
+import translation_problem
 import translation_status
 from locales import PRIVACY_FILE, load_locale
 from tests.pseudo_translation import PREFIX, copy_locales, write_pseudo_locale
 from translation_problem import Problem
 
 ALL_GROUPS = {"ui", "content", "products", "prices", "site", "privacy"}
+PAIR_GROUPS = {"content", "products", "prices", "site", "privacy"}
 
 
 @pytest.fixture(scope="module")
@@ -247,3 +251,110 @@ def test_translated_word_prices_keep_the_master_price_and_carry_a_display_text(
                 item["price"] for item in section["items"]]
     words = [item for item in prices["elektroepilyaciya"][0]["items"] if "price_text" in item]
     assert len(words) == 2 and all(item["price_text"].startswith(PREFIX) for item in words)
+
+
+def edit_yaml(directory, name, path, change):
+    """Меняет значение по пути «a.b[2].c» в yaml-файле языка en: change(старое) → новое."""
+    file = directory / "en" / name
+    tree = yaml.safe_load(file.read_text(encoding="utf-8"))
+    keys = [int(part) if part.isdigit() else part for part in re.findall(r"[^.\[\]]+", path)]
+    node = tree
+    for key in keys[:-1]:
+        node = node[key]
+    node[keys[-1]] = change(node[keys[-1]])
+    file.write_text(yaml.safe_dump(tree, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def write_en(directory, name, text):
+    (directory / "en" / name).write_text(text, encoding="utf-8")
+
+
+def test_pairs_come_from_every_kind_of_text(english, main, data, directory):
+    content, products, merge_problems = translation._page_problems(data, english, directory)
+    catalog = price_translation.sanitized(translation.load_price_catalog("en", directory))
+    pairs = translation._pairs(data, content, products, merge_problems, english, catalog,
+                               main, directory)
+    assert {pair.group for pair in pairs} == PAIR_GROUPS
+    assert all(pair.en is not None for pair in pairs)
+
+
+def test_lost_number_of_a_page_is_a_content_pair_problem(english, main, data, directory):
+    edit_yaml(directory, "content.yml", "services.smas-lifting.duration", lambda text: "EN casa")
+    problems = problems_of(english, main, data, directory)
+    assert problems == ["services.smas-lifting.duration: числа: в русском [1.5, 2], в переводе []"]
+    assert problems[0].group == "content"
+
+
+def test_lost_number_of_a_product_is_a_products_pair_problem(english, main, data, directory):
+    edit_yaml(directory, "products.yml", "brands[2].products[0].desc",
+              lambda text: re.sub(r"\d", "", text))
+    problems = problems_of(english, main, data, directory)
+    assert [problem.partition(": числа")[0] for problem in problems] == ["brands[2].products[0].desc"]
+    assert problems[0].group == "products"
+
+
+def test_lost_number_of_a_price_section_is_a_prices_pair_problem(english, main, data, directory):
+    edit_yaml(directory, "prices.yml", "sections.Morpheus 8", lambda text: "EN Morpheus")
+    problems = problems_of(english, main, data, directory)
+    assert problems == ["prices sections «Morpheus 8»: числа: в русском [8], в переводе []"]
+    assert problems[0].group == "prices"
+
+
+def test_lost_link_of_the_policy_is_a_privacy_pair_problem(english, main, data, directory):
+    path = directory / "en" / PRIVACY_FILE
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "site.contacts.whatsapp_url", "site.contacts.max_url", 1), encoding="utf-8")
+    problems = problems_of(english, main, data, directory)
+    assert [problem.partition(": ")[0] for problem in problems] == ["privacy"]
+    assert problems[0].startswith("privacy: ссылки: нет в переводе [{{ site.contacts.whatsapp_url }}]")
+    assert problems[0].group == "privacy"
+
+
+def test_glossary_of_the_language_makes_a_word_required(english, main, data, directory):
+    write_en(directory, "glossary.yml", yaml.safe_dump(
+        {"terms": [{"ru": "Лазерная эпиляция", "required": "epilation"}]}, allow_unicode=True))
+    problems = problems_of(english, main, data, directory)
+    assert problems and all("термины" in problem and "«epilation»" in problem for problem in problems)
+    assert {problem.group for problem in problems} <= {"content", "products"}
+
+
+def test_exception_lifts_a_pair_problem_and_stale_one_is_a_problem(english, main, data, directory):
+    edit_yaml(directory, "content.yml", "services.smas-lifting.duration", lambda text: "EN casa")
+    exceptions = {"exceptions": [{"path": "services.smas-lifting.duration", "check": "numbers",
+                                  "reason": "срок в переводе назван словами"}]}
+    write_en(directory, "pair_exceptions.yml", yaml.safe_dump(exceptions, allow_unicode=True))
+    assert problems_of(english, main, data, directory) == []
+    edit_yaml(directory, "content.yml", "services.smas-lifting.duration", lambda text: "EN 1.5-2 casa")
+    problems = problems_of(english, main, data, directory)
+    assert [problem.group for problem in problems] == ["pair_exceptions"]
+    assert "исключение ничего не снимает" in problems[0]
+
+
+def test_exception_for_a_string_that_does_not_exist_is_a_pair_exceptions_problem(
+        english, main, data, directory):
+    exceptions = {"exceptions": [{"path": "home.nothing", "check": "numbers", "reason": "нет"}]}
+    write_en(directory, "pair_exceptions.yml", yaml.safe_dump(exceptions, allow_unicode=True))
+    problems = problems_of(english, main, data, directory)
+    assert problems == ["pair_exceptions «home.nothing» numbers: такой строки среди пар нет"]
+    assert problems[0].group == "pair_exceptions"
+
+
+def test_untranslated_strings_are_named_once_not_by_the_pair_check(data, main, tmp_path):
+    english = replace(main, code="en", html_lang="en", url_prefix="/en", ui={}, site={})
+    problems = problems_of(english, main, data, copy_locales(tmp_path))
+    assert not any(": числа:" in problem or ": теги:" in problem or ": ссылки:" in problem
+                   for problem in problems)
+
+
+def test_status_lists_the_pair_problems_by_group(directory, capsys):
+    edit_yaml(directory, "content.yml", "services.smas-lifting.duration", lambda text: "EN casa")
+    with pytest.raises(SystemExit) as stop:
+        translation_status.main("en", directory)
+    assert stop.value.code == 1
+    printed = capsys.readouterr().out
+    assert "## content: 1" in printed and "services.smas-lifting.duration: числа:" in printed
+
+
+def test_groups_of_the_lock_and_of_the_pair_exceptions_exist():
+    assert (translation_problem.LOCK, translation_problem.PAIR_EXCEPTIONS) == (
+        "lock", "pair_exceptions")

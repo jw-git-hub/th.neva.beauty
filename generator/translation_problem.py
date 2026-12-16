@@ -1,15 +1,15 @@
 """Проблема перевода: строка сообщения, к которой приложена группа.
 
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
-Отличия th: группа products (витрина косметики) вместо групп замка и исключений пар —
-замка перевода и автотеста пар пока нет (этап 5).
+Отличия th: группа products — проблемы витрины косметики (products.yml); группа lock
+называется по-английски, как остальные, и пока без проверки: замок перевода — этап 12.
 
 Группа задаётся там, где проблема найдена (стадия проверки), а не угадывается по тексту
 сообщения. Problem — подкласс str: сборка и тесты по-прежнему видят обычный текст,
 а translation_status.py группирует по полю group.
 """
-UI, SITE, PRICES, PRIVACY, CONTENT, PRODUCTS = (
-    "ui", "site", "prices", "privacy", "content", "products")
+UI, SITE, PRICES, PRIVACY, LOCK, PAIR_EXCEPTIONS, CONTENT, PRODUCTS = (
+    "ui", "site", "prices", "privacy", "lock", "pair_exceptions", "content", "products")
 
 
 class Problem(str):

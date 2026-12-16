@@ -3,7 +3,9 @@
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
 Отличия th: принимает и возвращает SiteData сборки (site, content, prices, products);
 накладка есть и у витрины (locales/<код>/products.yml); прайс переводится целиком, а не
-при показе; замка перевода и автотеста пар нет (этап 5); модуль не знает build.
+при показе; автотест пар строк (translation_pairs) проверяет и накладку витрины, а
+каталог языков (directory) передаётся и ему — глоссарий и исключения пар берутся оттуда;
+замка перевода нет (этап 12); модуль не знает build.
 
 Основной язык (первый в site.yml, живёт в корне) — мастер: его данные берутся как
 есть. Любой другой язык собирается из data/locales/<код>/: накладок content.yml и
@@ -16,7 +18,10 @@ import copy
 import yaml
 
 import overlay
+import pair_exceptions
+import pair_terms
 import price_translation
+import translation_pairs
 import translation_problem
 from locales import LOCALES_DIR, PRIVACY_FILE, localized_site, site_problems, ui_problems
 from translation_problem import tag
@@ -95,17 +100,54 @@ def _privacy_problems(locale, directory):
         f"privacy: нет перевода политики ({locale.code}/{PRIVACY_FILE})"])
 
 
+def _untranslated(page_problems, group):
+    """Пути, по которым накладка не дала перевода: до первого «:» сообщения."""
+    return [problem.partition(":")[0] for problem in page_problems if problem.group == group]
+
+
+def _privacy_texts(locale, main_locale, directory):
+    """(русский шаблон, перевод шаблона) политики или None, если перевода нет."""
+    if not privacy_exists(locale.code, directory):
+        return None
+    return tuple((directory / code / PRIVACY_FILE).read_text(encoding="utf-8")
+                 for code in (main_locale.code, locale.code))
+
+
+def _pairs(data, content, products, page_problems, locale, catalog, main_locale, directory):
+    """Пары «русская — английская строка» всех текстов языка."""
+    return (translation_pairs.content_pairs(
+                data.content, content, _untranslated(page_problems, translation_problem.CONTENT))
+            + translation_pairs.product_pairs(
+                data.products, products, _untranslated(page_problems, translation_problem.PRODUCTS))
+            + translation_pairs.site_pairs(data.site, locale.site)
+            + translation_pairs.price_pairs(data.prices, catalog)
+            + translation_pairs.privacy_pairs(_privacy_texts(locale, main_locale, directory)))
+
+
+def _pair_problems(data, content, products, page_problems, locale, raw_catalog, main_locale,
+                   directory):
+    """Автотест пар: числа, подстановки, ссылки, теги и обязательные термины глоссария."""
+    pairs = _pairs(data, content, products, page_problems, locale,
+                   price_translation.sanitized(raw_catalog), main_locale, directory)
+    return translation_pairs.pair_problems(
+        pairs, pair_terms.load_terms(locale.code, directory),
+        pair_exceptions.load_exceptions(locale.code, directory))
+
+
 def translation_problems(locale, main_locale, data, directory=LOCALES_DIR):
     """(данные языка, все проблемы перевода). Основной язык проблем не имеет."""
     if locale.code == main_locale.code:
         return _copy_of(data), []
     content, products, problems = _page_problems(data, locale, directory)
+    page_problems = list(problems)
     raw_catalog = load_price_catalog(locale.code, directory)
     price_problems = tag(translation_problem.PRICES, price_translation.catalog_problems(
         data.prices, raw_catalog, data.site["business"]))
     site, site_texts = _localized_site(data.site, locale)
     problems += (price_problems + tag(translation_problem.UI, ui_problems(main_locale, locale))
                  + site_texts + _privacy_problems(locale, directory))
+    problems += _pair_problems(data, content, products, page_problems, locale, raw_catalog,
+                               main_locale, directory)
     prices = _translated_prices(data, locale, raw_catalog, price_problems)
     return data._replace(site=site, content=content, prices=prices, products=products), problems
 

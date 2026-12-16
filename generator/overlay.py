@@ -4,8 +4,9 @@
 Отличия th: список переводимых полей задаётся параметром fields — у страниц (CONTENT_FIELDS)
 и у витрины (PRODUCT_FIELDS) он свой, а не одной константой; поля, которые решает мастер
 (MASTER_DECIDED_PATHS — официальные названия товаров), в переводе не допускаются;
-source_strings (тексты для замка перевода) не перенесён — замок и автотест пар
-относятся к этапу 5.
+source_strings принимает список полей так же, как merge_translation, и не отдаёт ни
+поля, которые решает мастер, ни пустые листья мастера (у них перевода нет); замок перевода
+(translation_lock) не перенесён — он относится к этапу 12.
 
 Перевод хранит только переводимые поля и повторяет пути мастера. Всё остальное —
 идентификаторы, картинки, состав разделов, ключи позиций прайса — берётся из мастера,
@@ -45,6 +46,7 @@ FREE_LENGTH_FIELDS = ("hero_title_lines",)
 # (title), но здесь это официальное название товара — как на упаковке, латиницей.
 # Значение берётся из мастера, а перевод его не содержит. Другие title (шаги, FAQ) переводятся.
 MASTER_DECIDED_PATHS = ("brands[].products[].title",)
+LINE_SEPARATOR = "\n"  # строки заголовка в source_strings склеиваются в один текст
 ROOT_NAME = "накладка"
 UNTRANSLATABLE = "поле не переводится, в переводе его быть не должно"
 
@@ -161,3 +163,28 @@ def merge_translation(master, overlay, fields, source=ROOT_NAME):
         overlay = {}
     merged = _merge_node(master, overlay, "", problems, fields)
     return merged, problems
+
+
+def _source_text(value):
+    return LINE_SEPARATOR.join(value) if isinstance(value, list) else value
+
+
+def _collect_sources(node, path, fields, result):
+    items = node.items() if isinstance(node, dict) else enumerate(node)
+    for key, value in items:
+        key_path = _join(path, key) if isinstance(node, dict) else f"{path}[{key}]"
+        if is_master_only(key_path):
+            continue
+        if isinstance(node, dict) and key in fields:
+            if not _is_empty(value):
+                result[key_path] = _source_text(value)
+        elif is_container(value):
+            _collect_sources(value, key_path, fields, result)
+
+
+def source_strings(master, fields):
+    """Русские тексты всех переводимых полей мастера: {путь: текст}, путь как у проблем
+    накладки. Поля, которые решает мастер, и пустые листья в список не входят."""
+    result = {}
+    _collect_sources(master, "", fields, result)
+    return result

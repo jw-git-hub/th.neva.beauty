@@ -294,3 +294,40 @@ def test_table_of_the_same_length_passes():
 
 def test_only_hero_lines_may_change_length():
     assert overlay.FREE_LENGTH_FIELDS == ("hero_title_lines",)
+
+
+def test_source_strings_gives_paths_like_the_overlay_problems():
+    assert overlay.source_strings(MASTER, CONTENT_FIELDS) == {
+        "home.seo_title": "Главная", "home.hero_title_lines": "Красота\nна Самуи",
+        "home.faq[0].q": "Вопрос?", "home.faq[0].a": "Ответ.",
+        "home.popular[0].label": "Массаж", "services.massazh.title": "Массаж"}
+
+
+def test_source_strings_takes_the_fields_of_the_master():
+    master = {"page": {"kind": "Шампунь", "h1": "Косметика"}}
+    assert overlay.source_strings(master, ("h1",)) == {"page.h1": "Косметика"}
+    assert overlay.source_strings(master, ("kind", "h1")) == {
+        "page.kind": "Шампунь", "page.h1": "Косметика"}
+
+
+def test_source_strings_leave_out_what_the_master_decides_and_empty_leaves():
+    master = {"page": {"booking_rule": "", "h1": "Косметика"},
+              "brands": [{"products": [{"title": "LOVE CURL Shampoo", "kind": "Шампунь"}]}],
+              "steps": [{"title": "Напишите"}]}
+    assert overlay.source_strings(master, PRODUCT_FIELDS) == {
+        "page.h1": "Косметика", "brands[0].products[0].kind": "Шампунь",
+        "steps[0].title": "Напишите"}
+
+
+def test_source_strings_have_a_text_where_the_overlay_has_a_problem():
+    """Путь строки из source_strings — тот же, каким называет проблему merge_translation."""
+    paths = set(overlay.source_strings(MASTER, CONTENT_FIELDS))
+    empty_problems = problems_of({})
+    assert {problem.partition(":")[0] for problem in empty_problems} <= paths
+
+
+@pytest.mark.parametrize("master_index, fields", [(1, CONTENT_FIELDS), (3, PRODUCT_FIELDS)])
+def test_real_source_strings_are_exactly_the_gaps_of_an_empty_overlay(master_index, fields):
+    master = build.load()[master_index]
+    gaps = {problem.partition(":")[0] for problem in merge_translation(master, {}, fields)[1]}
+    assert set(overlay.source_strings(master, fields)) == gaps

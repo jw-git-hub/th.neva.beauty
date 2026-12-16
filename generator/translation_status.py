@@ -1,7 +1,8 @@
 """Что ещё не переведено: python generator/translation_status.py <код>.
 
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
-Отличия th: данные — SiteData сборки; группы ui, content, products, prices, site, privacy.
+Отличия th: данные — SiteData сборки; группы ui, content, products, prices, site, privacy,
+pair_exceptions (замка перевода пока нет — этап 12).
 
 Печатает тот же список, на котором упадёт сборка языка, по группам. Пустой
 перевод даёт полный список — это задание на перевод."""

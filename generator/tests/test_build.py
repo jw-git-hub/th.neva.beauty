@@ -27,7 +27,7 @@ from tests.pseudo_translation import copy_locales, write_pseudo_locale
 
 PUBLISHED = build.OUT
 STUB_CODE = "xx"
-STUB_PRIVACY_MARK = "<p>stub-privacy-text</p>"
+STUB_PRIVACY_MARK = "stub-privacy-text"  # текст без тега: порядок тегов политики сверяет автотест пар
 VERIFICATION_TAGS = ("google-site-verification", "yandex-verification")
 
 
@@ -65,7 +65,8 @@ def make_locales_dir(tmp_path):
     тест не создаёт."""
     directory = write_pseudo_locale(copy_locales(tmp_path), build.load(), code=STUB_CODE,
                                     html_lang=STUB_CODE, og_locale="xx_XX")
-    (directory / STUB_CODE / "privacy.html.j2").write_text(STUB_PRIVACY_MARK, encoding="utf-8")
+    privacy = directory / STUB_CODE / "privacy.html.j2"
+    privacy.write_text(privacy.read_text(encoding="utf-8") + STUB_PRIVACY_MARK, encoding="utf-8")
     return directory
 
 
