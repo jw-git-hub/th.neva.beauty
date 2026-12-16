@@ -18,9 +18,11 @@ PER_UNIT_MARK = "/"
 # Ключ позиции с переводом цены-слова: только для показа (price_display.shown_price),
 # вычисления читают price — строку мастера.
 PRICE_TEXT_KEY = "price_text"
+# Ключ позиции с частями переведённого названия {name, note, promo}: только для показа
+# (price_display.price_view); признак акции переводу даёт русское название мастера.
+NAME_PARTS_KEY = "name_parts"
 # Название позиции: «Услуга - уточнение» (модификатор приклеен дефисом), а метка
-# «Акция» в начале названия делает уточнением саму услугу. Русский ui.price.promo
-# обязан совпадать с PROMO_PREFIX, иначе акционные строки не опознаются.
+# «Акция» в начале названия делает уточнением саму услугу.
 NAME_QUALIFIER_SEP = " - "
 PROMO_PREFIX = "Акция"
 
@@ -81,19 +83,19 @@ def format_price(price, money):
     return _DIGIT_GROUP_RE.sub(lambda match: group_digits(match.group(0), money), text)
 
 
-def price_name_parts(name, promo_prefix=PROMO_PREFIX):
+def price_name_parts(name):
     """Название позиции как «услуга + уточнение цены».
 
     В выгрузке Tilda модификатор приклеен к названию дефисом: «Женская -
     Длинные / густые волосы», «Тату - 3x5 см». Это не разные услуги, а варианты
     одной, и читаться они должны строкой меню, а не строкой базы. Отдельный
     случай — префикс «Акция»: там уточнением идёт сама услуга, а слово
-    «Акция» работает меткой. У переведённого названия метка — слово языка
-    (ui.price.promo), его и передают в promo_prefix."""
+    «Акция» работает меткой. Разбирается только русское название мастера: у перевода
+    части и признак акции лежат в NAME_PARTS_KEY."""
     head, sep, tail = name.partition(NAME_QUALIFIER_SEP)
     if not sep:
         return {"name": name, "note": "", "promo": False}
-    if head == promo_prefix:
+    if head == PROMO_PREFIX:
         return {"name": tail, "note": "", "promo": True}
     return {"name": head, "note": tail, "promo": False}
 

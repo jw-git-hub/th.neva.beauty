@@ -4,7 +4,7 @@
 слова вокруг цены берутся из языка (Locale.format_from), поэтому модуль не знает,
 как «от» звучит на конкретном языке.
 """
-from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, catalog_bounds, catalog_offers,
+from pricing import (FROM_MARK, NAME_PARTS_KEY, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, catalog_bounds, catalog_offers,
                      format_price, is_from_price, item_offer, offer_bounds, open_ended,
                      price_name_parts, price_offer)
 from typography import NBSP
@@ -29,6 +29,9 @@ def shown_price(item, locale):
 def price_view(sections, locale):
     """Разделы прайса в виде для показа — исходные данные не меняются.
 
+    Части названия и признак акции берутся из name_parts позиции перевода, а у русской
+    позиции — из названия мастера: слово акции в переведённом названии их не задаёт.
+
     Флаг combo несут разделы из сетов — «Подмышки + глубокое бикини». Строкой
     прайса такой набор не читается: клиенту важно, что это отдельное
     предложение, а не ещё одна зона. Шаблон показывает их карточками, как на
@@ -36,7 +39,7 @@ def price_view(sections, locale):
     return [{
         "section": sec["section"],
         "combo": bool(sec.get("combo")),
-        "items": [dict(price_name_parts(item["name"], locale.t("price.promo")),
+        "items": [dict(item.get(NAME_PARTS_KEY) or price_name_parts(item["name"]),
                        desc=item["desc"], price=shown_price(item, locale))
                   for item in sec["items"]],
     } for sec in sections]

@@ -189,18 +189,17 @@ def test_view_cell_of_an_open_ended_price_has_no_russian_word():
     assert cell == "from ฿4,000" and "от" not in cell
 
 
-def test_view_takes_the_promo_word_from_the_locale():
-    """Переведённое название «Promo - Окрашивание»: метку акции задаёт язык, не русское «Акция»."""
+def test_view_takes_the_promo_flag_from_the_translated_name_parts():
+    """Перевод несёт признак акции от мастера: слово в переведённом названии его не задаёт."""
     translated = [{"section": "Prices", "items": [
-        {"name": "Promo - Colouring", "desc": "", "price": "3000 ฿"}]}]
-    assert price_view(translated, ENGLISH)[0]["items"][0]["promo"] is True
-    assert price_view(translated, ENGLISH)[0]["items"][0]["name"] == "Colouring"
+        {"name": "Promo - Colouring", "desc": "", "price": "3000 ฿",
+         "name_parts": {"name": "Colouring", "note": "", "promo": True}},
+        {"name": "Promo - Cut", "desc": "", "price": "3000 ฿",
+         "name_parts": {"name": "Promo - Cut", "note": "", "promo": False}}]}]
+    first, second = price_view(translated, ENGLISH)[0]["items"]
+    assert (first["promo"], first["name"]) == (True, "Colouring")
+    assert (second["promo"], second["name"]) == (False, "Promo - Cut")
     assert price_view(OPEN_ENDED, LOCALE)[0]["items"][0]["promo"] is True
-
-
-def test_price_name_parts_takes_a_promo_prefix():
-    assert price_name_parts("Promo - Colouring", "Promo")["promo"] is True
-    assert price_name_parts("Акция - Colouring", "Promo")["promo"] is False
 
 
 def test_shown_price_of_a_word_starting_with_ot_is_left_as_is():

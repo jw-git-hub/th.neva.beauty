@@ -215,6 +215,22 @@ def test_translate_prices_rebuilds_the_raw_name_from_translated_parts():
                      "Rest of the body", "Aftercare: gel"]
 
 
+def test_name_parts_carry_the_promo_flag_of_the_master_name():
+    promo, women = items_of(translated())[2], items_of(translated())[1]
+    assert promo["name_parts"] == {"name": "Full face", "note": "", "promo": True}
+    assert women["name_parts"] == {"name": "Women's", "note": "Long / thick hair", "promo": False}
+    assert items_of(translated())[0]["name_parts"] == {"name": "Face", "note": "", "promo": False}
+
+
+def test_translated_name_equal_to_the_promo_word_is_not_a_promo():
+    """«Женская» переведена словом акции: собранное «Promo - Long / thick hair» по слову
+    читалось бы акцией, а признак идёт из мастера."""
+    result = translated(names={**CATALOG["names"], "Женская": "Promo"})
+    item = items_of(result)[1]
+    assert item["name"] == "Promo - Long / thick hair"
+    assert item["name_parts"] == {"name": "Promo", "note": "Long / thick hair", "promo": False}
+
+
 def test_translate_prices_leaves_the_from_price_as_it_is():
     """Слово «от» в данных остаётся русским маркером: язык подставляет своё при показе."""
     assert items_of(translated())[1]["price"] == "от 2300 ฿"

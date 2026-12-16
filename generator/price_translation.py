@@ -3,7 +3,9 @@
 Копия модуля vn.neva.beauty: правку переносить в оба сайта.
 Отличия th: валюта — ฿ и THB из business.currency_sign и business.currency, а не đ;
 название позиции переводится двумя частями (название и уточнение через « - », как их
-делит pricing.price_name_parts), а метка акции — слово языка ui.price.promo; четвёртый
+делит pricing.price_name_parts), а метка акции — слово языка ui.price.promo; части и признак
+акции (из русского названия мастера) лежат в позиции под ключом name_parts для показа
+(price_display.price_view), а name остаётся собранной строкой; четвёртый
 словарь prices переводит цены-слова («35 ฿/минута», «бесплатно»), но перевод кладётся
 в отдельный ключ price_text для показа, а price остаётся строкой мастера — по ней считаются
 предложения и диапазоны; сборка получает переведённый прайс целиком (translate_prices);
@@ -21,7 +23,7 @@
 import re
 import string
 
-from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, group_digits, is_from_price,
+from pricing import (FROM_MARK, NAME_PARTS_KEY, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, group_digits, is_from_price,
                      price_name_parts)
 
 KINDS = ("sections", "names", "descs", "prices")
@@ -261,16 +263,22 @@ class PriceTranslation:
         grouped = [group_digits(number, self._money) for number in numbers]
         return self._lookup(service_id, kind, masked).format(*grouped)
 
-    def _name(self, service_id, name):
-        """Название позиции из переведённых частей: «Женская - Длинные волосы» →
-        «Women's - Long hair»; у акции вместо «Акция» стоит слово языка."""
+    def _name_parts(self, service_id, name):
+        """Части названия на языке: название, уточнение и признак акции — из русского
+        названия мастера. «Женская - Длинные волосы» → {Women's, Long hair, False}."""
         parts = price_name_parts(name)
-        head = self.text(service_id, "names", parts["name"])
+        note = self.text(service_id, "names", parts["note"]) if parts["note"] else ""
+        return {"name": self.text(service_id, "names", parts["name"]), "note": note,
+                "promo": parts["promo"]}
+
+    def _name(self, parts):
+        """Название позиции из переведённых частей: «Women's - Long hair»; у акции
+        вместо «Акция» стоит слово языка."""
         if parts["promo"]:
-            return f"{self._promo_word}{NAME_QUALIFIER_SEP}{head}"
+            return f"{self._promo_word}{NAME_QUALIFIER_SEP}{parts['name']}"
         if parts["note"]:
-            return f"{head}{NAME_QUALIFIER_SEP}{self.text(service_id, 'names', parts['note'])}"
-        return head
+            return f"{parts['name']}{NAME_QUALIFIER_SEP}{parts['note']}"
+        return parts["name"]
 
     def _price_text(self, service_id, price):
         """Перевод цены-слова — отдельным ключом для показа; сама цена остаётся русской
@@ -280,7 +288,8 @@ class PriceTranslation:
         return {PRICE_TEXT_KEY: self.text(service_id, "prices", price)}
 
     def _item(self, service_id, item):
-        return {**item, "name": self._name(service_id, item["name"]),
+        parts = self._name_parts(service_id, item["name"])
+        return {**item, "name": self._name(parts), NAME_PARTS_KEY: parts,
                 "desc": self.text(service_id, "descs", item["desc"]),
                 **self._price_text(service_id, item["price"])}
 
