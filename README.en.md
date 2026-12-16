@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Jinja2-templates-B41717?logo=jinja&logoColor=white" alt="Jinja2">
   <img src="https://img.shields.io/badge/SEO-JSON--LD%20/%20schema.org-FF9900" alt="JSON-LD">
-  <img src="https://img.shields.io/badge/Tests-656%20unit%20%2B%202%20end--to--end-0A9396" alt="656 unit tests and 2 end-to-end checks">
+  <img src="https://img.shields.io/badge/Tests-953%20unit%20%2B%202%20end--to--end-0A9396" alt="953 unit tests and 2 end-to-end checks">
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
   <img src="https://img.shields.io/badge/Hosting-GitHub%20Pages-222?logo=github&logoColor=white" alt="GitHub Pages">
   <img src="https://img.shields.io/badge/Lighthouse-A11y%20100%20%C2%B7%20SEO%20100%20%C2%B7%20Perf%2093--99-0CCE6B?logo=lighthouse&logoColor=white" alt="Lighthouse: A11y 100, SEO 100, Performance 93-99">
@@ -78,7 +78,7 @@ the deploy pipeline** — a wrong price or a broken link physically cannot reach
 | **Styling** | Plain CSS, ten cascade layers, minified into one bundle via `rcssmin` |
 | **Fonts** | Self-hosted Cormorant + Manrope: instanced and subset from variable masters (`fontTools`) |
 | **Graphics** | Inline SVG icons, responsive `WebP` (`Pillow`), decorative CSS backdrop with pointer parallax |
-| **Testing** | 656 unit tests (`pytest`) + `check_prices.py` and `check_content.py` over the built site (BeautifulSoup4) |
+| **Testing** | 953 unit tests (`pytest`) + `check_prices.py` and `check_content.py` over the built site (BeautifulSoup4) |
 | **Analytics** | Yandex.Metrica: clicks on contact links are sent as the `contact` goal (channel, page, button place; `contacts by page` branch), exits to other sites as visit params `exits by page` |
 | **CI/CD** | GitHub Actions → GitHub Pages, custom domain via `CNAME` |
 
@@ -215,7 +215,7 @@ flowchart LR
 │  │  └─ lastmod.json         #   page digest journal for the sitemap
 │  ├─ sources/                #   build inputs: css · icons · img · fonts
 │  ├─ templates/              #   Jinja2 templates and partials
-│  └─ tests/                  #   656 unit tests (pytest)
+│  └─ tests/                  #   953 unit tests (pytest)
 │
 ├─ th.neva.beauty/            # Generated site (served by GitHub Pages)
 │  ├─ index.html · <services>/ · <categories>/ · kosmetika/
@@ -260,6 +260,8 @@ Pushing to `main` triggers GitHub Actions: the workflow installs dependencies, r
 `build.py`, runs all three checks, uploads the `th.neva.beauty/` folder as an artifact
 and deploys to GitHub Pages. The production domain `th.neva.beauty` is wired up
 via `CNAME`.
+
+**Translation lock.** When you edit Russian text, update the English translation in `generator/data/locales/en/` in the same change and re-lock it: `python generator/lock_translation.py en`; otherwise pytest and the draft build fail and the deploy stops.
 
 After the deploy a separate job tells Bing and Yandex via IndexNow which pages
 changed: `indexnow.py` compares every built page with the live one (asset
