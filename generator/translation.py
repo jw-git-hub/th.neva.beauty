@@ -7,7 +7,9 @@
 каталог языков (directory) передаётся и ему — глоссарий и исключения пар берутся оттуда;
 prepare начинает ошибку с translation_lock.lock_help, если у языка есть замок (в vn этой
 инструкции нет); имена файлов накладок (CONTENT_FILE, PRODUCTS_FILE) живут в locales.py —
-их знает и translation_lock, а импорт translation в нём дал бы круг; модуль не знает build.
+их знает и translation_lock, а импорт translation в нём дал бы круг; _translated_prices
+передаёт в PriceTranslation запись суммы языка (locale.money): английские разряды и знак
+валюты; модуль не знает build.
 
 Основной язык (первый в site.yml, живёт в корне) — мастер: его данные берутся как
 есть. Любой другой язык собирается из data/locales/<код>/: накладок content.yml и

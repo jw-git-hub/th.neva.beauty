@@ -123,6 +123,9 @@ RANGE_DASH = "[–-]"
 # Разделители разрядов, которые знают языки сайта: по ним ищутся все суммы страницы, а
 # записанные не по записи её языка («9,500 ฿» у русской, «9 500 ฿» у английской) — находка.
 KNOWN_SEPARATORS = (" ", ",")
+# Число со знаком после не начинается внутри слова: у «Morpheus8 ฿15,000» и «M22 ฿7,000»
+# цифра названия не берёт знак у суммы, который стоит перед ней.
+WORD_START = r"(?<!\w)"
 
 
 def group_pattern(separator):
@@ -139,7 +142,7 @@ def amount_regexes(separators):
     number = rf"\d+(?:{groups})*"
     before = rf"{CURRENCY_SIGN_PATTERN}\s*"
     sign_first = rf"{before}{number}(?:{RANGE_DASH}(?:{before})?{number})?"
-    sign_last = (rf"{number}(?:{RANGE_DASH}(?:{before})?{number})?"
+    sign_last = (rf"{WORD_START}{number}(?:{RANGE_DASH}(?:{before})?{number})?"
                  rf"[{SPACE_SEPARATORS}]?{CURRENCY_SIGN_PATTERN}")
     return re.compile(number), re.compile(f"{sign_first}|{sign_last}")
 
@@ -198,7 +201,7 @@ def llms_numbers(text, locales):
 def catalogue_numbers():
     """Все суммы прайсов — единственные числа, которые сайту можно называть ценой."""
     return {number for _, _, item in price_items()
-            for number in price_numbers(item["price"], LOCALE.money)}
+            for number in price_numbers(format_price(item["price"], LOCALE.money), LOCALE.money)}
 
 
 def product_prices():
@@ -212,7 +215,7 @@ def product_numbers():
     только на витрине, иначе опечатка в прайсе процедуры пройдёт молча,
     случайно совпав с ценой шампуня."""
     return {number for _, _, price in product_prices()
-            for number in price_numbers(price, LOCALE.money)}
+            for number in price_numbers(format_price(price, LOCALE.money), LOCALE.money)}
 
 
 # ── Уровень 1: таблица прайса против prices.json ──────────────────────────────

@@ -158,7 +158,7 @@ def check_forbidden(path, text):
 def entity_pattern(wrong):
     """Где искать неверное написание: латинское, кончающееся буквой, — целым словом
     («Natural Tech» не в «Natural Texture», «Lebel» не в «Lebelle»); кириллическое —
-    началом слова, чтобы «Лореал» ловил и «Лореаль»."""
+    подстрокой без границы слева и справа, чтобы «Лореал» ловил и «Лореаль»."""
     pattern = re.escape(wrong)
     if wrong[-1] in string.ascii_letters:
         pattern += LATIN_LETTER_AHEAD_FORBIDDEN

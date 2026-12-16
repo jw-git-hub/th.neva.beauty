@@ -27,10 +27,10 @@ FINGERPRINT_LENGTH = 16
 CHANGED, ADDED, REMOVED = "изменён", "добавлен", "удалён"
 PRIVACY_PATH = "privacy"
 CONTENT_PREFIX, PRODUCTS_PREFIX, SITE_PREFIX, UI_PREFIX = "content", "products", "site", "ui"
-LOCALES_PATH = "data/locales"  # каталог языков относительно generator/, как в сообщениях
+LOCALES_PATH = "generator/data/locales"  # каталог языков от корня репозитория: путь, который открывает сессия
 LOCK_HELP = """Русский текст поменялся, а английский перевод — нет. Замок перевода (generator/data/locales/{code}/content.lock.json) не пускает такую сборку: шаг «Check English draft» в CI падает, и русский сайт не выкладывается, пока перевод не догонит.
 Что сделать в той же правке:
-1. Перевести строки из списка ниже — в файле, который назван в строке. Переводит Opus (xhigh) по глоссарию generator/data/locales/{code}/glossary.yml; факты — только из русского текста.
+1. Перевести строки из списка ниже — в файле, который назван в строке; строки прайса (prices …) — в generator/data/locales/{code}/prices.yml. Переводит Opus (xhigh) по глоссарию generator/data/locales/{code}/glossary.yml; факты — только из русского текста.
 2. .venv/bin/python generator/translation_status.py {code} — проблем 0.
 3. .venv/bin/python generator/lock_translation.py {code} — замок заново.
 4. Русская правка, перевод и замок — одним коммитом.
@@ -68,7 +68,7 @@ def source_fingerprints(data, main_locale, privacy_text):
 
 
 def translation_file(path, code):
-    """Файл языка, в котором переводится строка замка: data/locales/<код>…"""
+    """Файл языка, в котором переводится строка замка: generator/data/locales/<код>…"""
     root = f"{LOCALES_PATH}/{code}"
     files = {CONTENT_PREFIX: f"{root}/{CONTENT_FILE}", PRODUCTS_PREFIX: f"{root}/{PRODUCTS_FILE}",
              PRIVACY_PATH: f"{root}/{PRIVACY_FILE}"}

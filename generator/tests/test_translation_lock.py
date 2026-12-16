@@ -29,7 +29,7 @@ PRODUCTS = {"page": {"seo_title": "Витрина", "booking_rule": ""},
 PRIVACY_TEXT = "<p>Политика {{ site.name }}</p>"
 EXPECTED_HELP = """Русский текст поменялся, а английский перевод — нет. Замок перевода (generator/data/locales/en/content.lock.json) не пускает такую сборку: шаг «Check English draft» в CI падает, и русский сайт не выкладывается, пока перевод не догонит.
 Что сделать в той же правке:
-1. Перевести строки из списка ниже — в файле, который назван в строке. Переводит Opus (xhigh) по глоссарию generator/data/locales/en/glossary.yml; факты — только из русского текста.
+1. Перевести строки из списка ниже — в файле, который назван в строке; строки прайса (prices …) — в generator/data/locales/en/prices.yml. Переводит Opus (xhigh) по глоссарию generator/data/locales/en/glossary.yml; факты — только из русского текста.
 2. .venv/bin/python generator/translation_status.py en — проблем 0.
 3. .venv/bin/python generator/lock_translation.py en — замок заново.
 4. Русская правка, перевод и замок — одним коммитом.
@@ -91,7 +91,7 @@ def test_leaf_filled_after_locking_is_a_new_path(synthetic, main, current):
     filled = lock.source_fingerprints(synthetic._replace(products=products), main, PRIVACY_TEXT)
     assert lock.lock_problems(current, filled, "en") == [
         "замок products.page.booking_rule: строки нет в замке — переведите в "
-        "data/locales/en/products.yml и поставьте замок заново"]
+        "generator/data/locales/en/products.yml и поставьте замок заново"]
 
 
 def test_same_source_has_no_problems(current):
@@ -102,14 +102,14 @@ def test_changed_content_names_the_content_file(current):
     changed = dict(current, **{CHANGED_FAQ: lock.fingerprint("Другой?")})
     assert lock.lock_problems(current, changed, "en") == [
         f"замок {CHANGED_FAQ}: русский текст изменился — "
-        "обновите перевод в data/locales/en/content.yml и поставьте замок заново"]
+        "обновите перевод в generator/data/locales/en/content.yml и поставьте замок заново"]
 
 
 @pytest.mark.parametrize("path, file", [
-    ("products.page.seo_title", "data/locales/en/products.yml"),
-    ("site.tagline", "data/locales/en.yml"),
-    ("ui.nav.home", "data/locales/en.yml"),
-    ("privacy", "data/locales/en/privacy.html.j2"),
+    ("products.page.seo_title", "generator/data/locales/en/products.yml"),
+    ("site.tagline", "generator/data/locales/en.yml"),
+    ("ui.nav.home", "generator/data/locales/en.yml"),
+    ("privacy", "generator/data/locales/en/privacy.html.j2"),
 ])
 def test_changed_string_names_its_file(current, path, file):
     changed = dict(current, **{path: lock.fingerprint("Новое")})
@@ -120,7 +120,7 @@ def test_changed_string_names_its_file(current, path, file):
 
 def test_other_language_code_goes_into_the_file_name(current):
     changed = dict(current, **{"ui.nav.home": lock.fingerprint("Новое")})
-    assert "data/locales/de.yml" in lock.lock_problems(current, changed, "de")[0]
+    assert "generator/data/locales/de.yml" in lock.lock_problems(current, changed, "de")[0]
 
 
 def test_new_and_removed_strings_are_named(current):
@@ -128,9 +128,9 @@ def test_new_and_removed_strings_are_named(current):
     del new["privacy"]
     assert lock.lock_problems(current, new, "en") == [
         "замок content.home.new: строки нет в замке — переведите в "
-        "data/locales/en/content.yml и поставьте замок заново",
+        "generator/data/locales/en/content.yml и поставьте замок заново",
         "замок privacy: в мастере строки больше нет — удалите перевод в "
-        "data/locales/en/privacy.html.j2 и поставьте замок заново"]
+        "generator/data/locales/en/privacy.html.j2 и поставьте замок заново"]
 
 
 def test_relocking_lists_changed_added_and_removed_paths(current):
@@ -206,7 +206,7 @@ def test_prepare_with_changed_string_starts_with_the_help(data, main, directory)
         translation.prepare(english, main, data, directory)
     message = str(error.value)
     assert message.startswith(lock.lock_help("en"))
-    assert "русский текст изменился — обновите перевод в data/locales/en/content.yml" in message
+    assert "русский текст изменился — обновите перевод в generator/data/locales/en/content.yml" in message
 
 
 def test_prepare_with_lock_and_foreign_failure_still_starts_with_the_help(data, main, directory):

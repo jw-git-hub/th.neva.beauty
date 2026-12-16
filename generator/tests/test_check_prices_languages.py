@@ -110,9 +110,25 @@ def test_comma_is_not_a_group_separator_on_a_russian_page():
     ("Morpheus8, 3 sessions", []),
     ("THB 400, 3 sessions", [400]),
     ("Morpheus 8 — ฿15,000", [15000]),
+    ("Morpheus8 ฿15,000", [15000]),
+    ("M22 ฿7,000", [7000]),
+    ("Morpheus8 from ฿15,000", [15000]),
 ])
 def test_english_page_reads_amounts_with_the_sign_on_either_side(text, expected):
     assert check_prices.price_numbers(text, ENGLISH) == expected
+
+
+def test_number_ending_a_word_does_not_take_the_sign_of_the_amount_after_it():
+    assert check_prices.price_numbers("Morpheus8 ฿15,000 и M22 ฿7,000", ENGLISH) == [15000, 7000]
+    assert check_prices.price_numbers("Morpheus 8 — 15 000 ฿", RUSSIAN) == [15000]
+
+
+def test_catalogue_reads_the_raw_range_with_a_space_before_the_dash(monkeypatch):
+    """«600 -1200 ฿» — документированная сырая запись диапазона: обе границы суммы."""
+    monkeypatch.setattr(check_prices, "price_items", lambda: [("slug", "Раздел", {"price": "600 -1200 ฿"})])
+    monkeypatch.setattr(check_prices, "product_prices", lambda: [("Шампунь", "250 мл", "600 -1200 ฿")])
+    assert check_prices.catalogue_numbers() == {600, 1200}
+    assert check_prices.product_numbers() == {600, 1200}
 
 
 # ── Разряды не по записи языка страницы ───────────────────────────────────────
