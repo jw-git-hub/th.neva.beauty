@@ -5,7 +5,9 @@
 накладка есть и у витрины (locales/<код>/products.yml); прайс переводится целиком, а не
 при показе; автотест пар строк (translation_pairs) проверяет и накладку витрины, а
 каталог языков (directory) передаётся и ему — глоссарий и исключения пар берутся оттуда;
-замка перевода нет (этап 12); модуль не знает build.
+замок перевода (translation_lock) проверяется здесь же, из translation_problems, и сверяет
+и витрину, а prepare начинает ошибку с translation_lock.lock_help, если сборку остановил
+замок (в vn этой инструкции нет); модуль не знает build.
 
 Основной язык (первый в site.yml, живёт в корне) — мастер: его данные берутся как
 есть. Любой другой язык собирается из data/locales/<код>/: накладок content.yml и
@@ -21,13 +23,13 @@ import overlay
 import pair_exceptions
 import pair_terms
 import price_translation
+import translation_lock
 import translation_pairs
 import translation_problem
-from locales import LOCALES_DIR, PRIVACY_FILE, localized_site, site_problems, ui_problems
+from locales import (CONTENT_FILE, LOCALES_DIR, PRIVACY_FILE, PRODUCTS_FILE, localized_site,
+                     site_problems, ui_problems)
 from translation_problem import tag
 
-CONTENT_FILE = "content.yml"
-PRODUCTS_FILE = "products.yml"
 PRICES_FILE = "prices.yml"
 PROMO_KEY = "price.promo"
 
@@ -134,8 +136,19 @@ def _pair_problems(data, content, products, page_problems, locale, raw_catalog, 
         pair_exceptions.load_exceptions(locale.code, directory))
 
 
-def translation_problems(locale, main_locale, data, directory=LOCALES_DIR):
-    """(данные языка, все проблемы перевода). Основной язык проблем не имеет."""
+def _lock_problems(locale, main_locale, data, directory):
+    """Замок ставится после одобрения перевода. Нет замка — нечего сверять."""
+    locked = translation_lock.load_lock(locale.code, directory)
+    if locked is None:
+        return []
+    current = translation_lock.source_fingerprints(
+        data, main_locale, translation_lock.load_privacy_source(main_locale.code, directory))
+    return tag(translation_problem.LOCK, translation_lock.lock_problems(locked, current, locale.code))
+
+
+def translation_problems(locale, main_locale, data, directory=LOCALES_DIR, check_lock=True):
+    """(данные языка, все проблемы перевода). Основной язык проблем не имеет.
+    check_lock=False — для lock_translation: он решает, ставить ли замок, и сам замка не ждёт."""
     if locale.code == main_locale.code:
         return _copy_of(data), []
     content, products, problems = _page_problems(data, locale, directory)
@@ -148,8 +161,16 @@ def translation_problems(locale, main_locale, data, directory=LOCALES_DIR):
                  + site_texts + _privacy_problems(locale, directory))
     problems += _pair_problems(data, content, products, page_problems, locale, raw_catalog,
                                main_locale, directory)
+    if check_lock:
+        problems += _lock_problems(locale, main_locale, data, directory)
     prices = _translated_prices(data, locale, raw_catalog, price_problems)
     return data._replace(site=site, content=content, prices=prices, products=products), problems
+
+
+def _lock_header(code, problems):
+    """Инструкция замка — первой строкой ошибки, если сборку остановил именно он."""
+    stopped_by_lock = any(problem.group == translation_problem.LOCK for problem in problems)
+    return translation_lock.lock_help(code) if stopped_by_lock else ""
 
 
 def prepare(locale, main_locale, data, directory=LOCALES_DIR):
@@ -157,7 +178,8 @@ def prepare(locale, main_locale, data, directory=LOCALES_DIR):
     с проблемами — ошибка со всем списком."""
     language, problems = translation_problems(locale, main_locale, data, directory)
     if problems:
-        raise ValueError(f"Перевод {locale.code} не готов, проблем: {len(problems)}. "
+        raise ValueError(_lock_header(locale.code, problems)
+                         + f"Перевод {locale.code} не готов, проблем: {len(problems)}. "
                          f"Список — python generator/translation_status.py {locale.code}\n"
                          + "\n".join(problems))
     return language

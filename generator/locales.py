@@ -32,6 +32,8 @@ REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plur
                  "ui")
 MONEY_FIELDS = ("sign_first", "group_separator", "group_from_digits")
 PRIVACY_FILE = "privacy.html.j2"  # текст политики языка: data/locales/<код>/privacy.html.j2
+CONTENT_FILE = "content.yml"  # накладка текстов страниц: data/locales/<код>/content.yml
+PRODUCTS_FILE = "products.yml"  # накладка витрины: data/locales/<код>/products.yml
 MONTHS_IN_YEAR = 12
 # Порог разрядов: меньше двух цифр группировать нечего — «1» не бывает разрядом.
 MIN_GROUP_FROM_DIGITS = 2
