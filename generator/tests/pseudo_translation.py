@@ -41,6 +41,7 @@ ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July"
 SLUGGED_PAGES = ("volosy", "massazh", "kosmetika")
 CONTENT_FILE, PRODUCTS_FILE, PRICES_FILE = "content.yml", "products.yml", "prices.yml"
 PRIVACY_FILE = "privacy.html.j2"
+SITE_FILE = "site.yml"
 
 # Одна русская буква — не больше одной латинской: перевод не длиннее оригинала, и заголовок
 # или описание в границах длины остаются в них (проверки check_content их читают).
@@ -185,8 +186,20 @@ def write_pseudo_locale(directory, data, code="en", html_lang="en", og_locale="e
     return directory
 
 
-def copy_locales(tmp_path):
-    """Копия каталога языков в tmp_path: ru как есть, к нему дописываются псевдоязыки."""
+def main_language_code(source=LOCALES_DIR):
+    """Код основного языка: первый в locales из site.yml (лежит рядом с каталогом языков)."""
+    site = yaml.safe_load((source.parent / SITE_FILE).read_text(encoding="utf-8"))
+    return site["locales"][0]
+
+
+def copy_locales(tmp_path, source=LOCALES_DIR):
+    """Копия каталога языков в tmp_path: только основной язык (файл и каталог), к нему
+    дописываются псевдоязыки. Другие языки источника — настоящий перевод, когда он
+    установлен, — в копию не попадают: тесты, которым нужен «пустой» перевод, не должны
+    видеть его глоссарий, исключения и замок."""
     directory = tmp_path / "locales"
-    shutil.copytree(LOCALES_DIR, directory)
+    directory.mkdir(parents=True)
+    main_code = main_language_code(source)
+    shutil.copy2(source / f"{main_code}.yml", directory / f"{main_code}.yml")
+    shutil.copytree(source / main_code, directory / main_code)
     return directory
