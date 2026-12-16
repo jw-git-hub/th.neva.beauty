@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -127,24 +128,64 @@ def test_russian_entity_spelling_is_checked_on_russian_pages():
 
 
 @pytest.mark.parametrize("wrong, right", [
-    ("Morpheus8", "Morpheus 8"),
     ("Tokyo Inkarami", "Tokio Inkarami"),
     ("Natural Tech", "Naturaltech"),
     ("Lebel", "LEBEL"),
     ("Oreal", "L’Oréal"),
     ("Loreal", "L’Oréal"),
     ("М22", "M22"),
+    ("Morpheus 8", "Morpheus8"),
 ])
 def test_latin_brand_spelling_is_checked_on_english_pages(wrong, right):
     check_content.check_entity_spelling(page_path(), f"The {wrong} treatment", "en")
     assert len(check_content.problems) == 1
-    assert right in check_content.problems[0]
+    assert f"нужно {right!r}" in check_content.problems[0]
 
 
 def test_correct_brand_spelling_passes_on_english_pages():
-    text = "Morpheus 8, Tokio Inkarami, Naturaltech, LEBEL, L’Oréal, Davines, Scarlet S, M22"
+    text = "Morpheus8, Tokio Inkarami, Naturaltech, LEBEL, L’Oréal, Davines, Scarlet S, M22"
     check_content.check_entity_spelling(page_path(), text, "en")
     assert check_content.problems == []
+
+
+def test_english_morpheus_is_written_together():
+    check_content.check_entity_spelling(page_path(), "Morpheus8 and Scarlet S", "en")
+    assert check_content.problems == []
+
+
+def test_english_morpheus_with_a_space_is_reported():
+    check_content.check_entity_spelling(page_path(), "Morpheus 8 and Scarlet S", "en")
+    assert len(check_content.problems) == 1
+    assert "нужно 'Morpheus8'" in check_content.problems[0]
+
+
+def test_russian_morpheus_is_written_with_a_space():
+    check_content.check_entity_spelling(page_path(), "аппарат Morpheus 8", "ru")
+    assert check_content.problems == []
+
+
+def test_russian_morpheus_written_together_is_reported():
+    check_content.check_entity_spelling(page_path(), "аппарат Morpheus8", "ru")
+    assert len(check_content.problems) == 1
+    assert "нужно 'Morpheus 8'" in check_content.problems[0]
+
+
+@pytest.mark.parametrize("text", ["Natural Texture", "natural techniques", "Lebelle shampoo"])
+@pytest.mark.parametrize("lang", ["ru", "en"])
+def test_latin_entity_is_matched_as_a_whole_word(text, lang):
+    check_content.check_entity_spelling(page_path(), text, lang)
+    assert check_content.problems == []
+
+
+@pytest.mark.parametrize("text", ["Natural Tech serum", "the Natural Tech", "Lebel, Davines"])
+def test_latin_entity_as_a_whole_word_is_found(text):
+    check_content.check_entity_spelling(page_path(), text, "en")
+    assert len(check_content.problems) == 1
+
+
+def test_cyrillic_entity_keeps_prefix_matching():
+    check_content.check_entity_spelling(page_path(), "краска Лореаль", "ru")
+    assert len(check_content.problems) == 1
 
 
 def test_russian_spelling_rules_do_not_apply_to_other_languages():
@@ -155,6 +196,45 @@ def test_russian_spelling_rules_do_not_apply_to_other_languages():
 def test_russian_pages_keep_all_their_spelling_rules():
     check_content.check_entity_spelling(page_path(), "Morpheus8 и Морфеус", "ru")
     assert len(check_content.problems) == 2
+
+
+# ── Суффикс title по языку ────────────────────────────────────────────────────
+
+def titled_page(title, robots=""):
+    meta = f'<meta name="robots" content="{robots}">' if robots else ""
+    return BeautifulSoup(f"<html><head>{meta}<title>{title}</title></head></html>", "html.parser")
+
+
+@pytest.mark.parametrize("lang, title", [
+    ("en", "Laser Hair Removal on Koh Samui: Prices | Neva Beauty"),
+    ("ru", "Лазерная эпиляция на Самуи: цены — Neva Beauty"),
+])
+def test_title_with_the_suffix_of_its_language_passes(lang, title):
+    check_content.check_brand_in_title(page_path(), titled_page(title), lang)
+    assert check_content.problems == []
+
+
+@pytest.mark.parametrize("lang, title", [
+    ("en", "Laser Hair Removal on Koh Samui: Prices — Neva Beauty"),
+    ("ru", "Лазерная эпиляция на Самуи: цены | Neva Beauty"),
+    ("en", "Laser Hair Removal on Koh Samui: Prices"),
+])
+def test_title_with_the_suffix_of_another_language_is_reported(lang, title):
+    check_content.check_brand_in_title(page_path(), titled_page(title), lang)
+    assert len(check_content.problems) == 1
+    assert "title не заканчивается на" in check_content.problems[0]
+
+
+def test_page_in_a_language_without_a_suffix_is_reported():
+    check_content.check_brand_in_title(page_path(), titled_page("Title — Neva Beauty"), "de")
+    assert len(check_content.problems) == 1
+    assert "суффикс title для языка 'de' не задан" in check_content.problems[0]
+
+
+def test_noindex_page_needs_no_title_suffix():
+    soup = titled_page("Thanks", robots="noindex")
+    check_content.check_brand_in_title(page_path(), soup, "en")
+    assert check_content.problems == []
 
 
 # ── Заглушка даты каждого языка ───────────────────────────────────────────────

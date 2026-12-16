@@ -21,6 +21,12 @@ from locales import LOCALES_DIR, SITE_LOCATION_FIELDS, SITE_OG_FIELDS, SITE_TEXT
 from pricing import NAME_QUALIFIER_SEP
 
 PREFIX = "EN "
+# Английский title заканчивается « | Neva Beauty», русский — « — Neva Beauty»: псевдоперевод
+# меняет связку, чтобы собранные им страницы проходили проверку суффикса title.
+RUSSIAN_BRAND_SUFFIX = " — Neva Beauty"
+ENGLISH_BRAND_SUFFIX = " | Neva Beauty"
+# Аппарат по-русски «Morpheus 8», по-английски «Morpheus8»: псевдоперевод пишет по-английски.
+RUSSIAN_MORPHEUS, ENGLISH_MORPHEUS = "Morpheus 8", "Morpheus8"
 FROM_PHRASE = "from {price}"
 # Запись суммы английского: «฿20,000», разряды с четырёх цифр («฿2,500»).
 ENGLISH_MONEY = {"sign_first": True, "group_separator": ",", "group_from_digits": 4}
@@ -53,7 +59,8 @@ _LABEL_RE = re.compile(r'(data-label=")([^"]*)(")')
 
 
 def _transliterate(chunk):
-    return _PREPOSITION_RE.sub("so", chunk).translate(_TRANSLITERATION)
+    english = _PREPOSITION_RE.sub("so", chunk).translate(_TRANSLITERATION)
+    return english.replace(RUSSIAN_MORPHEUS, ENGLISH_MORPHEUS)
 
 
 def pseudo_text(text):
@@ -61,8 +68,15 @@ def pseudo_text(text):
     if not text:
         return text
     chunks = _KEEP_RE.split(text)
-    return PREFIX + "".join(chunk if index % 2 else _transliterate(chunk)
-                            for index, chunk in enumerate(chunks))
+    translated = PREFIX + "".join(chunk if index % 2 else _transliterate(chunk)
+                                  for index, chunk in enumerate(chunks))
+    return _english_brand_suffix(translated)
+
+
+def _english_brand_suffix(text):
+    if text.endswith(RUSSIAN_BRAND_SUFFIX):
+        return text[:-len(RUSSIAN_BRAND_SUFFIX)] + ENGLISH_BRAND_SUFFIX
+    return text
 
 
 def _pseudo_leaf(value):

@@ -13,6 +13,7 @@
 import argparse
 import json
 import re
+import string
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -49,12 +50,13 @@ FORBIDDEN = ["Avocado", "avocado", "doctor-cosmetolog.pro", "Дананг", "Da 
 # Аппараты и методики — поисковые сущности: их ищут точным написанием, и «РФ лифтинг»
 # без дефиса или кириллическая «М22» для поиска и ИИ уже другие слова.
 # Слева — что нашли на странице, справа — единственно верная форма. Написание марок
-# латиницей («Morpheus8», «Tokyo Inkarami») одинаково ложно на любом языке — это ошибки,
+# латиницей («Tokyo Inkarami», «Natural Tech») одинаково ложно на любом языке — это ошибки,
 # которые делает и переводчик, — поэтому оно проверяется на всех страницах. Остальное —
-# таблица языка (<html lang>): кириллица и смешанное письмо; у языка без записи их нет.
+# таблица языка (<html lang>): кириллица и смешанное письмо, а также написание, которое
+# у языков разное: «Morpheus 8» по-русски и «Morpheus8» по-английски; у языка без записи
+# таблицы нет.
 COMMON_ENTITY_SPELLING = {
     "М22": "M22",  # кириллическая М вместо латинской
-    "Morpheus8": "Morpheus 8",
     "Tokyo Inkarami": "Tokio Inkarami",  # марка пишется Tokio, а не как город
     "Natural Tech": "Naturaltech",
     "Lebel": "LEBEL",
@@ -62,6 +64,7 @@ COMMON_ENTITY_SPELLING = {
     "Loreal": "L’Oréal",
 }
 RUSSIAN_ENTITY_SPELLING = {
+    "Morpheus8": "Morpheus 8",
     "RF-лифтинг": "РФ-лифтинг",
     "RF лифтинг": "РФ-лифтинг",
     "РФ лифтинг": "РФ-лифтинг",
@@ -76,7 +79,13 @@ RUSSIAN_ENTITY_SPELLING = {
     "Давинес": "Davines",
     "Лореал": "L’Oréal",  # ловит и «Лореаль»
 }
-ENTITY_SPELLING = {"ru": RUSSIAN_ENTITY_SPELLING}
+ENGLISH_ENTITY_SPELLING = {
+    "Morpheus 8": "Morpheus8",
+}
+ENTITY_SPELLING = {"ru": RUSSIAN_ENTITY_SPELLING, "en": ENGLISH_ENTITY_SPELLING}
+
+# Правая граница латинской записи: дальше не должно идти ещё одной латинской буквы.
+LATIN_LETTER_AHEAD_FORBIDDEN = "(?![A-Za-z])"
 
 # Хосты ссылок связи: по ним проверка узнаёт ссылку, которой нужны метки для Метрики.
 CONTACT_HOST_RE = re.compile(r"(^|\.)(wa\.me|t\.me|instagram\.com)$")
@@ -86,7 +95,8 @@ DOUBLED_WORD_RE = re.compile(r"\b(\w+)[  ]+\1\b", re.IGNORECASE)
 
 TITLE_MIN, TITLE_MAX = 45, 65
 TITLE_PREFIX = 20  # по такому началу заголовка поиск схлопывает похожие страницы
-BRAND_SUFFIX = " — Neva Beauty"  # единая связка названия салона с заголовком
+# Связка названия салона с заголовком: одна на язык страницы.
+BRAND_SUFFIX = {"ru": " — Neva Beauty", "en": " | Neva Beauty"}
 DESC_MIN, DESC_MAX = 120, 170
 
 # Знаки, которых нет ни в Manrope, ни в Cormorant, — их рисует системный шрифт.
@@ -145,13 +155,23 @@ def check_forbidden(path, text):
             report(rel(path), f"след старого бренда или города: {needle!r}")
 
 
+def entity_pattern(wrong):
+    """Где искать неверное написание: латинское, кончающееся буквой, — целым словом
+    («Natural Tech» не в «Natural Texture», «Lebel» не в «Lebelle»); кириллическое —
+    началом слова, чтобы «Лореал» ловил и «Лореаль»."""
+    pattern = re.escape(wrong)
+    if wrong[-1] in string.ascii_letters:
+        pattern += LATIN_LETTER_AHEAD_FORBIDDEN
+    return re.compile(pattern)
+
+
 def check_entity_spelling(path, text, lang):
     """Написание аппаратов и методик — одно на весь сайт: общие правила и правила языка страницы.
 
     Разнобой рассыпает одну поисковую сущность на несколько: «M22» латиницей
     и «М22» кириллицей для поиска и ИИ — разные слова."""
     for wrong, right in {**COMMON_ENTITY_SPELLING, **ENTITY_SPELLING.get(lang, {})}.items():
-        if wrong in text:
+        if entity_pattern(wrong).search(text):
             report(rel(path), f"написание сущности: {wrong!r} → нужно {right!r}")
 
 
@@ -226,17 +246,22 @@ def check_shared_headings(headings):
                 f"один и тот же h2 на страницах {', '.join(where)}: {text!r}")
 
 
-def check_brand_in_title(path, soup):
+def check_brand_in_title(path, soup, lang):
     """Название салона обязано быть в title каждой индексируемой страницы.
 
     Без него страница выглядит в выдаче чужой: человек видит запрос и не видит,
-    чей это сайт. Форма связки одна на весь сайт — « — Neva Beauty» в конце."""
+    чей это сайт. Связка одна на язык страницы: « — Neva Beauty» по-русски,
+    « | Neva Beauty» по-английски; язык без связки — находка."""
     if soup.select_one('meta[name="robots"][content*="noindex"]'):
+        return
+    suffix = BRAND_SUFFIX.get(lang)
+    if suffix is None:
+        report(rel(path), f"суффикс title для языка {lang!r} не задан")
         return
     title_el = soup.select_one("title")
     title = title_el.get_text(strip=True) if title_el else ""
-    if not title.endswith(BRAND_SUFFIX):
-        report(rel(path), f"title не заканчивается на {BRAND_SUFFIX!r}: {title!r}")
+    if not title.endswith(suffix):
+        report(rel(path), f"title не заканчивается на {suffix!r}: {title!r}")
 
 
 def check_brand_in_lead(path, soup, brand_full):
@@ -700,11 +725,11 @@ def check_language_rules(path, text, soup, lang, placeholders):
     check_doubled_words(path, soup)
 
 
-def check_structure(path, text, soup, brand_full):
+def check_structure(path, text, soup, brand_full, lang):
     """Проверки разметки страницы: заголовки, картинки, ссылки, метатеги, дата."""
     check_headings(path, soup)
     check_heading_order(path, soup)
-    check_brand_in_title(path, soup)
+    check_brand_in_title(path, soup, lang)
     check_brand_in_lead(path, soup, brand_full)
     check_og_title(path, soup)
     check_images(path, soup)
@@ -742,7 +767,7 @@ def check_pages(files, locales):
         lang = page_language(soup)
         check_expected_language(path, lang, locales)
         check_language_rules(path, text, soup, lang, placeholders)
-        check_structure(path, text, soup, SITE_CONFIG["brand_full"])
+        check_structure(path, text, soup, SITE_CONFIG["brand_full"], lang)
         collect_h2(path, soup, headings[lang])
         check_meta(path, soup, titles[lang], descriptions[lang])
     check_language_duplicates(titles, descriptions, headings)
