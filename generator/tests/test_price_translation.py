@@ -11,8 +11,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import price_translation as pt
+from locales import MoneyFormat
 from pricing import price_catalog
+from tests.pseudo_translation import ENGLISH_MONEY
 
+ENGLISH = MoneyFormat(**ENGLISH_MONEY)
 BUSINESS = {"currency_sign": "฿", "currency": "THB"}
 PRICES = {"elektroepilyaciya": [{"section": "Цены", "items": [
     {"name": "Лицо", "desc": "5 сеансов — курс 2800 ฿", "price": "3500 ฿"},
@@ -158,7 +161,7 @@ def test_crooked_part_of_the_catalog_is_a_line(key, crooked):
 
 
 def translated(**changes):
-    return pt.PriceTranslation({**CATALOG, **changes}, "Promo").translate_prices(PRICES)
+    return pt.PriceTranslation({**CATALOG, **changes}, "Promo", ENGLISH).translate_prices(PRICES)
 
 
 def items_of(prices):
@@ -167,10 +170,27 @@ def items_of(prices):
 
 def test_translate_prices_rewrites_words_and_keeps_numbers():
     items = items_of(translated())
-    assert items[0]["desc"] == "5 sessions — course 2800 ฿"
+    assert items[0]["desc"] == "5 sessions — course 2,800 ฿"
     assert items[0]["price"] == "3500 ฿" and "price_text" not in items[0]
     assert items[3]["price_text"] == "35 ฿/minute"
     assert items[4]["price_text"] == "free"
+
+
+def test_masked_numbers_get_the_digit_groups_of_the_language():
+    prices = {"elektroepilyaciya": [{"section": "Цены", "items": [
+        {"name": "Лицо", "desc": "Первое посещение. Далее — 5000 ฿", "price": "3500 ฿"}]}]}
+    catalog = {**CATALOG, "descs": {"Первое посещение. Далее — {0} ฿": "First visit, then ฿{0}"}}
+    result = pt.PriceTranslation(catalog, "Promo", ENGLISH).translate_prices(prices)
+    assert items_of(result)[0]["desc"] == "First visit, then ฿5,000"
+
+
+def test_masked_numbers_keep_the_russian_groups_for_the_russian_format():
+    russian = MoneyFormat(sign_first=False, group_separator="\xa0", group_from_digits=5)
+    prices = {"elektroepilyaciya": [{"section": "Цены", "items": [
+        {"name": "Лицо", "desc": "Далее — 2800 ฿, курс 20000 ฿", "price": "3500 ฿"}]}]}
+    catalog = {**CATALOG, "descs": {"Далее — {0} ฿, курс {1} ฿": "Then {0} ฿, course {1} ฿"}}
+    result = pt.PriceTranslation(catalog, "Promo", russian).translate_prices(prices)
+    assert items_of(result)[0]["desc"] == "Then 2800 ฿, course 20\xa0000 ฿"
 
 
 def test_translate_prices_keeps_the_master_price_of_every_item():
@@ -202,7 +222,7 @@ def test_translate_prices_leaves_the_from_price_as_it_is():
 
 def test_translate_prices_translates_the_section_and_keeps_flags():
     prices = {"elektroepilyaciya": [{**PRICES["elektroepilyaciya"][0], "combo": True}]}
-    result = pt.PriceTranslation(CATALOG, "Promo").translate_prices(prices)
+    result = pt.PriceTranslation(CATALOG, "Promo", ENGLISH).translate_prices(prices)
     assert result["elektroepilyaciya"][0]["section"] == "Prices"
     assert result["elektroepilyaciya"][0]["combo"] is True
 

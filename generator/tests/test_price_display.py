@@ -11,46 +11,91 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from locales import load_locale, parse_locale
-from price_display import item_price_label, price_from, price_view, shown_price
+from locales import MoneyFormat, load_locale, parse_locale
+from price_display import item_price_label, price_from, price_span, price_view, shown_price
 from price_tokens import price_index
 from pricing import format_price, price_name_parts
-from tests.pseudo_translation import ENGLISH_MONTHS
+from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
 
 NBSP = " "
 LOCALE = load_locale("ru")
+RUSSIAN = LOCALE.money
 
 
 def test_simple_price_unchanged():
-    assert format_price("2500 ฿") == "2500 ฿"
+    assert format_price("2500 ฿", RUSSIAN) == "2500 ฿"
 
 
 def test_five_digit_price_gets_thousands_separator():
-    assert format_price("20000 ฿") == f"20{NBSP}000 ฿"
+    assert format_price("20000 ฿", RUSSIAN) == f"20{NBSP}000 ฿"
 
 
 def test_four_digit_price_stays_solid():
-    assert format_price("9000 ฿") == "9000 ฿"
+    assert format_price("9000 ฿", RUSSIAN) == "9000 ฿"
 
 
 def test_range_with_space_before_hyphen_normalised():
-    assert format_price("600 -1200 ฿") == "600–1200 ฿"
+    assert format_price("600 -1200 ฿", RUSSIAN) == "600–1200 ฿"
 
 
 def test_range_without_spaces_normalised():
-    assert format_price("500-1000 ฿") == "500–1000 ฿"
+    assert format_price("500-1000 ฿", RUSSIAN) == "500–1000 ฿"
 
 
 def test_range_with_en_dash_left_as_is():
-    assert format_price("300–500 ฿") == "300–500 ฿"
+    assert format_price("300–500 ฿", RUSSIAN) == "300–500 ฿"
 
 
 def test_from_price_keeps_prefix():
-    assert format_price("от 3000 ฿") == "от 3000 ฿"
+    assert format_price("от 3000 ฿", RUSSIAN) == "от 3000 ฿"
 
 
 def test_per_minute_rate_keeps_shape():
-    assert format_price("35 ฿/минута") == "35 ฿/минута"
+    assert format_price("35 ฿/минута", RUSSIAN) == "35 ฿/минута"
+
+
+ENGLISH_MONEY_FORMAT = MoneyFormat(**ENGLISH_MONEY)
+
+
+@pytest.mark.parametrize("price, expected", [
+    ("20000 ฿", "฿20,000"), ("2500 ฿", "฿2,500"), ("400 ฿", "฿400"),
+    ("600 -1200 ฿", "฿600–฿1,200"), ("500-1000 ฿", "฿500–฿1,000"), ("300–500 ฿", "฿300–฿500"),
+    ("+2000 ฿", "+฿2,000"), ("20 000 ฿", "฿20,000"), (f"20{NBSP}000{NBSP}฿", "฿20,000"),
+    ("฿35 per minute", "฿35 per minute"), ("free", "free"), ("35 ฿/minute", "35 ฿/minute")])
+def test_english_amount_has_the_sign_first_and_commas(price, expected):
+    assert format_price(price, ENGLISH_MONEY_FORMAT) == expected
+
+
+@pytest.mark.parametrize("price, expected", [
+    ("20000 ฿", f"20{NBSP}000 ฿"), ("2500 ฿", "2500 ฿"), ("600 -1200 ฿", "600–1200 ฿"),
+    ("+2000 ฿", "+2000 ฿"), ("35 ฿/минута", "35 ฿/минута")])
+def test_russian_amount_is_written_as_before(price, expected):
+    assert format_price(price, RUSSIAN) == expected
+
+
+def test_shown_price_of_an_open_ended_price_has_the_sign_first_in_english():
+    assert shown_price({"price": "от 2500 ฿"}, ENGLISH) == "from ฿2,500"
+    assert shown_price({"price": "от 2500 ฿"}, LOCALE) == f"от{NBSP}2500 ฿"
+
+
+TWO_PRICES = [{"section": "Цены", "items": [
+    {"name": "Малая", "desc": "", "price": "300 ฿"},
+    {"name": "Большая", "desc": "", "price": "35000 ฿"}]}]
+
+
+def test_price_from_and_span_write_the_language_amount():
+    assert price_from(TWO_PRICES, "฿", ENGLISH) == "from ฿300"
+    assert price_span([TWO_PRICES], "฿", ENGLISH) == "฿300–฿35,000"
+    assert price_from(TWO_PRICES, "฿", LOCALE) == f"от{NBSP}300{NBSP}฿"
+    assert price_span([TWO_PRICES], "฿", LOCALE) == f"300–35{NBSP}000{NBSP}฿"
+
+
+def test_span_of_one_price_and_open_ended_span_in_english():
+    one = [{"section": "Цены", "items": [{"name": "A", "desc": "", "price": "2500 ฿"}]}]
+    assert price_span([one], "฿", ENGLISH) == "฿2,500"
+    assert price_span([OPEN_ENDED], "฿", ENGLISH) == "from ฿2,000"
+    open_top = [{"section": "Цены", "items": [{"name": "A", "desc": "", "price": "от 6000 ฿"}]}]
+    assert price_span([open_top], "฿", ENGLISH) == "from ฿6,000"
 
 
 def test_plain_name_has_no_qualifier():
@@ -106,16 +151,16 @@ def test_price_from_is_none_without_standalone_prices():
 def test_from_wording_comes_from_locale():
     english = parse_locale({
         "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-        "months": ENGLISH_MONTHS, "plural_rule": "english",
+        "months": ENGLISH_MONTHS, "plural_rule": "english", "money": ENGLISH_MONEY,
         "ui": {"price": {"from": "from {price}"}}}, "test")
     from_price = [{"section": "Цены", "items": [
         {"name": "Окрашивание", "desc": "", "price": "от 4000 ฿"}]}]
-    assert price_from(from_price, "฿", english) == f"from 4000{NBSP}฿"
+    assert price_from(from_price, "฿", english) == "from ฿4,000"
 
 
 ENGLISH = parse_locale({
     "code": "en", "html_lang": "en", "og_locale": "en_US", "url_prefix": "/en/",
-    "months": ENGLISH_MONTHS, "plural_rule": "english",
+    "months": ENGLISH_MONTHS, "plural_rule": "english", "money": ENGLISH_MONEY,
     "ui": {"price": {"from": "from {price}", "promo": "Promo"}}}, "test")
 OPEN_ENDED = [{"section": "Цены", "items": [
     {"name": "Акция - Окрашивание", "desc": "", "price": "от 4000 ฿"},
@@ -123,23 +168,25 @@ OPEN_ENDED = [{"section": "Цены", "items": [
 
 
 def test_shown_price_of_an_open_ended_master_price_uses_the_locale_phrase():
-    assert shown_price({"price": "от 4000 ฿"}, ENGLISH) == "from 4000 ฿"
+    assert shown_price({"price": "от 4000 ฿"}, ENGLISH) == "from ฿4,000"
     assert shown_price({"price": "от 4000 ฿"}, LOCALE) == f"от{NBSP}4000 ฿"
 
 
-def test_shown_price_leaves_other_prices_as_formatted():
-    assert shown_price({"price": "20000 ฿"}, ENGLISH) == f"20{NBSP}000 ฿"
+def test_shown_price_writes_an_amount_the_way_the_language_does():
+    assert shown_price({"price": "20000 ฿"}, ENGLISH) == "฿20,000"
+    assert shown_price({"price": "20000 ฿"}, LOCALE) == f"20{NBSP}000 ฿"
 
 
 def test_shown_price_reads_the_translated_text_only_for_display():
     item = {"price": "35 ฿/минута", "price_text": "35 ฿ per minute"}
     assert shown_price(item, ENGLISH) == "35 ฿ per minute"
+    assert shown_price({"price": "35 ฿/минута", "price_text": "฿35 per minute"}, ENGLISH) == "฿35 per minute"
     assert shown_price({"price": "35 ฿/минута"}, LOCALE) == "35 ฿/минута"
 
 
 def test_view_cell_of_an_open_ended_price_has_no_russian_word():
     cell = price_view(OPEN_ENDED, ENGLISH)[0]["items"][0]["price"]
-    assert cell == "from 4000 ฿" and "от" not in cell
+    assert cell == "from ฿4,000" and "от" not in cell
 
 
 def test_view_takes_the_promo_word_from_the_locale():
@@ -194,7 +241,7 @@ def test_item_label_of_a_translated_price_word_reads_the_language_price_list():
 
 def test_item_label_takes_the_pricier_variant_from_the_master_in_another_language():
     label = item_price_label(MASTER_PRICES, ENGLISH_PRICES, SERVICE, "Стрижка", ENGLISH)
-    assert label == f"from{NBSP}2000{NBSP}฿"
+    assert label == f"from{NBSP}฿2,000"
 
 
 def test_item_label_of_an_unknown_position_names_it():

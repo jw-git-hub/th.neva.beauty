@@ -100,7 +100,7 @@ def _shop_lines(products, site, locale, routes):
     t = locale.t
     items = product_items(products, site["base_url"])
     summary = t("llms.shop_summary", positions=locale.count("count.position", len(items)),
-                span=product_span(items, site["business"]["currency_sign"]))
+                span=product_span(items, site["business"]["currency_sign"], locale.money))
     lines = [t("llms.shop_title"),
              f"- [{products['page']['h1']}]({routes.url(locale, SHOP)}){summary}",
              t("llms.shop_note")]

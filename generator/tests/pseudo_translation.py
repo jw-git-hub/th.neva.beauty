@@ -22,6 +22,8 @@ from pricing import NAME_QUALIFIER_SEP
 
 PREFIX = "EN "
 FROM_PHRASE = "from {price}"
+# Запись суммы английского: «฿20,000», разряды с четырёх цифр («฿2,500»).
+ENGLISH_MONEY = {"sign_first": True, "group_separator": ",", "group_from_digits": 4}
 ENGLISH_MONTHS = ["January", "February", "March", "April", "May", "June", "July",
                   "August", "September", "October", "November", "December"]
 # Страницы трёх видов — раздел, услуга, витрина — получают слаг «<код>-<идентификатор>»,
@@ -119,6 +121,7 @@ def pseudo_locale_file(code, html_lang, og_locale, site):
     ui["price"]["from"] = FROM_PHRASE
     return {"code": code, "html_lang": html_lang, "og_locale": og_locale,
             "url_prefix": f"/{code}", "months": ENGLISH_MONTHS, "plural_rule": "english",
+            "money": ENGLISH_MONEY,
             "slugs": {page_id: f"{code}-{page_id}" for page_id in SLUGGED_PAGES},
             "ui": ui, "site": pseudo_site(site)}
 

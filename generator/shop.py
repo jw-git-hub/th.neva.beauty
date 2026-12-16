@@ -47,11 +47,11 @@ def product_items(products, base_url):
     return items
 
 
-def product_span(items, currency_sign):
-    """«1100–2100 ฿» — разброс цен витрины одной строкой."""
+def product_span(items, currency_sign, money):
+    """«1100–2100 ฿» (en: «฿1,100–฿2,100») — разброс цен витрины одной строкой."""
     values = sorted(item["price_value"] for item in items if item["price_value"])
     if not values:
         return ""
     if values[0] == values[-1]:
-        return format_price(f"{values[0]} {currency_sign}")
-    return format_price(f"{values[0]}–{values[-1]} {currency_sign}")
+        return format_price(f"{values[0]} {currency_sign}", money)
+    return format_price(f"{values[0]}–{values[-1]} {currency_sign}", money)

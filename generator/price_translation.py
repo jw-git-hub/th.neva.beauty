@@ -7,7 +7,9 @@
 словарь prices переводит цены-слова («35 ฿/минута», «бесплатно»), но перевод кладётся
 в отдельный ключ price_text для показа, а price остаётся строкой мастера — по ней считаются
 предложения и диапазоны; сборка получает переведённый прайс целиком (translate_prices);
-цены с «от» в словаре нет — слово для них берёт показ из ui.price.from.
+цены с «от» в словаре нет — слово для них берёт показ из ui.price.from; числа масок
+подставляются с разрядами языка (Locale.money, PriceTranslation принимает его третьим
+параметром): «฿{0}» → «฿5,000».
 
 Цен здесь нет по построению: ключ словаря — русская строка из prices.json, значение —
 её перевод. Числа в описаниях («5 сеансов — … 2800 ฿») переводчик видит масками
@@ -19,7 +21,7 @@
 import re
 import string
 
-from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, is_from_price,
+from pricing import (FROM_MARK, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, group_digits, is_from_price,
                      price_name_parts)
 
 KINDS = ("sections", "names", "descs", "prices")
@@ -235,11 +237,13 @@ def catalog_problems(prices, raw_catalog, business):
 
 
 class PriceTranslation:
-    """Переводчик строк прайса одного языка. promo_word — слово языка вместо «Акция»."""
+    """Переводчик строк прайса одного языка. promo_word — слово языка вместо «Акция»,
+    money — запись суммы языка (Locale.money): по ней числа масок получают разряды."""
 
-    def __init__(self, catalog, promo_word):
+    def __init__(self, catalog, promo_word, money):
         self._catalog = catalog
         self._promo_word = promo_word
+        self._money = money
 
     def _lookup(self, service_id, kind, key):
         override = ((self._catalog.get(OVERRIDES) or {}).get(service_id) or {}).get(kind) or {}
@@ -254,7 +258,8 @@ class PriceTranslation:
         if kind not in MASKED_KINDS:
             return self._lookup(service_id, kind, source)
         masked, numbers = mask_numbers(source)
-        return self._lookup(service_id, kind, masked).format(*numbers)
+        grouped = [group_digits(number, self._money) for number in numbers]
+        return self._lookup(service_id, kind, masked).format(*grouped)
 
     def _name(self, service_id, name):
         """Название позиции из переведённых частей: «Женская - Длинные волосы» →

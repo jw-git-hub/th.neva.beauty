@@ -19,11 +19,11 @@ def shown_price(item, locale):
     берёт Locale.format_from — то же, что у price_from и price_span, поэтому на языке
     без «от» его в странице нет."""
     if PRICE_TEXT_KEY in item:
-        return format_price(item[PRICE_TEXT_KEY])
-    formatted = format_price(item["price"])
-    if not is_from_price(formatted):
-        return formatted
-    return locale.format_from(formatted[len(FROM_MARK):].strip())
+        return format_price(item[PRICE_TEXT_KEY], locale.money)
+    price = item["price"].strip()
+    if not is_from_price(price):
+        return format_price(price, locale.money)
+    return locale.format_from(format_price(price[len(FROM_MARK):].strip(), locale.money))
 
 
 def price_view(sections, locale):
@@ -52,8 +52,8 @@ def price_from(sections, currency_sign, locale):
     bounds = catalog_bounds(sections)
     if not bounds:
         return None
-    lowest = format_price(str(min(low for low, _ in bounds)))
-    return locale.format_from(f"{lowest}{NBSP}{currency_sign}")
+    lowest = min(low for low, _ in bounds)
+    return locale.format_from(format_price(f"{lowest}{NBSP}{currency_sign}", locale.money))
 
 
 def price_span(sections_list, currency_sign, locale):
@@ -71,12 +71,11 @@ def price_span(sections_list, currency_sign, locale):
         return None
     bounds = [offer_bounds(offer) for offer in offers]
     top = max(high for _, high in bounds)
-    low = format_price(str(min(low for low, _ in bounds)))
-    high = format_price(str(top))
+    low = min(low for low, _ in bounds)
     if any(open_ended(offer) for offer, (_, hi) in zip(offers, bounds) if hi == top):
-        return locale.format_from(f"{low}{NBSP}{currency_sign}")
-    span = low if low == high else f"{low}–{high}"
-    return f"{span}{NBSP}{currency_sign}"
+        return locale.format_from(format_price(f"{low}{NBSP}{currency_sign}", locale.money))
+    numbers = f"{low}" if low == top else f"{low}–{top}"
+    return format_price(f"{numbers}{NBSP}{currency_sign}", locale.money)
 
 
 def pricier_variant(sections, name):

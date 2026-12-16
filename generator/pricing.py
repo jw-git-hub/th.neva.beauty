@@ -8,7 +8,6 @@
 import re
 
 import schema
-from typography import NBSP
 
 # Формат prices.json: «от» — нижняя граница, «+» — доплата к другой процедуре,
 # «/» — тариф за единицу времени. Это язык данных заказчика, он не меняется
@@ -42,24 +41,44 @@ _FROM_PRICE_RE = re.compile(rf"{FROM_MARK}\s*\d", re.IGNORECASE)
 # «300–500». Для клиента это одна форма, и выглядеть она должна одинаково.
 _PRICE_RANGE_RE = re.compile(r"(\d)\s*[-–—]\s*(\d)")
 _DIGIT_GROUP_RE = re.compile(r"\d+")
-# С какой разрядности сумма получает разделитель: четырёхзначные в русской
-# типографике пишут слитно, у пятизначных без пробела теряется порядок.
-GROUPED_FROM_DIGITS = 5
+_WHITESPACE_RE = re.compile(r"\s")
+# Сумма целиком в записи мастера: [+]число[–число] знак. Знак — последний символ, не буква,
+# не цифра и не пробел; число может уже содержать пробелы между разрядами. Строка другой
+# формы («35 ฿/минута», «free») под образец не попадает.
+_AMOUNT_RE = re.compile(r"(\+?)(\d[\d\s]*?)(?:–(\d[\d\s]*?))?\s*([^\w\s])")
 
 
-def _group_digits(match):
-    digits = match.group(0)
-    if len(digits) < GROUPED_FROM_DIGITS:
+def group_digits(digits, money):
+    """Число цифрами с разрядами языка: «20000» → «20 000» (ru) или «20,000» (en).
+    Короче порога языка — без изменений."""
+    digits = _WHITESPACE_RE.sub("", digits)
+    if len(digits) < money.group_from_digits:
         return digits
-    return f"{int(digits):,}".replace(",", NBSP)
+    return f"{int(digits):,}".replace(",", money.group_separator)
 
 
-def format_price(price):
-    """Цена в единой типографике: одно тире в диапазоне, разряды у крупных сумм.
+def _move_sign_first(text):
+    """«600–1200 ฿» → «฿600–฿1200», «+2000 ฿» → «+฿2000». Пробелы между разрядами исходной
+    строки склеиваются: разряды расставит group_digits. Строка другой формы — как есть."""
+    match = _AMOUNT_RE.fullmatch(text)
+    if not match:
+        return text
+    plus, low, high, sign = match.groups()
+    numbers = [_WHITESPACE_RE.sub("", number) for number in (low, high) if number]
+    return plus + "–".join(f"{sign}{number}" for number in numbers)
 
-    «600 -1200 ฿» и «500-1000 ฿» приходят к «600–1200 ฿», «20000 ฿» —
-    к «20 000 ฿». Числа не меняются, парити-тест сверяет с этим же видом."""
-    return _DIGIT_GROUP_RE.sub(_group_digits, _PRICE_RANGE_RE.sub(r"\1–\2", price.strip()))
+
+def format_price(price, money):
+    """Цена в единой типографике языка: одно тире в диапазоне, разряды у крупных сумм,
+    знак валюты там, где его ставит язык (money).
+
+    По-русски «600 -1200 ฿» и «500-1000 ฿» приходят к «600–1200 ฿», «20000 ฿» — к
+    «20 000 ฿»; по-английски «20000 ฿» — к «฿20,000», «600 -1200 ฿» — к «฿600–฿1,200».
+    Числа не меняются, парити-тест сверяет с этим же видом."""
+    text = _PRICE_RANGE_RE.sub(r"\1–\2", price.strip())
+    if money.sign_first:
+        text = _move_sign_first(text)
+    return _DIGIT_GROUP_RE.sub(lambda match: group_digits(match.group(0), money), text)
 
 
 def price_name_parts(name, promo_prefix=PROMO_PREFIX):

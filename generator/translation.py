@@ -84,7 +84,7 @@ def _translated_prices(data, locale, raw_catalog, price_problems):
     if price_problems or not isinstance(promo_word, str):
         return copy.deepcopy(data.prices)
     translator = price_translation.PriceTranslation(
-        price_translation.sanitized(raw_catalog), promo_word)
+        price_translation.sanitized(raw_catalog), promo_word, locale.money)
     return translator.translate_prices(data.prices)
 
 

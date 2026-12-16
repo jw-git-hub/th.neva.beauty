@@ -10,23 +10,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
 import locales
-from locales import (SITE_LANGUAGE_LINKS, Locale, _merge_dicts, load_locale, localized_site,
+from locales import (SITE_LANGUAGE_LINKS, Locale, MoneyFormat, _merge_dicts, load_locale, localized_site,
                      merge_overrides, parse_locale, site_problems, site_strings, ui_problems)
-from tests.pseudo_translation import ENGLISH_MONTHS
+from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
 
 NBSP = "\xa0"  # неразрывный пробел, как в typography.py
 UNSAFE_CHARS = "&<>\"'"
 MINIMAL_LOCALE_YAML = (
     "code: {code}\nhtml_lang: ru\nog_locale: ru_RU\nurl_prefix: \"\"\n"
-    "months: [a, b, c, d, e, f, g, h, i, j, k, l]\nplural_rule: east_slavic\nui: {{}}\n")
+    "months: [a, b, c, d, e, f, g, h, i, j, k, l]\nplural_rule: east_slavic\n"
+    "money: {{sign_first: false, group_separator: \" \", group_from_digits: 5}}\nui: {{}}\n")
 
 
 RAW = {"code": "en", "html_lang": "en", "og_locale": "en_GB", "url_prefix": "/en",
-       "months": ENGLISH_MONTHS, "plural_rule": "english", "ui": {}}
+       "months": ENGLISH_MONTHS, "plural_rule": "english", "money": ENGLISH_MONEY, "ui": {}}
 
 
 def make_locale(ui):
-    return Locale(code="xx", html_lang="xx", og_locale="xx_XX", url_prefix="", ui=ui)
+    return Locale(code="xx", html_lang="xx", og_locale="xx_XX", url_prefix="", ui=ui,
+                  money=MoneyFormat(False, NBSP, 5))
 
 
 def test_t_unknown_key_raises():
@@ -118,6 +120,38 @@ def test_parse_locale_url_prefix_must_be_empty_or_slash_and_lowercase_word(prefi
     ("", ""), ("/", ""), ("/en", "/en"), ("/en/", "/en"), ("/en-gb", "/en-gb"), ("/e2", "/e2")])
 def test_parse_locale_url_prefix_is_normalised(prefix, expected):
     assert parse_with(url_prefix=prefix).url_prefix == expected
+
+
+def test_parse_locale_without_money_names_the_file_and_the_field():
+    raw = {key: value for key, value in RAW.items() if key != "money"}
+    with pytest.raises(ValueError, match=r"^en\.yml: нет обязательных ключей \['money'\]"):
+        parse_locale(raw, "en.yml")
+
+
+@pytest.mark.parametrize("money, field", [
+    ({"sign_first": "yes", "group_separator": ",", "group_from_digits": 4}, "money.sign_first"),
+    ({"sign_first": True, "group_separator": "", "group_from_digits": 4}, "money.group_separator"),
+    ({"sign_first": True, "group_separator": "1", "group_from_digits": 4}, "money.group_separator"),
+    ({"sign_first": True, "group_separator": 5, "group_from_digits": 4}, "money.group_separator"),
+    ({"sign_first": True, "group_separator": ",", "group_from_digits": 1}, "money.group_from_digits"),
+    ({"sign_first": True, "group_separator": ",", "group_from_digits": True}, "money.group_from_digits"),
+    ({"sign_first": True, "group_separator": ",", "group_from_digits": "4"}, "money.group_from_digits"),
+])
+def test_parse_locale_money_with_a_crooked_field_names_the_file_and_the_field(money, field):
+    with pytest.raises(ValueError, match=rf"^en\.yml: {field}"):
+        parse_with(money=money)
+
+
+@pytest.mark.parametrize("money", [
+    None, [], {"sign_first": True, "group_separator": ","},
+    {"sign_first": True, "group_separator": ",", "group_from_digits": 4, "extra": 1}])
+def test_parse_locale_money_must_be_exactly_the_three_fields(money):
+    with pytest.raises(ValueError, match=r"^en\.yml: money"):
+        parse_with(money=money)
+
+
+def test_ru_locale_money_is_the_russian_record_of_an_amount():
+    assert load_locale("ru").money == MoneyFormat(False, NBSP, 5)
 
 
 def test_ru_locale_carries_months_and_plural_rule():

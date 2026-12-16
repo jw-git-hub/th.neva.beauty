@@ -8,7 +8,8 @@
 часы, правило переноса, названия и страны салонов, подпись карточки превью
 (SITE_TEXT_FIELDS, SITE_LOCATION_FIELDS, SITE_OG_FIELDS), описания бизнеса в site.yml нет;
 адреса языка в блоке site (SITE_LANGUAGE_LINKS) — ссылка на сайт салона и карточка превью,
-у vn список пуст.
+у vn список пуст; запись суммы — ключ money договора файла языка и поле Locale.money
+(MoneyFormat: знак валюты перед числом или после, разделитель и порог разрядов), только у th.
 
 Ядро сборки не знает языков по имени. Язык описан файлом data/locales/<код>.yml;
 новый язык — новый файл, без правок в коде.
@@ -25,9 +26,13 @@ from plural import RULES, plural_form
 
 ROOT = Path(__file__).resolve().parent
 LOCALES_DIR = ROOT / "data" / "locales"
-REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plural_rule", "ui")
+REQUIRED_KEYS = ("code", "html_lang", "og_locale", "url_prefix", "months", "plural_rule", "money",
+                 "ui")
+MONEY_FIELDS = ("sign_first", "group_separator", "group_from_digits")
 PRIVACY_FILE = "privacy.html.j2"  # текст политики языка: data/locales/<код>/privacy.html.j2
 MONTHS_IN_YEAR = 12
+# Порог разрядов: меньше двух цифр группировать нечего — «1» не бывает разрядом.
+MIN_GROUP_FROM_DIGITS = 2
 EMPTY_VALUES = (None, [], "")  # «ничего не задано» в YAML: ключ без значения, [] и ""
 # Префикс адреса языка: пусто (корень домена) или «/» и слово: строчная латиница, цифры,
 # дефис, первая — буква. Без слеша в начале адрес склеился бы с доменом («beautyen»).
@@ -47,12 +52,24 @@ def _flatten(tree, prefix=""):
 
 
 @dataclass(frozen=True)
+class MoneyFormat:
+    """Запись суммы языка: «20 000 ฿» по-русски, «฿20,000» по-английски.
+
+    sign_first — знак валюты стоит перед числом; group_separator — разделитель разрядов;
+    group_from_digits — с какой разрядности число делится на разряды."""
+    sign_first: bool
+    group_separator: str
+    group_from_digits: int
+
+
+@dataclass(frozen=True)
 class Locale:
     code: str
     html_lang: str
     og_locale: str
     url_prefix: str
     ui: dict
+    money: MoneyFormat
     slugs: dict = field(default_factory=dict)
     site: dict = field(default_factory=dict)
     months: tuple = ()
@@ -124,6 +141,27 @@ def _check_plural_rule(rule, source):
         raise ValueError(f"{source}: plural_rule {rule!r} неизвестно, есть {sorted(RULES)}")
 
 
+def _check_money(money, source):
+    """Блок money: ровно три поля нужных типов. Разделитель — не пустой, без цифр и букв
+    (пробел, запятая, неразрывный пробел): цифра или буква склеилась бы с числом."""
+    _check_mapping(money, source, "money")
+    unknown = sorted(set(money) - set(MONEY_FIELDS))
+    if unknown or not set(MONEY_FIELDS) <= set(money):
+        raise ValueError(f"{source}: money — поля {list(MONEY_FIELDS)}, а тут {sorted(money)}")
+    if not isinstance(money["sign_first"], bool):
+        raise ValueError(f"{source}: money.sign_first должен быть true или false, "
+                         f"а не {money['sign_first']!r}")
+    separator = money["group_separator"]
+    if not (isinstance(separator, str) and separator and not any(c.isalnum() for c in separator)):
+        raise ValueError(f"{source}: money.group_separator — непустая строка без букв и цифр, "
+                         f"а не {separator!r}")
+    digits = money["group_from_digits"]
+    if not (isinstance(digits, int) and not isinstance(digits, bool)
+            and digits >= MIN_GROUP_FROM_DIGITS):
+        raise ValueError(f"{source}: money.group_from_digits — целое не меньше "
+                         f"{MIN_GROUP_FROM_DIGITS}, а не {digits!r}")
+
+
 def _check_url_prefix(prefix, source):
     if not (isinstance(prefix, str) and _URL_PREFIX_RE.fullmatch(prefix.rstrip("/"))):
         raise ValueError(f"{source}: url_prefix должен быть пустым (корень) или вида "
@@ -142,6 +180,7 @@ def _check_contract(data, source):
     _check_slugs(data.get("slugs") or {}, source)
     _check_months(data["months"], source)
     _check_plural_rule(data["plural_rule"], source)
+    _check_money(data["money"], source)
     _check_url_prefix(data["url_prefix"], source)
 
 
@@ -150,6 +189,7 @@ def parse_locale(data, source):
     return Locale(
         code=data["code"], html_lang=data["html_lang"], og_locale=data["og_locale"],
         url_prefix=data["url_prefix"].rstrip("/"), ui=_flatten(data["ui"]),
+        money=MoneyFormat(**data["money"]),
         slugs=data.get("slugs") or {}, site=data.get("site") or {},
         months=tuple(data["months"]), plural_rule=data["plural_rule"],
     )

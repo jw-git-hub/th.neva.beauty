@@ -164,14 +164,14 @@ def price_cells(site, page_id):
 
 def test_open_ended_price_reads_from_in_the_cell_and_never_ot(site):
     cells = price_cells(site, SERVICE_WITH_OPEN_PRICES)
-    assert cells[0] == "from 4000 ฿"
+    assert cells[0] == "from ฿4,000"
     assert not any("от" in cell for cell in cells)
 
 
 def test_open_ended_price_in_the_item_label_reads_from(site):
     prices = site.data.prices
     label = item_price_label(prices, prices, SERVICE_WITH_OPEN_PRICES, OPEN_ENDED_ITEM, site.english)
-    assert label == f"from{NBSP}4000{NBSP}฿"
+    assert label == f"from{NBSP}฿4,000"
 
 
 def test_open_ended_price_in_json_ld_stays_a_minimum(site):
@@ -245,14 +245,23 @@ def test_word_price_translation_without_slash_keeps_the_english_offers(natural):
     assert aggregate_offer(graph_en)["lowPrice"] == 300
 
 
+SPAN_RE = re.compile(r"฿\d[\d,\xa0 –฿]*\d|\d[\d\xa0 –]*\xa0?฿")
+MONEY_NOISE_RE = re.compile(r"[฿,\xa0 ]")
+
+
+def span_numbers(line):
+    """Числа первого диапазона цен строки llms.txt без знака валюты и разрядов: «300–700»
+    и у «300–700 ฿», и у «฿300–฿700»."""
+    return MONEY_NOISE_RE.sub("", SPAN_RE.search(line).group(0))
+
+
 def test_word_price_translation_without_slash_keeps_the_english_llms_spans(natural):
     text = (natural.out / "llms.txt").read_text(encoding="utf-8")
     english_block = text[text.index(f"{PREFIX}# "):]
     for page_id in (SERVICE_WITH_WORD_PRICES, "massazh"):
         ru = service_llms_line(text, natural.routes.url(natural.locales[0], page_id))
         en = service_llms_line(english_block, natural.routes.url(natural.english, page_id))
-        assert re.search(r"\d[\d\xa0 –]*\xa0?฿", ru).group(0) == re.search(
-            r"\d[\d\xa0 –]*\xa0?฿", en).group(0)
+        assert span_numbers(ru) == span_numbers(en)
 
 
 def test_word_price_cell_shows_the_translated_text(natural):

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from locales import load_locale, parse_locale
 from routes import HOME, NOT_FOUND, PRIVACY, SHOP, Routes
-from tests.pseudo_translation import ENGLISH_MONTHS
+from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
 
 BASE_URL = "https://th.neva.beauty"
 SERVICE = "lazernaya-epilyaciya"
@@ -19,7 +19,7 @@ RU = load_locale("ru")
 def make_locale(code, prefix, slugs=None, html_lang=None):
     return parse_locale({"code": code, "html_lang": html_lang or code, "og_locale": code,
                          "url_prefix": prefix, "months": ENGLISH_MONTHS,
-                         "plural_rule": "english",
+                         "plural_rule": "english", "money": ENGLISH_MONEY,
                          "ui": {}, "slugs": slugs or {}}, f"{code}.yml")
 
 

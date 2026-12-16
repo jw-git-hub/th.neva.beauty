@@ -149,7 +149,7 @@ def expected_rows():
     for slug, _, item in price_items():
         if clean(item["price"]):
             rows[(slug, displayed_name(item["name"]),
-                  clean(format_price(item["price"])))] += 1
+                  clean(format_price(item["price"], LOCALE.money)))] += 1
     return rows
 
 
@@ -264,7 +264,7 @@ def check_pages():
 
 def expected_products():
     """Эталон — позиции витрины из data/products.yml (источник истины)."""
-    return Counter((title, volume, clean(format_price(price)))
+    return Counter((title, volume, clean(format_price(price, LOCALE.money)))
                    for title, volume, price in product_prices())
 
 

@@ -16,10 +16,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import schema
 from build import load
+from locales import MoneyFormat, load_locale
 from routes import SHOP
 from shop import attach_google_categories, product_items, product_name, product_span
+from tests.pseudo_translation import ENGLISH_MONEY
 
 BASE = "https://th.neva.beauty"
+RUSSIAN = load_locale("ru").money
 SHELF = yaml.safe_load(
     (Path(__file__).resolve().parent.parent / "data/products.yml").read_text(encoding="utf-8"))
 
@@ -54,7 +57,12 @@ def test_flat_list_carries_brand_price_and_image():
 
 
 def test_span_covers_cheapest_and_dearest():
-    assert product_span(product_items(PRODUCTS, BASE), "฿") == "1200–1900 ฿"
+    assert product_span(product_items(PRODUCTS, BASE), "฿", RUSSIAN) == "1200–1900 ฿"
+
+
+def test_span_has_the_sign_first_in_english():
+    items = product_items(PRODUCTS, BASE)
+    assert product_span(items, "฿", MoneyFormat(**ENGLISH_MONEY)) == "฿1,200–฿1,900"
 
 
 def test_span_collapses_when_everything_costs_the_same():
@@ -62,7 +70,7 @@ def test_span_collapses_when_everything_costs_the_same():
     single = {"brands": [{"name": "Davines", "slug": "davines", "products": [
         {"title": "OI Oil", "kind": "Масло", "volume": "50 ml", "price": "1200 ฿",
          "desc": "", "image": "x"}]}]}
-    assert product_span(product_items(single, BASE), "฿") == "1200 ฿"
+    assert product_span(product_items(single, BASE), "฿", RUSSIAN) == "1200 ฿"
 
 
 def test_product_name_carries_volume():
