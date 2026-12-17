@@ -42,9 +42,11 @@ def edit_file(path, change):
 
 
 def use_pseudo_english(monkeypatch, config, site, directory=None):
-    """Проверки видят английский как черновой язык сайта: в site.yml он назван
-    в preview_locales, файл языка лежит в каталоге теста, а каталог черновика
-    (--preview) — собранный сайт или его копия directory."""
+    """Проверки видят английский как черновой язык сайта, что бы ни стояло в site.yml:
+    боевой язык — только основной (locales), английский назван в preview_locales один раз.
+    Файл языка лежит в каталоге теста, а каталог черновика (--preview) — собранный сайт
+    или его копия directory."""
+    monkeypatch.setitem(config, "locales", config["locales"][:1])
     monkeypatch.setitem(config, "preview_locales", [ENGLISH])
     monkeypatch.setattr(site_languages, "LOCALES_DIR", site.cfg.locales_dir)
     monkeypatch.setattr(build, "PREVIEW_DIR", directory or site.out)

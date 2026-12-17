@@ -265,17 +265,19 @@ def test_clean_ru_and_pseudo_english_build_passes(built):
     assert report.checked == 50
 
 
-def test_published_site_passes_with_its_own_language_only():
+def test_published_site_passes_with_its_published_languages():
     site, content, _, _ = build.load()
     locales, report = check_i18n.check_directory(build.OUT, site, content, preview=False)
-    assert [locale.code for locale in locales] == ["ru"]
+    assert [locale.code for locale in locales] == site["locales"]
     assert report.errors == []
 
 
 def draft_config(built, monkeypatch, preview_locales):
-    """Настройки сайта, где английский назван (или не назван) черновым, и файл языка в tmp."""
+    """Настройки сайта, где английский назван (или не назван) черновым, и файл языка в tmp.
+    Боевой язык — только основной: состав языков не зависит от site.yml."""
     monkeypatch.setattr(site_languages, "LOCALES_DIR", built.cfg.locales_dir)
-    return {**built.data.site, "preview_locales": preview_locales}
+    return {**built.data.site, "locales": built.data.site["locales"][:1],
+            "preview_locales": preview_locales}
 
 
 def test_english_pages_in_the_published_directory_are_reported(built, monkeypatch):
@@ -468,6 +470,17 @@ def test_site_path(address, expected):
 
 def test_site_path_drops_the_base_path():
     assert check_i18n.site_path("/th.neva.beauty/en/x/", BASE_URL, "/th.neva.beauty") == "/en/x/"
+
+
+def test_pseudo_english_names_english_once(built, monkeypatch):
+    """Настройки «после запуска» (en уже в locales): черновые языки не дублируют английский."""
+    site = {"locales": ["ru", "en"], "preview_locales": []}
+    monkeypatch.setattr(build, "PREVIEW_DIR", built.out)
+    use_pseudo_english(monkeypatch, site, built)
+    published = site_languages.expected_locales(site, False, built.cfg.locales_dir)
+    preview = site_languages.expected_locales(site, True, built.cfg.locales_dir)
+    assert [locale.code for locale in published] == ["ru"]
+    assert [locale.code for locale in preview] == ["ru", "en"]
 
 
 def test_expected_languages_come_from_the_settings(built):

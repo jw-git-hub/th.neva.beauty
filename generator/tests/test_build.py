@@ -185,9 +185,9 @@ def test_preview_does_not_swallow_a_real_error_of_clearing_the_old_draft(recorde
 
 def test_publish_writes_only_published_locales(tmp_path):
     """Черновой язык в preview_locales в публикацию не попадает: боевой набор — только locales."""
-    site = {**build.load().site, "preview_locales": [STUB_CODE]}
-    assert build.published_config(site).locale_codes == tuple(site["locales"])
-    assert build.preview_config(site).locale_codes == (*site["locales"], STUB_CODE)
+    site = {**build.load().site, "locales": ["ru"], "preview_locales": [STUB_CODE]}
+    assert build.published_config(site).locale_codes == ("ru",)
+    assert build.preview_config(site).locale_codes == ("ru", STUB_CODE)
     cfg = make_config(tmp_path, locale_codes=build.published_config(site).locale_codes,
                       locales_dir=make_locales_dir(tmp_path))
     build.build_site(cfg)
