@@ -69,5 +69,6 @@ def foreign_language_error(page_name, lang, locales):
 
 def make_routes(site, content, locales):
     """Таблица маршрутов сайта по его настройкам и составу страниц."""
+    codes = [locale.code for locale in locales]
     return Routes(locales, taxonomy.page_ids(content), site["base_url"],
-                  site["x_default_locale"], site.get("base_path", "").rstrip("/"))
+                  build.x_default_code(site, codes), site.get("base_path", "").rstrip("/"))

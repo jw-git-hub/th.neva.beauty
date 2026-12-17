@@ -6,8 +6,9 @@
 берутся из настроек site.yml, а не из того, что нашлось в каталоге (site_languages.py):
 ожидаемый язык без папки, страница на неожиданном языке (черновик в боевом каталоге),
 <html lang> страницы не по языку её папки (русский в en/) и файл языка, не названный
-в site.yml, — ошибки; hreflang стоит и на закрытых страницах (политика, 404),
-пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
+в site.yml, — ошибки; закрытая страница сайта с одним языком держит прежние самоссылку
+и x-default (опубликованный русский до запуска), у сайта с несколькими языками hreflang
+у неё нет; кириллица ищется
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов ожидаемых языков, а не только страница под префиксом
 языка; урезана проверка base_path — её на сайте ещё нет; чужим для кириллицы считается
@@ -40,6 +41,7 @@ from collections import Counter, namedtuple
 
 from bs4 import BeautifulSoup
 
+import language_switch
 import taxonomy
 from build import OUT, load
 from price_markup import PRICE_ROW_SELECTOR
@@ -106,11 +108,21 @@ def expected_alternates(page_id, routes):
     return pairs + [(X_DEFAULT, routes.x_default(page_id))]
 
 
-def hreflang_errors(soup, page_id, locale, routes):
-    """Своя canonical и полный набор hreflang со всеми языками и x-default — на любой
-    странице, закрытой от индексации тоже (так сейчас собирает сайт)."""
+def hreflang_errors(soup, page_id, locale, routes, noindex):
+    """Индексируемая страница и любая страница сайта с одним языком — свой canonical и полный
+    набор hreflang со всеми языками и x-default; закрытая страница сайта с несколькими
+    языками — ни одного hreflang."""
+    if noindex and language_switch.is_multilingual(len(routes.locales)):
+        return noindex_hreflang_errors(soup, page_id, locale)
     return canonical_errors(soup, page_id, locale, routes) \
         + alternate_errors(alternate_pairs(soup), page_id, locale, routes)
+
+
+def noindex_hreflang_errors(soup, page_id, locale):
+    found = alternate_pairs(soup)
+    if not found:
+        return []
+    return [f"{page_id} [{locale.code}]: hreflang на странице noindex: {sorted(found)}"]
 
 
 def canonical_errors(soup, page_id, locale, routes):
@@ -314,7 +326,7 @@ def indexable_urls_of(soup):
 
 def page_errors(soup, name, page_id, locale, setup):
     """Проверки одной страницы (soup — её разбор), не требующие сравнения с другими языками."""
-    errors = hreflang_errors(soup, page_id, locale, setup.routes)
+    errors = hreflang_errors(soup, page_id, locale, setup.routes, is_noindex(soup))
     if locale.code != setup.routes.locales[0].code:
         errors += link_errors(soup, name, locale, setup.site_dir, setup.base_url, setup.base_path)
         errors += cyrillic_errors(soup, name, foreign_languages(locale, setup.routes.locales))

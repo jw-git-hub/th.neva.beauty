@@ -91,8 +91,10 @@ business:
   # openingHours не задаём — приём по записи (см. site.hours)
 
 locales: [ru]
-# Язык для hreflang="x-default" (страница «для всех остальных»). Пока язык один, это он.
-x_default_locale: ru
+# Язык hreflang="x-default" — английская версия (решение владельца, спека §2). Пока английский —
+# черновик (preview_locales), сборка без него ведёт x-default на основной язык: на страницу,
+# которой в сборке нет, ссылаться нельзя (build.x_default_code).
+x_default_locale: en
 # Языки-черновики: собираются только командой `python generator/build.py --preview`
 # в .preview/th.neva.beauty/ и в публикацию (locales) не попадают. Пусто — черновик
 # совпадает с боевым сайтом.

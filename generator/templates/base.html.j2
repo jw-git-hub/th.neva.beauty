@@ -77,10 +77,15 @@
       Директивы читает Google; Яндекс их игнорирует, вреда от этого нет. #}
   <meta name="robots" content="{{ 'noindex, follow' if page.noindex else 'index, follow, max-image-preview:large, max-snippet:-1' }}">
   <link rel="canonical" href="{{ site.base_url }}{{ page.url }}">
+  {#- Пары языков нужны только индексируемым страницам: у политики и 404 сайта с несколькими
+      языками hreflang нет. Сайт с одним языком держит прежние самоссылку и x-default на всех
+      страницах — так собран опубликованный русский сайт до запуска английского (шлюз A). #}
+  {%- if not (multilingual and page.noindex) %}
   {%- for html_lang, address in alternates(page.id).items() %}
   <link rel="alternate" hreflang="{{ html_lang }}" href="{{ address }}">
   {%- endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ x_default(page.id) }}">
+  {%- endif %}
   <meta property="og:type" content="{{ page.og_type | default('website') }}">
   <meta property="og:site_name" content="{{ site.brand }}">
   <meta property="og:locale" content="{{ locale.og_locale }}">

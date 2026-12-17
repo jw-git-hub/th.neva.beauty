@@ -19,7 +19,7 @@ import build
 import check_i18n
 import site_languages
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
-from routes import HOME, SHOP
+from routes import HOME, NOT_FOUND, SHOP
 
 PAGE = "massazh"
 PAGE_WITH_PRICES = "elektroepilyaciya"
@@ -91,6 +91,14 @@ def test_repeated_hreflang_is_reported(built):
     english = re.search(r'<link rel="alternate" hreflang="en"[^>]*>', english_html(built, HOME))[0]
     problems = page_problems(built, HOME, lambda html: html.replace(english, english * 2, 1))
     assert any("hreflang" in problem for problem in problems)
+
+
+def test_hreflang_on_a_closed_page_of_a_multilingual_site_is_reported(built):
+    link = '<link rel="alternate" hreflang="ru" href="https://th.neva.beauty/">'
+    problems = page_problems(built, NOT_FOUND,
+                             lambda html: html.replace("</head>", f"{link}</head>", 1))
+    assert any("hreflang на странице noindex" in problem and NOT_FOUND in problem
+               and "[en]" in problem for problem in problems), problems
 
 
 def test_foreign_canonical_is_reported(built):
@@ -301,7 +309,7 @@ def test_expected_language_without_a_folder_is_reported(built, tmp_path, monkeyp
 
 def test_language_file_not_named_in_the_settings_is_reported(built, monkeypatch):
     """Есть en.yml (по нему включается шаг CI), а preview_locales пуст."""
-    site = draft_config(built, monkeypatch, [])
+    site = {**draft_config(built, monkeypatch, []), "x_default_locale": "ru"}
     _, report = check_i18n.check_directory(built.out, site, built.data.content, preview=True)
     assert any(error.startswith("язык en: есть файл en.yml, но в site.yml язык не назван")
                for error in report.errors), report.errors

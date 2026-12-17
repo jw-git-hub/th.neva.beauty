@@ -390,3 +390,28 @@ def test_llms_of_two_languages_starts_with_the_russian_block(site):
     """Русский блок двуязычного llms.txt — тот же, что у одноязычной сборки на настоящих данных."""
     block = build_llms(*prepared_published_data())
     assert (site.out / "llms.txt").read_bytes().startswith((block + "\n").encode("utf-8"))
+
+
+# ── hreflang и x-default двуязычной сборки ───────────────────────────────────
+
+HREFLANG_SELECTOR = "link[rel=alternate][hreflang]"
+
+
+def hreflang_addresses(soup):
+    return {link["hreflang"]: link["href"] for link in soup.select(HREFLANG_SELECTOR)}
+
+
+def test_x_default_of_every_indexable_page_is_the_english_address(site):
+    russian, english = site.locales
+    for page_id in indexable_page_ids(site):
+        for locale in site.locales:
+            assert hreflang_addresses(soup_of(site, locale, page_id)) == {
+                "ru": site.routes.url(russian, page_id),
+                "en": site.routes.url(english, page_id),
+                "x-default": site.routes.url(english, page_id)}, (locale.code, page_id)
+
+
+def test_closed_pages_of_both_languages_have_no_hreflang(site):
+    for page_id in (PRIVACY, NOT_FOUND):
+        for locale in site.locales:
+            assert not soup_of(site, locale, page_id).select(HREFLANG_SELECTOR), (locale.code, page_id)

@@ -254,3 +254,26 @@ def test_copy_static_into_itself_changes_nothing(tmp_path):
     before = fingerprint(tmp_path)
     copy_static(tmp_path, tmp_path)
     assert fingerprint(tmp_path) == before
+
+
+# ── x-default: английская версия, когда она в сборке ──────────────────────────
+
+DRAFT_ENGLISH_SITE = {"locales": ["ru"], "preview_locales": ["en"], "x_default_locale": "en"}
+
+
+def test_x_default_falls_back_to_the_main_language_without_english_in_the_build():
+    assert build.x_default_code(DRAFT_ENGLISH_SITE, ["ru"]) == "ru"
+
+
+def test_x_default_is_english_when_the_build_has_it():
+    assert build.x_default_code(DRAFT_ENGLISH_SITE, ["ru", "en"]) == "en"
+
+
+def test_x_default_language_unknown_to_the_site_is_an_error():
+    with pytest.raises(ValueError, match="'de'"):
+        build.x_default_code({**DRAFT_ENGLISH_SITE, "x_default_locale": "de"}, ["ru"])
+
+
+def test_x_default_works_once_preview_locales_is_removed():
+    site = {"locales": ["ru", "en"], "x_default_locale": "en"}
+    assert build.x_default_code(site, ["ru", "en"]) == "en"

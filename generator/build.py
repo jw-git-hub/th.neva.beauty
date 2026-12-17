@@ -119,11 +119,14 @@ def preview_config(site):
 def bind_routes(environment, routes, locale):
     """Адреса страниц в шаблонах: ссылка и canonical берутся из таблицы маршрутов,
     а не склеиваются из слагов. К языку окружения привязаны только href и url;
-    alternates и x_default одинаковы во всех окружениях."""
+    alternates и x_default одинаковы во всех окружениях. multilingual — в сборке
+    больше одного языка; всё, что второй язык меняет в русском выводе, включается им,
+    а не настройками site.yml: черновик и сборка запуска одинаковы."""
     environment.globals["href"] = lambda page_id: routes.href(locale, page_id)
     environment.globals["url"] = lambda page_id: routes.url(locale, page_id)
     environment.globals["alternates"] = routes.alternates
     environment.globals["x_default"] = routes.x_default
+    environment.globals["multilingual"] = language_switch.is_multilingual(len(routes.locales))
 
 
 def bind_language_switch(environment, routes, locale):
@@ -209,9 +212,21 @@ def prepare_locale_data(data, locale, routes, locales_dir=LOCALES_DIR):
     return SiteData(site, content, prices, products)
 
 
+def x_default_code(site, codes):
+    """Язык hreflang="x-default" сборки с языками codes: site.yml x_default_locale, если он
+    в сборке, иначе основной язык — на страницу, которой в сборке нет, ссылаться нельзя.
+    Язык, не названный ни в locales, ни в preview_locales, — ошибка настроек."""
+    wanted = site["x_default_locale"]
+    known = list(site["locales"]) + list(site.get("preview_locales") or [])
+    if wanted not in known:
+        raise ValueError(f"x_default_locale = {wanted!r}: такого языка нет среди {known}")
+    return wanted if wanted in codes else codes[0]
+
+
 def make_routes(cfg, data, locales):
+    codes = [locale.code for locale in locales]
     return Routes(locales, taxonomy.page_ids(data.content), data.site["base_url"],
-                  data.site["x_default_locale"], cfg.base_path)
+                  x_default_code(data.site, codes), cfg.base_path)
 
 
 def build_locale(cfg, locale, data, routes):
