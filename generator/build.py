@@ -18,7 +18,7 @@ from typing import NamedTuple
 
 from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-import images, pages, taxonomy, translation
+import images, language_switch, pages, taxonomy, translation
 from contacts import contact_link, tracking_attrs
 from lastmod import (LASTMOD_PATH, LASTMOD_PLACEHOLDER, build_sitemap, lastmod_history,
                      save_lastmod, write_page)
@@ -125,6 +125,13 @@ def bind_routes(environment, routes, locale):
     environment.globals["x_default"] = routes.x_default
 
 
+def bind_language_switch(environment, routes, locale):
+    """Переключатель языка в шаблонах: language_links(page) даёт ссылки на пару страницы
+    на каждом языке сборки; текущим считается язык окружения. Языков меньше двух — пусто."""
+    environment.globals["language_links"] = lambda page: language_switch.language_links(
+        routes, locale, page["id"])
+
+
 def bind_locale(environment, locale):
     """Язык в шаблонах: t(ключ, **параметры) берёт строку интерфейса из файла языка,
     locale даёт коды языка для разметки (html_lang, og_locale) и выбор текста политики,
@@ -176,6 +183,7 @@ def make_env(locale, routes, cfg):
         img_sizes=images.sizes, img_width=images.width, img_height=images.height,
         card_image=images.related_stem, product_name=product_name)
     bind_routes(environment, routes, locale)
+    bind_language_switch(environment, routes, locale)
     bind_locale(environment, locale)
     return environment
 

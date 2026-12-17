@@ -51,6 +51,11 @@ site:
       url: "https://vn.neva.beauty/en/"
 
 ui:
+  # Переключатель языка: строки vn.neva.beauty, утверждены владельцем 16.10.2026.
+  language:
+    short: "EN"
+    name: "English"
+    switch_label: "EN — English version"
   # Меню, подвал, крошки, подписи экранных читалок — остановка 1, §4.
   nav:
     home: "Home"
