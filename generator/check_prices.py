@@ -127,6 +127,9 @@ KNOWN_SEPARATORS = (" ", ",")
 # Число со знаком после не начинается внутри слова: у «Morpheus8 ฿15,000» и «M22 ฿7,000»
 # цифра названия не берёт знак у суммы, который стоит перед ней.
 WORD_START = r"(?<!\w)"
+# Между знаком валюты и числом — только пробелы той же строки: перенос строки не склеивает
+# «Цены в ฿» с числом «3 процедуры» на следующей.
+SAME_LINE_SPACES = rf"[{SPACE_SEPARATORS}]*"
 
 
 def group_pattern(separator):
@@ -139,13 +142,17 @@ def group_pattern(separator):
 @lru_cache(maxsize=None)
 def amount_regexes(separators):
     """Число с разрядами и сумма целиком для набора разделителей: (число, сумма)."""
-    groups = "|".join(dict.fromkeys(group_pattern(separator) for separator in separators))
-    number = rf"\d+(?:{groups})*"
-    before = rf"{CURRENCY_SIGN_PATTERN}\s*"
-    sign_first = rf"{before}{number}(?:{RANGE_DASH}(?:{before})?{number})?"
-    sign_last = (rf"{WORD_START}{number}(?:{RANGE_DASH}(?:{before})?{number})?"
-                 rf"[{SPACE_SEPARATORS}]?{CURRENCY_SIGN_PATTERN}")
-    return re.compile(number), re.compile(f"{sign_first}|{sign_last}")
+    kinds = "|".join(f"(?:{group})+" for group in dict.fromkeys(group_pattern(s) for s in separators))
+    number = rf"\d+(?:{kinds})?"  # разряды одного вида: «2,500 3» — число и ещё число, а не одно
+    before = rf"{CURRENCY_SIGN_PATTERN}{SAME_LINE_SPACES}"
+    tail = rf"(?:{RANGE_DASH}(?:{before})?{number})?"
+    sign_first = rf"{before}{number}{tail}"
+    sign_last = rf"{WORD_START}{number}{tail}[{SPACE_SEPARATORS}]?{CURRENCY_SIGN_PATTERN}"
+    # «до1500 ฿»: число, приклеенное к слову слева, — сумма, если знак за ним не начинает
+    # следующую («Morpheus8 ฿15,000»: цифра названия, сумма — 15000)
+    glued = (rf"(?<=[^\W\d_])\d+[{SPACE_SEPARATORS}]?{CURRENCY_SIGN_PATTERN}"
+             rf"(?!{SAME_LINE_SPACES}\d)")
+    return re.compile(number), re.compile(f"{sign_first}|{sign_last}|{glued}")
 
 
 class AmountReading(NamedTuple):

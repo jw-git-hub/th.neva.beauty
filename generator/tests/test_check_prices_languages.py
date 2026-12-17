@@ -132,6 +132,28 @@ def test_catalogue_reads_the_raw_range_with_a_space_before_the_dash(monkeypatch)
     assert check_prices.product_numbers() == {600, 1200}
 
 
+# ── Чтение сумм: границы строки, смена разрядов, слово перед суммой ──────────
+
+@pytest.mark.parametrize("money, text, numbers, misgrouped", [
+    (ENGLISH, "฿2,500 3 times", [2500], []),
+    (RUSSIAN, "Цены в ฿\n3 процедуры", [], []),
+    (ENGLISH, "THB\n400", [], []),
+    (RUSSIAN, "до1500 ฿", [1500], []),
+    (ENGLISH, "฿ 2,500", [2500], []),
+    (RUSSIAN, "до 1500 ฿", [1500], []),
+    (ENGLISH, "Morpheus8 ฿15,000", [15000], []),
+    (ENGLISH, "M22 ฿7,000", [7000], []),
+    (RUSSIAN, "M22 7000 ฿", [7000], []),
+    (RUSSIAN, "9,500 ฿", [], ["9,500 ฿"]),
+    (ENGLISH, "฿9 500", [], ["฿9 500"]),
+    (ENGLISH, "from ฿600–฿1,200", [600, 1200], []),
+])
+def test_amounts_are_read_within_a_line_and_with_one_kind_of_digit_groups(
+        money, text, numbers, misgrouped):
+    reading = check_prices.page_amounts(text, money)
+    assert reading.numbers == numbers and reading.misgrouped == misgrouped
+
+
 # ── Разряды не по записи языка страницы ───────────────────────────────────────
 
 CATALOGUE_AMOUNT = 500
