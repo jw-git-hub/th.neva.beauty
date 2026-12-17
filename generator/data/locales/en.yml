@@ -101,7 +101,7 @@ ui:
   category:
     eyebrow: "Category"
     services_heading: "Services in the {title} Category"
-    card_alt: "{title} — {category} at {brand}"
+    card_alt: "{title} ({category}) at {brand}"
     compare_eyebrow: "Comparison"
     compare_method: "Method"
     compare_cta: "Not sure which method is right for you? Tell us your goal and we'll suggest one."
@@ -126,7 +126,7 @@ ui:
     price_cta: "Does the price work for you? Message us and we'll book a time."
     booking_lead: "Message us and we'll check whether {title} is right for you and suggest an available time."
     related_eyebrow: "Pair It With"
-    related_title: "What Clients Choose Together with {title}"
+    related_title: "What Clients Choose along with {title}"
     catalog_name: "{title} — prices"
   shop:
     eyebrow: "Shop"

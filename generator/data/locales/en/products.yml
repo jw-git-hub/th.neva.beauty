@@ -6,7 +6,7 @@ page:
   seo_title: 'Davines, LEBEL & Ph. Hubby Shop on Koh Samui | Neva Beauty'
   seo_desc: 'Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.'
   h1: "Hair & Skin Care Products on Koh Samui: Davines, LEBEL, Ph.\u00A0Hubby and From The Factory"
-  intro: "Davines and LEBEL are hair care brands used by the stylists at Neva Beauty — Koh Samui, a beauty salon in Thailand. Ph.\u00A0Hubby and From The Factory are Korean sun protection and facial skincare. Anything on the shelf can go home with you. There's no shopping cart on the site: message us, then choose whatever is easier for you — pick it up at the salon or have it delivered anywhere in Thailand."
+  intro: "Davines and LEBEL are hair care brands used by the stylists at Neva Beauty — Koh Samui, a beauty salon in Thailand. Ph.\u00A0Hubby and From The Factory are Korean sun protection and facial skincare brands. Anything on the shelf can go home with you. There's no shopping cart on the site: message us, then choose whatever is easier for you — pick it up at the salon or have it delivered anywhere in Thailand."
   booking_title: 'Pick Up Your Products at the Salon or Have Them Delivered'
   booking_lead: 'Tell us which product you need, or describe your hair or skin — we''ll find the right one, set it aside and agree on how to get it to you.'
   booking_eyebrow: 'Order'
@@ -35,7 +35,7 @@ page:
 
 brands:
   - heading: 'Davines: Professional Hair Care from Italy'
-    lead: 'A family-owned brand from Italy and its professional Essential Haircare line. We use it in the salon, and at home it helps you maintain the results.'
+    lead: 'A family-owned brand from Italy, with its professional Essential Haircare line. We use it in the salon, and at home it helps you maintain the results.'
     products:
       - kind: 'Shampoo'
         desc: 'A gentle shampoo for wavy and curly hair with baobab pulp extract: it cleanses without drying hair out and brings the bounce back to your curls.'
@@ -50,11 +50,11 @@ brands:
         image_alt: 'Bottle of Davines MINU Shampoo, 250 ml'
 
       - kind: 'Conditioner'
-        desc: 'A conditioner for curls: half a minute on your hair, and it combs through without tangles while the curls hold their shape.'
+        desc: 'A conditioner for curls: leave it on for half a minute, and your hair combs through without tangles while the curls hold their shape.'
         image_alt: 'Jar of Davines LOVE CURL Conditioner, 250 ml'
 
       - kind: 'Hair mask'
-        desc: 'A nourishing mask for wavy and curly hair with the same baobab: it softens hair and makes the curl pattern more defined.'
+        desc: 'A nourishing mask for wavy and curly hair with the same baobab extract: it softens hair and makes the curl pattern more defined.'
         image_alt: 'Jar of Davines LOVE CURL Mask, 250 ml'
 
       - kind: 'Hair mask'
@@ -78,10 +78,10 @@ brands:
         image_alt: 'Bottle of Davines OI Liquid Luster, 300 ml'
 
   - heading: 'LEBEL: Professional Hair Care from Japan'
-    lead: 'A brand from Japan that we also use in the salon. Two lines are on the shelf: viege, a shampoo and an after-shampoo treatment with plant-based ingredients, and IAU, three Essence leave-in treatments for different hair types plus the Cell Care weekly at-home treatment.'
+    lead: 'A brand from Japan that we also use in the salon. Two lines are on the shelf: viege (a shampoo and an after-shampoo treatment with plant-based ingredients) and IAU (three Essence leave-in treatments for different hair types plus the Cell Care weekly at-home treatment).'
     products:
       - kind: 'Shampoo'
-        desc: 'A shampoo with plant extracts — luffa, perilla and licorice. It gently cleanses a sensitive scalp and has a scent of grapefruit and fresh greens.'
+        desc: 'A shampoo with plant extracts — luffa, perilla and licorice. It gently cleanses a sensitive scalp and has a scent of grapefruit and green notes.'
         image_alt: 'Bottle of LEBEL viege Shampoo, 240 ml'
 
       - kind: 'Rinse-out treatment'
@@ -113,10 +113,10 @@ brands:
         image_alt: 'Tube of LEBEL IAU Cell Care 5S, 40 ml'
 
   - heading: "Ph.\u00A0Hubby: Korean Sun Protection, One Gram at a Time"
-    lead: 'A Korean brand that specializes in sun protection. Its idea is precise dosing: one application on the face takes about a gram of cream. That''s why the cream comes in single-use stick packs of 1 g, and the tube comes with a measuring spoon. Every product is SPF 50+ PA++++.'
+    lead: 'A Korean brand that specializes in sun protection. The idea behind it is precise dosing: one application on the face takes about a gram of cream. That''s why the cream comes in single-use stick packs of 1 g, and the tube comes with a measuring spoon. Every product is SPF 50+ PA++++.'
     products:
       - kind: 'Sunscreen in single-use stick packs'
-        desc: 'A hydrating SPF 50+ PA++++ cream for dry skin that isn''t sticky. The box holds 50 stick packs, a gram each: one pack is one application on the face and easy to carry with you. The packaging is marked Reef-Safe.'
+        desc: 'A hydrating, non-sticky SPF 50+ PA++++ cream for dry skin. The box holds 50 stick packs, a gram each: one pack is one application on the face and easy to carry with you. The packaging is marked Reef-Safe.'
         image_alt: 'Box of Ph. Hubby 1g Sun Cream Intensive Protection sunscreen, 50 stick packs of 1 g'
 
       - kind: 'Sunscreen in a tube'
@@ -128,7 +128,7 @@ brands:
         image_alt: 'Box of Ph. Hubby 1g Sun Cream Soft Matte sunscreen, 50 stick packs of 1 g'
 
       - kind: 'Sunscreen essence'
-        desc: 'A fluid SPF 50+ PA++++ milk for all skin types: it absorbs quickly and hydrates. The manufacturer describes it as reef-safe. Reapply every 3–4 hours, and more often in strong sun.'
+        desc: 'A fluid SPF 50+ PA++++ milk for all skin types: it absorbs quickly and hydrates. The manufacturer describes it as reef-safe. Reapply every 3–4 hours, and more often with strong sun exposure.'
         image_alt: 'Bottle of Ph. Hubby UV Essential Shield sunscreen essence, 50 ml'
 
   - heading: 'From The Factory: Minimalist Korean Skincare'

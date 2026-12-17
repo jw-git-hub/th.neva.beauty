@@ -15,8 +15,7 @@ home:
   hero_sub: 'Neva Beauty — Koh Samui: hair care, hair removal, aesthetics, device-based treatments and
     body contouring on the island of Samui. All in one salon, using professional products and adapted
     to the tropical climate. By appointment only, in Russian and English.'
-  hero_image_alt: Close-up of well-cared-for skin on the face and hands at Neva Beauty — Koh Samui, a
-    beauty salon
+  hero_image_alt: Close-up of well-cared-for skin on the face and hands — Neva Beauty salon on Koh Samui
   benefits_title: Care in Every Detail
   about_lead: Neva Beauty — Koh Samui is a beauty salon on the island of Samui (Thailand). The salon offers
     facial treatments, device-based treatments, laser hair removal, sugaring, electrolysis, hair care
@@ -32,8 +31,8 @@ home:
     text: On Samui, skin and hair are exposed to sun, sea and humidity every day — treatments are chosen
       with that in mind.
   - title: Russian and English
-    text: At Neva Beauty — Koh Samui, the consultation, booking and the treatment itself take place in
-      Russian or English.
+    text: At Neva Beauty — Koh Samui, the consultation, the booking and the treatment itself take place
+      in Russian or English.
   - title: By Appointment Only
     text: 'Neva Beauty — Koh Samui works by appointment only: your time is booked in advance, so your
       treatment starts on time, with no waiting.'
@@ -62,9 +61,9 @@ home:
   - q: What treatments does Neva Beauty offer on Samui?
     a: 'The salon covers five areas: <a href="/volosy/">Hair</a> — haircuts, color, repair and straightening;
       <a href="/epilyaciya/">Hair Removal</a> — laser hair removal, sugaring and electrolysis; <a href="/apparatnaya-kosmetologiya/">Device-Based
-      Treatments</a> — RF microneedling, focused ultrasound (HIFU), photorejuvenation and tattoo removal;
-      <a href="/kosmetologiya/">Facials & Injections</a> — deep cleansing facials, peels and botulinum
-      toxin injections; <a href="/korrekciya-figury/">Body Contouring</a> — Endosphere therapy and massage.'
+      Treatments</a> — RF microneedling, HIFU, photorejuvenation and tattoo removal; <a href="/kosmetologiya/">Facials
+      & Injections</a> — deep cleansing facials, peels and botulinum toxin injections; <a href="/korrekciya-figury/">Body
+      Contouring</a> — Endosphere therapy and massage.'
   - q: Can I come in without an appointment?
     a: 'No: Neva Beauty — Koh Samui works by appointment only, and time slots are booked in advance. This
       way your treatment starts on time, and the specialist prepares the supplies needed for your goal.
@@ -74,8 +73,8 @@ home:
     a: Yes. You can reschedule or cancel without any penalty at least 24 hours in advance — message us
       on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, in the same chat where you
       booked. If you're late, your treatment at Neva Beauty — Koh Samui will be done in the time left
-      before the next appointment. If you don't come and don't let us know, any deposit you've paid is
-      not refunded.
+      before the next appointment. If you don't show up and don't let us know, any deposit you've paid
+      is not refunded.
   - q: Do I need to pay a deposit when I book?
     a: 'No deposit is needed for single sessions: at Neva Beauty — Koh Samui, it''s enough to agree on
       a time by message. For courses and expensive treatments, the salon takes a deposit of 20% of the
@@ -93,8 +92,8 @@ categories:
   intro: Hair services at Neva Beauty — Koh Samui, a beauty salon in Thailand, include haircuts, color
     and lightening, Tokio Inkarami hair repair, bio perms, keratin straightening and hair botox, and personalized
     Davines Naturaltech care. Together, the five services in this section cover the full cycle, from a
-    haircut to a formula for at-home care, and are done with professional products from Davines, LEBEL
-    and L’Oréal, adapted to the island's sun, salt water and humidity. By appointment only, in Russian
+    haircut to a formula for at-home care. They are done with professional products from Davines, LEBEL
+    and L’Oréal and adapted to the island's sun, salt water and humidity. By appointment only, in Russian
     and English.
   compare:
     title: How the Hair Services Differ from Each Other
@@ -168,7 +167,7 @@ categories:
     electrolysis and sugaring. We treat areas of the face and body: the bikini area, legs, arms, underarms,
     abdomen and back. Each method works on a different principle: sugaring leaves skin smooth right away,
     laser results build up over a course, and electrolysis removes blonde and gray hair that the laser
-    does not affect. We help you choose what suits your area, hair type and trip length at a consultation.
+    does not affect. At a consultation, we help you choose what suits your area, hair type and trip length.
     By appointment only, in Russian and English.'
   compare:
     title: How the Hair Removal Methods Differ
@@ -196,11 +195,11 @@ categories:
   - q: What types of hair removal does Neva Beauty offer on Samui?
     a: 'Neva Beauty — Koh Samui offers three hair removal methods: <a href="/lazernaya-epilyaciya/">Laser
       Hair Removal</a>, <a href="/elektroepilyaciya/">Electrolysis</a> and <a href="/saharnaya-epilyaciya/">Sugaring</a>.
-      We treat areas of the face and body, and there are combo sets of several areas.'
+      We treat areas of the face and body, and combo sets covering several areas are available.'
   - q: How is laser hair removal different from sugaring and electrolysis?
     a: <a href="/lazernaya-epilyaciya/">Laser Hair Removal</a> uses light to act on the hair's pigment
-      and is done as a course. <a href="/saharnaya-epilyaciya/">Sugaring</a> removes the hair along with
-      the root mechanically, and the result lasts until the hair grows back. <a href="/elektroepilyaciya/">Electrolysis</a>
+      and is done as a course. <a href="/saharnaya-epilyaciya/">Sugaring</a> mechanically removes the
+      hair along with the root, and the result lasts until the hair grows back. <a href="/elektroepilyaciya/">Electrolysis</a>
       treats each hair individually with a probe and suits stray hairs and blonde hair.
   - q: How many hair removal sessions do I need, and how often do I repeat them?
     a: 'Hair grows in cycles, and not every hair is treated in one session. That is why <a href="/lazernaya-epilyaciya/">Laser
@@ -268,8 +267,8 @@ categories:
   faq:
   - q: What device-based treatments does Neva Beauty offer on Samui?
     a: 'Neva Beauty — Koh Samui offers four device-based treatments: <a href="/igolchatyj-rf-lifting/">RF
-      Microneedling</a> with the Morpheus8 and Scarlet S devices, <a href="/smas-lifting/">HIFU Treatment</a>
-      with focused ultrasound, <a href="/fotoomolozhenie-m22/">M22 Photorejuvenation</a> and <a href="/udalenie-tatuirovok-lazerom/">Tattoo
+      Microneedling</a> with the Morpheus8 and Scarlet S devices, <a href="/smas-lifting/">HIFU Treatment</a>,
+      <a href="/fotoomolozhenie-m22/">M22 Photorejuvenation</a> and <a href="/udalenie-tatuirovok-lazerom/">Tattoo
       & Permanent Makeup Removal</a> by laser.'
   - q: How is RF microneedling different from HIFU and photorejuvenation?
     a: '<a href="/igolchatyj-rf-lifting/">RF Microneedling</a> heats the skin with radiofrequency energy
@@ -282,7 +281,7 @@ categories:
     a: 'Yes, each method has its own list of restrictions, from pregnancy and skin inflammation in the
       treatment area to a recent tan. That''s why at Neva Beauty — Koh Samui every treatment is preceded
       by a consultation: the specialist asks about the condition of your skin, any recent treatments and
-      your plans for the sun.'
+      how much time you plan to spend in the sun.'
   - q: How do I combine device-based treatments with the beach and tanning?
     a: 'It''s worth discussing your beach plans before you book, because the timing differs from treatment
       to treatment. No strong sun exposure or swimming in the sea for a week after <a href="/igolchatyj-rf-lifting/">RF
@@ -305,12 +304,13 @@ categories:
   seo_desc: 'An aesthetician on Koh Samui: at Neva Beauty we cleanse and restore facial and back skin
     and treat expression lines. How to choose. Message us to book.'
   booking_title: Book an Aesthetician on Koh Samui
-  intro: 'Facials and injections at Neva Beauty — Koh Samui, a beauty salon in Thailand, are an aesthetician''s
-    work with facial and back skin: cleansing facials, peels, HydraFacial and carboxytherapy, plus botulinum
-    toxin injections to treat expression lines. Your treatment plan is put together at a consultation
-    in person, after a skin assessment, rather than from a standard set: the island''s heat, humidity
-    and daily sun change how skin behaves. These treatments have contraindications, and after some of
-    them your skin needs a break from strong sun exposure. By appointment only, in Russian and English.'
+  intro: 'Facials and injections at Neva Beauty — Koh Samui, a beauty salon in Thailand, cover the work
+    an aesthetician does on facial and back skin: cleansing facials, peels, HydraFacial and carboxytherapy,
+    plus botulinum toxin injections to treat expression lines. Your treatment plan is put together at
+    an in-person consultation, after a skin assessment, instead of being one-size-fits-all: the island''s
+    heat, humidity and daily sun change how skin behaves. These treatments have contraindications, and
+    after some of them your skin needs a break from strong sun exposure. By appointment only, in Russian
+    and English.'
   compare:
     title: How Facials Differ from Injections
     columns:
@@ -356,8 +356,8 @@ categories:
   - q: How do I book an aesthetician on Samui?
     a: You can book via <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
       target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>.
-      Tell us what's bothering you, and we'll suggest a treatment and an available time. Neva Beauty —
-      Koh Samui sees clients by appointment only.
+      Describe what concerns you, and we'll suggest a treatment and an available time. Neva Beauty — Koh
+      Samui sees clients by appointment only.
 - title: Body Contouring
   nav_label: Body
   image_alt: Device-based body contouring with a handpiece — Neva Beauty salon on Koh Samui
@@ -399,7 +399,8 @@ categories:
       the tissues evenly, rhythmically compressing and releasing them at a set frequency. <a href="/massazh/">Professional
       Massage</a> is hands-on work by a massage therapist, who adjusts technique and pressure during the
       treatment. If the goal is to work large areas evenly over a course, people more often choose the
-      device; if they want work guided by how it feels and relaxation, they choose a therapist''s hands.'
+      device; if what matters is relaxation and a massage guided by how it feels, they choose a therapist''s
+      hands.'
   - q: How long does a course take, and can I finish it during my trip?
     a: 'Courses of both <a href="/endosfera-terapiya/">Endosphere Therapy</a> and <a href="/massazh/">Professional
       Massage</a> consist of 10 treatments, but the time between sessions differs: Endosphere sessions
@@ -411,8 +412,8 @@ categories:
     a: 'Yes. Device-based <a href="/endosfera-terapiya/">Endosphere Therapy</a> has restrictions — for
       example, pregnancy, certain vascular and skin conditions, and flare-ups of chronic diseases. <a
       href="/massazh/">Professional Massage</a> has restrictions too. That''s why at Neva Beauty — Koh
-      Samui a consultation comes before the first session: you''ll be asked about your health, and the
-      areas will be chosen.'
+      Samui a consultation comes before the first session: we''ll ask about your health and choose the
+      areas.'
   - q: How do I book body treatments?
     a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
       target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
@@ -456,14 +457,14 @@ services:
     faq:
     - q: How long does an Endosphere therapy session take?
       a: 'From 30 minutes to an hour, depending on the area: abdomen 30 minutes, legs and thighs 45 minutes,
-        full body about an hour. Each treatment in a course takes the same time, so plan on about an hour
+        full body about an hour. Each treatment in a course takes just as long, so plan on about an hour
         for your visit to Neva Beauty — Koh Samui.'
     - q: What happens during the treatment, and does it hurt?
       a: 'Endosphere therapy is non-invasive: the skin isn''t punctured; the aesthetician moves the device''s
         handpiece over the skin, and compressive microvibration rhythmically compresses and works the
         tissues. The treatment is well tolerated: there''s no pain, no bruising and no recovery period
-        afterward. The intensity is adjustable, so at Neva Beauty — Koh Samui we ask you to say right
-        away if anything feels uncomfortable — the settings will be turned down.'
+        afterward. The intensity is adjustable, so at Neva Beauty — Koh Samui we ask you to tell us right
+        away if anything feels uncomfortable, and we''ll turn the settings down.'
     - q: How many sessions do I need?
       a: 'With device-based body treatments, results build up over the course, so they''re booked as a
         course: the price list has a course of 10 treatments, done twice a week. How many you''ll need
@@ -488,7 +489,7 @@ services:
       a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
         and tell us which areas you'd like to work on. If you're planning a course, it's easier to book
-        your session times several weeks ahead right away.
+        all your session times for the next several weeks at once.
   massazh:
     title: Professional Massage
     h1: Professional Massage on Koh Samui
@@ -502,7 +503,7 @@ services:
       on Koh Samui
     included: 'Prepaid course sessions don''t expire: there''s no deadline for completing the course.'
     course: Two or three times a week.
-    duration: Body massage — 120 minutes; facial and anti-cellulite massage — 60 minutes each
+    duration: Body massage — 120 minutes; facial and anti-cellulite massages — 60 minutes each
     sun: Massage isn't done on sunburned skin — the session is rescheduled.
     intro: 'Professional massage at Neva Beauty — Koh Samui, a beauty salon in Thailand, means a 120-minute
       body massage, plus facial and anti-cellulite massages of 60 minutes each. The technique is chosen
@@ -530,7 +531,7 @@ services:
     - q: Which massage should I choose?
       a: 'It depends on your goal: people choose a body massage for overall relaxation and relieving tension,
         anti-cellulite massage for problem areas, and a facial massage for skin firmness and puffiness.
-        If you need large areas worked evenly over a course, people more often choose a device instead
+        If the goal is to work large areas evenly over a course, people more often choose a device instead
         of hands — <a href="/endosfera-terapiya/">Endosphere Therapy</a>. If you''re not sure, a technique
         will be suggested at your first session after a short assessment.'
     - q: What's included in the course of 10 treatments?
@@ -567,7 +568,7 @@ services:
     image_alt: A microneedle tip on the forehead during RF microneedling — Neva Beauty salon on Koh Samui
     duration: 1.5–2 hours
     included: 'Numbing cream and aftercare: a cream and SPF. A follow-up assessment a month later.'
-    sun: A week of no strong sun exposure or swimming in the sea before the treatment, and a week after.
+    sun: No strong sun exposure or swimming in the sea for a week before the treatment and a week after.
     effect: Results of a course are stated to last 1.5 to 3 years; this varies from person to person and
       depends on age, skin condition and how you care for your skin.
     course: Once a month.
@@ -580,7 +581,7 @@ services:
     benefits:
     - title: A Choice of Two Devices
       text: RF microneedling is done on two devices, Morpheus8 and Scarlet S, which differ in treatment
-        depth and in the price of the treatment.
+        depth and price.
     - title: Heating without Damaging the Skin
       text: Microneedles deliver radiofrequency energy to the target layer and heat it up to 60 °C, while
         the surface of the skin stays intact.
@@ -607,28 +608,29 @@ services:
         — Koh Samui.'
     - q: Is RF microneedling painful?
       a: 'It''s tolerable: you feel warmth and tingling from the microneedles in the treatment area, and
-        the devices have built-in cooling, so people generally handle the treatment well. The thin skin
-        around the eyes and lips is the most sensitive. If an area is sensitive for you, tell your aesthetician
-        at Neva Beauty — Koh Samui before the session starts, and they''ll lower the depth and intensity.'
+        the devices have built-in cooling, so people handle the treatment well. The thin skin around the
+        eyes and lips is the most sensitive. If an area is sensitive, tell your aesthetician at Neva Beauty
+        — Koh Samui before the session starts, and they''ll lower the depth and intensity.'
     - q: How many treatments do I need, and how long do the results last?
       a: 'The treatment is usually done as a course, once a month: the skin responds to the heating gradually
         and keeps changing for another 3–6 months after the sessions. Results of a course are stated to
         last 1.5 to 3 years, but this varies from person to person and depends on age, skin condition
-        and how you care for your skin. The number of treatments is chosen at the consultation.'
+        and how you care for your skin. The number of treatments is decided at a consultation.'
     - q: Does RF microneedling have contraindications?
       a: Yes. The list of restrictions usually includes pregnancy, inflammation or broken skin in the
         treatment area, a recent tan, and metal implants and a pacemaker, since the treatment uses radiofrequency
         energy. The full list is reviewed at a consultation at Neva Beauty — Koh Samui before you book.
     - q: What does the skin look like after the treatment, and when can I go to the beach?
       a: 'Usually there is redness and slight swelling for the first few hours, less often for a day or
-        two. Sun and sea are off the schedule for a week before the treatment and a week after: on Samui,
+        two. Sun and sea are off the table for a week before the treatment and a week after: on Samui,
         this means RF microneedling isn''t booked right next to your beach days. The exact timing is confirmed
         based on the area and the condition of your skin.'
     - q: How do I book RF microneedling?
       a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
         and describe your goal and the area. Before the treatment, Neva Beauty — Koh Samui holds a consultation
-        to check the condition of your skin, any recent treatments and your plans for the sun.
+        to check the condition of your skin and ask about any recent treatments and how much time you
+        plan to spend in the sun.
   smas-lifting:
     title: HIFU Treatment
     h1: HIFU Treatment on Koh Samui
@@ -654,8 +656,8 @@ services:
       text: In HIFU treatment, focused ultrasound targets the SMAS, the layer that a surgical lift works
         on.
     - title: The Skin Stays Intact
-      text: 'HIFU is a focused ultrasound treatment with no incisions or stitches: the skin is not broken,
-        and there are no bandages or stitches after the session.'
+      text: 'HIFU treatment involves no incisions or stitches: the skin is not broken, and there are no
+        bandages or stitches after the session.'
     - title: One and a Half to Two Hours
       text: 'That is how long a HIFU session takes: the exact time depends on how many areas are treated
         in one visit.'
@@ -700,7 +702,7 @@ services:
         after the HIFU session, your skin is kept away from strong sun exposure and the sea, so on Samui
         the visit isn''t planned right next to your beach days. The full list of restrictions is reviewed
         at the consultation before the treatment.'
-    - q: How do I book HIFU treatment?
+    - q: How do I book a HIFU treatment?
       a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
         and describe what you'd like to correct. A session takes 1.5–2 hours, so time at Neva Beauty —
@@ -722,7 +724,7 @@ services:
     sun: No tanning for 4–6 days before a session; for 7 days after, no strong sun exposure or swimming
       in the sea.
     course: Once a month, up to 15 sessions.
-    effect: Noticeable fading is usually visible after two or three sessions.
+    effect: Fading usually becomes noticeable after two or three sessions.
     intro: 'Tattoo and permanent makeup removal at Neva Beauty — Koh Samui, a beauty salon in Thailand,
       is done with a laser: the pulse selectively breaks up ink particles without affecting the surrounding
       tissue. We treat both black tattoos and stubborn colored pigments, blue and green, as well as eyebrow,
@@ -744,20 +746,20 @@ services:
     faq:
     - q: How many sessions does it take to remove a tattoo?
       a: 'The pigment clears gradually: sessions are held once a month, and between them the skin needs
-        time for recovery. Noticeable fading is usually visible after two or three sessions, and in total
+        time for recovery. Fading usually becomes noticeable after two or three sessions, and in total
         you may need up to fifteen, depending on the ink density and depth, the ink color, the age of
         the tattoo and the characteristics of your skin. The plan is drawn up after a skin assessment
         at Neva Beauty — Koh Samui.'
     - q: Which pigment colors does the laser remove?
-      a: 'The laser works on both black pigment and stubborn colored ones, blue and green. Different inks
-        respond to the pulse differently, so a colored tattoo usually needs more sessions than a black
-        one. Complete removal of the mark can''t be guaranteed in advance: at Neva Beauty — Koh Samui,
-        the outlook for a specific tattoo is given after a skin assessment, and the final picture becomes
-        clear from how your skin responds to the first session.'
+      a: 'The laser works on both black pigment and stubborn colored pigments, blue and green. Different
+        inks respond to the pulse differently, so a colored tattoo usually needs more sessions than a
+        black one. Complete removal of the mark can''t be guaranteed in advance: at Neva Beauty — Koh
+        Samui, the outlook for a specific tattoo is given after a skin assessment, and the final picture
+        becomes clear from how your skin responds to the first session.'
     - q: Can permanent makeup be removed?
       a: Yes, the laser is used on eyebrow, eyelid and lip permanent makeup; these are listed separately
         in the price list.
-    - q: How strongly will I feel it, and what happens to my skin afterward?
+    - q: How much will I feel it, and what happens to my skin afterward?
       a: The sensation depends on the area and your pain threshold; to reduce it, Neva Beauty — Koh Samui
         uses a topical numbing cream and skin cooling. After a session, the area needs care and protection
         from the sun, which is essential on Samui, so you get aftercare advice right after the treatment.
@@ -795,7 +797,7 @@ services:
       we treat the face, neck and decollete, either separately or all three areas in one visit. By appointment
       only, in Russian and English.'
     benefits:
-    - title: Against Signs of Sun Exposure
+    - title: For Signs of Sun Exposure
       text: M22 photorejuvenation works on dark spots and signs of photoaging, something almost everyone
         on Samui has to deal with.
     - title: Works on Blood Vessels
@@ -829,17 +831,18 @@ services:
         can be a reason to reschedule the session. The timing is: no tanning for 7 days before the treatment,
         and for two weeks after it, no strong sun exposure or swimming in the sea. Before the treatment,
         you will always be asked when you were last in the sun. On Samui the sun shines every day, so
-        the course is planned around your beach plans, and the treated area is kept covered between treatments.'
+        the course is scheduled around your beach plans, and the treated area is kept covered between
+        treatments.'
     - q: How many treatments do I need, and how far apart?
       a: 'M22 photorejuvenation is usually done as a course, once a month: pigment and blood vessels clear
         gradually, from session to session. How many treatments you need depends on how pronounced the
         concern is and on your skin type; the treatment plan is drawn up after a skin assessment at Neva
         Beauty — Koh Samui.'
-    - q: Are there any contraindications for photorejuvenation?
+    - q: Does photorejuvenation have contraindications?
       a: 'Yes. The list of restrictions usually includes pregnancy and breastfeeding, a recent tan, inflammation
         or broken skin in the treatment area, certain chronic diseases and taking photosensitizing medications.
-        The full list is reviewed at a consultation at Neva Beauty — Koh Samui: no device-based treatment
-        is done without a skin assessment.'
+        The full list is reviewed at a consultation at Neva Beauty — Koh Samui: a device-based treatment
+        isn''t scheduled without a skin assessment.'
     - q: How do I book photorejuvenation?
       a: 'Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
@@ -860,21 +863,21 @@ services:
     sun: No strong sun exposure for 5–7 days after the treatment.
     intro: 'Facial treatments at Neva Beauty — Koh Samui, a beauty salon in Thailand, include deep cleansing
       facials and back facials, a carbon laser peel, HydraFacial treatments, carboxytherapy with the Oxygen
-      device and chemical peels. Your treatment plan is put together after a skin assessment rather than
-      from a standard set: acne, dehydrated skin and signs of aging each call for a different approach,
+      device and chemical peels. Your treatment plan is put together after a skin assessment instead of
+      being one-size-fits-all: acne, dehydrated skin and signs of aging each call for a different approach,
       and for sensitive skin there are gentle protocols. We work with the professional skincare lines
-      Renoderm and Christina, adapted to the climate: the heat, humidity and daily sun of Samui change
-      how skin behaves. By appointment only, in Russian and English.'
+      Renoderm and Christina, and our approach is adapted to the climate: the heat, humidity and daily
+      sun of Samui change how skin behaves. By appointment only, in Russian and English.'
     benefits:
     - title: Assessment First
       text: The aesthetician first assesses your skin and chooses a treatment for your goal rather than
-        offering a standard set.
+        offering a one-size-fits-all routine.
     - title: Professional Skincare Lines
       text: Our facial treatments use Renoderm and Christina (Comodex) products, as well as device-based
         treatments.
     - title: Gentle Options Available
-      text: For sensitive skin, there are gentle protocols, such as the gentle Christina cleansing facial
-        in eight steps.
+      text: For sensitive skin, there are gentle protocols, such as the gentle eight-step Christina cleansing
+        facial.
     - title: Adapted to the Climate
       text: Samui's heat, humidity and daily sun change how your skin works, and we take this into account
         when choosing your treatment and at-home care.
@@ -909,7 +912,7 @@ services:
         protection.'
     - q: How often should I have facial treatments in the tropics?
       a: 'The frequency is tailored individually: on Samui, skin reacts to heat, humidity and sun differently
-        than in a temperate climate, and works more actively. At Neva Beauty — Koh Samui, after your first
+        than in a temperate climate, and is more active. At Neva Beauty — Koh Samui, after your first
         treatment we''ll suggest the time between sessions and choose at-home care for you. If your goal
         goes deeper than cleansing — skin density and facial contours — your care can be complemented
         with <a href="/igolchatyj-rf-lifting/">RF Microneedling</a> or <a href="/smas-lifting/">HIFU Treatment</a>
@@ -922,8 +925,8 @@ services:
     - q: How do I book an aesthetician?
       a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
-        and tell us what's bothering you. If you're not sure which treatment you need, come in for an
-        assessment, and we'll put together a treatment plan on the spot.
+        and describe what concerns you. If you're not sure which treatment you need, come in for an assessment,
+        and we'll put together a treatment plan on the spot.
   botulinoterapiya:
     title: Botulinum Toxin Injections
     h1: Botulinum Toxin Injections on Koh Samui
@@ -943,7 +946,7 @@ services:
       are calculated for your facial expressions, with the aim of smoothing out the creases while keeping
       your expressions natural. There are five products to choose from: Dysport, Nabota, Botulax, Innotox
       and Refinex. The injections themselves take no more than an hour, but they are always preceded by
-      a consultation in person. By appointment only, in Russian and English.'
+      an in-person consultation. By appointment only, in Russian and English.'
     benefits:
     - title: Dosing Tailored to Your Facial Expressions
       text: The dose and injection points for botulinum toxin injections are tailored individually, with
@@ -951,8 +954,8 @@ services:
     - title: A Choice of Five Products
       text: Dysport, Nabota, Botulax, Innotox and Refinex differ in price per unit.
     - title: No More Than an Hour
-      text: That's how long the injections themselves take, but they are always preceded by a consultation
-        in person.
+      text: That's how long the injections themselves take, but they are always preceded by an in-person
+        consultation.
     - title: Only after an Assessment
       text: The treatment has contraindications, so the decision is made in person, not over messages.
     price_title: How Much Do Botulinum Toxin Injections Cost on Koh Samui?
@@ -961,7 +964,7 @@ services:
       a: 'Dysport, Nabota, Botulax, Innotox and Refinex are different botulinum toxins: they differ in
         manufacturer, dosing units and price per unit (from {price:botulinoterapiya:Диспорт (1:3)} to
         {price:botulinoterapiya:Рефайнекс}). Which one suits you and at what dose is decided by a specialist
-        during a consultation in person at Neva Beauty — Koh Samui.'
+        during an in-person consultation at Neva Beauty — Koh Samui.'
     - q: Is this the same as Botox?
       a: 'Essentially, yes: in everyday speech, any botulinum toxin injections are called "Botox injections,"
         while Botox is just one of the brand names. Neva Beauty — Koh Samui works with five products:
@@ -969,26 +972,26 @@ services:
         hair botox: these are different treatments with different formulas.'
     - q: How long does the treatment take, and is there any recovery time?
       a: 'The injections themselves take no more than an hour, and the treatment requires no recovery
-        period: after leaving Neva Beauty — Koh Samui, you can go back to your usual activities. The specialist
-        will give you a list of restrictions for the first hours and days after the treatment at your
-        appointment; it depends on the areas and the dose.'
+        period: after leaving Neva Beauty — Koh Samui, you can go back to your usual activities. At your
+        appointment, the specialist will give you a list of restrictions for the first hours and days
+        after the treatment; it depends on the areas and the dose.'
     - q: When does the effect show, and how long does it last?
       a: 'The effect doesn''t kick in right away: the first changes are usually visible after 3–5 days,
-        and the effect peaks at about two weeks. It lasts for a limited time, as the effect gradually
-        wears off; the stated duration is up to 6 months. Exact timing varies from person to person and
+        and the effect peaks at about two weeks. It lasts for a limited time: the effect gradually wears
+        off, and the stated duration is up to 6 months. Exact timing varies from person to person and
         depends on the product, the dose, the area and the individual characteristics of your body.'
     - q: When should I get botulinum toxin injections if I'm on vacation on Samui?
       a: 'Leave yourself time: the effect shows after 3–5 days and peaks at about two weeks, so a treatment
         the day before your flight home won''t give you results during your trip. If you want to see them
         on Samui, plan your visit to Neva Beauty — Koh Samui for the start of your vacation, and the first
-        step will still be a consultation in person. If you don''t have two weeks to wait, take a look
+        step will still be an in-person consultation. If you don''t have two weeks to wait, take a look
         at <a href="/uhodovaya-kosmetologiya/">Facial Treatments</a>: a cleansing facial or a peel gives
         visible results right away.'
     - q: Are there any contraindications?
       a: 'Yes, botulinum toxin injections have contraindications and restrictions, from pregnancy and
-        breastfeeding to certain diseases and taking certain medicines. That''s why the treatment is always
-        preceded by a consultation in person: the specialist takes your health history and only then makes
-        a decision.'
+        breastfeeding to certain diseases and taking some medications. That''s why the treatment is always
+        preceded by an in-person consultation: the specialist takes your health history and only then
+        makes a decision.'
     - q: How do I book a consultation?
       a: 'Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>.
@@ -1005,8 +1008,8 @@ services:
     image_alt: A hairdresser's combs, brush, flat iron and hair dryer — Neva Beauty salon on Koh Samui
     duration: 'The exact time depends on your hair length and thickness and the complexity of the work:
       a haircut takes up to 2 hours (including a shampoo and blowout), single-process color up to 2 hours,
-      advanced color techniques (AirTouch, all-over blonde, color correction from black) are agreed individually,
-      and a salon hair treatment takes 1–2 hours'
+      the time for advanced color techniques (AirTouch, all-over blonde, color correction from black)
+      is discussed case by case, and a salon hair treatment takes 1–2 hours'
     intro: At Neva Beauty — Koh Samui, a beauty salon in Thailand, we offer a full range of expert hair
       services, from haircuts to advanced color techniques. We create your perfect look in a single visit,
       working with premium products from Tokio Inkarami, LEBEL, Davines and L’Oréal. Visits are by appointment
@@ -1055,9 +1058,9 @@ services:
     - q: Can I get a color correction from black?
       a: 'Yes, at Neva Beauty — Koh Samui this is a separate service: an acid color remover plus a lightening
         technique. It costs {price:uhod-za-volosami:Выход из чёрного}, or {price:uhod-za-volosami:Выход
-        из чёрного - Длинные / густые волосы} for long and thick hair. Getting out of black in a single
-        visit is rare: the darker and more permanent the color, the more sessions you''ll need, and the
-        stylist will tell you how many after assessing your hair.'
+        из чёрного - Длинные / густые волосы} for long and thick hair. A color correction from black rarely
+        takes just one visit: the darker and more permanent the color, the more sessions you''ll need,
+        and the stylist will tell you how many after assessing your hair.'
     - q: What hair treatments do you offer, and how much do they cost?
       a: 'The Neva Beauty — Koh Samui price list has three hair treatments. Two are done in the salon
         chair by a stylist: Happiness for Hair by LEBEL, from {price:uhod-za-volosami:Happiness for hair
@@ -1181,18 +1184,19 @@ services:
         at-home care: the curl relaxes gradually into soft waves. Because the shape is set in the hair
         itself, your hairstyle holds up better in Samui''s humid climate than a daily blow-dry does.'
     - q: How is a bio perm different from a classic perm?
-      a: At Neva Beauty — Koh Samui, bio perms are done with organic formulas made from amino acids with
-        keratin, silk and oils, a gentle technique, unlike a classic perm. That's why the treatment is
-        also done on weakened, color-treated and fine hair, and over time the curl relaxes into soft waves.
+      a: 'At Neva Beauty — Koh Samui, bio perms are done with organic formulas made from amino acids with
+        keratin, silk and oils: unlike a classic perm, this is a gentle technique. That''s why the treatment
+        is also done on weakened, color-treated and fine hair, and over time the curl relaxes into soft
+        waves.'
     - q: Is a bio perm suitable for color-treated and weakened hair?
       a: 'Yes, the organic formulas are designed for weakened, color-treated and fine hair, among others.
         But the condition of your hair is assessed before the treatment: if it''s badly damaged by lightening,
         Neva Beauty — Koh Samui will suggest hair repair first.'
     - q: How is a bio perm different from keratin straightening?
       a: 'A bio perm and keratin straightening do opposite jobs: a bio perm gives hair a curl, while <a
-        href="/keratinovoe-vypryamlenie-volos/">Keratin Treatment & Hair Botox</a>, by contrast, straighten
-        the hair and get rid of frizz. The two aren''t done at the same time: first you decide whether
-        you want curls or smoothness, and that determines the treatment.'
+        href="/keratinovoe-vypryamlenie-volos/">Keratin Treatment & Hair Botox</a> straighten the hair
+        and get rid of frizz. The two aren''t done at the same time: first you decide whether you want
+        curls or smoothness, and that determines the treatment.'
     - q: How do I book a bio perm?
       a: Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
@@ -1209,20 +1213,20 @@ services:
     image_alt: Smooth, straight dark hair seen in profile — Neva Beauty salon on Koh Samui
     duration: 3 hours or more
     sun: 'You can swim, but salt water and chlorinated pool water wash the formula out faster: if you
-      swim every day, the smoothness will fade sooner than the stated period.'
+      swim every day, the smoothness will fade before the stated period is up.'
     effect: Hair stays smooth for a stated 4 to 6 months; how long it actually lasts depends on your hair
       structure and at-home care.
     included: Shampoo, haircut and styling after the treatment. At-home care products are paid for separately.
     intro: 'Keratin straightening and hair botox at Neva Beauty — Koh Samui, a beauty salon in Thailand,
       are treatments that use formulas with keratin, hyaluronic acid and vitamins. The formulas fill gaps
       in the hair structure and get rid of frizz from within rather than with a coating on the surface:
-      in the island''s humid climate, hair stays calm, and styling takes 5–10 minutes. They suit curly,
-      unruly, fine and color-treated hair; a shampoo, a haircut and styling are included in the treatment.
-      By appointment only, in Russian and English.'
+      in the island''s humid climate, hair stays manageable, and styling takes 5–10 minutes. They suit
+      curly, unruly, fine and color-treated hair; a shampoo, a haircut and styling are included in the
+      treatment. By appointment only, in Russian and English.'
     benefits:
     - title: Less Frizz in Humid Weather
-      text: After keratin straightening at Neva Beauty, hair is calmer in Samui's humid climate, and styling
-        takes 5–10 minutes.
+      text: After keratin straightening at Neva Beauty, hair is more manageable in Samui's humid climate,
+        and styling takes 5–10 minutes.
     - title: Hair Reconstruction
       text: Formulas with keratin, hyaluronic acid and vitamins fill gaps in the hair structure, bringing
         back its strength and elasticity.
@@ -1247,8 +1251,8 @@ services:
     - q: Can I swim in the sea after keratin straightening?
       a: Yes, you can swim, but salt water and chlorinated pool water wash the formula out faster, so
         if you swim every day on Samui, the smoothness will fade before the stated 4–6 months are up.
-        Neva Beauty — Koh Samui tells you this before the treatment so that how long the effect lasts
-        doesn't come as a surprise.
+        Neva Beauty — Koh Samui tells you this before the treatment so you won't be surprised by how long
+        the effect lasts.
     - q: How should I care for my hair after the treatment?
       a: 'After keratin straightening, wash your hair with a sulfate-free shampoo: sulfates wash the formula
         out faster. Neva Beauty — Koh Samui gives specific recommendations after the treatment, and you
@@ -1287,7 +1291,7 @@ services:
         put together.
     - title: Made for Your Specific Concern
       text: 'Hair loss, an oily scalp, dryness, dandruff or loss of volume: the Davines formula is put
-        together for whatever is bothering you in particular.'
+        together for whatever concerns you in particular.'
     - title: The Davines Philosophy
       text: Naturaltech is a line from the Italian brand Davines with natural ingredients and sustainable
         formulations.
@@ -1324,8 +1328,8 @@ services:
     - q: How do I book an assessment?
       a: 'Message us on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a>, <a href="{telegram}"
         target="_blank" rel="noopener">Telegram</a> or <a href="{instagram}" target="_blank" rel="noopener">Instagram</a>
-        and describe what''s bothering you: hair loss, an oily scalp, dryness or a sensitive scalp. Neva
-        Beauty — Koh Samui sees clients by appointment only.'
+        and describe what concerns you: hair loss, an oily scalp, dryness or a sensitive scalp. Neva Beauty
+        — Koh Samui sees clients by appointment only.'
   lazernaya-epilyaciya:
     title: Laser Hair Removal
     h1: Laser Hair Removal on Koh Samui
@@ -1356,7 +1360,7 @@ services:
     - title: From 30 to 90 Minutes
       text: A small area such as the upper lip or underarms takes about 30 minutes; a large one, such
         as full legs or full back, takes an hour to an hour and a half.
-    - title: Combo Sets of Several Areas
+    - title: Combo Sets Covering Several Areas
       text: Combo sets cost less than the same areas paid for separately.
     price_title: How Much Does Laser Hair Removal Cost on Koh Samui?
     faq:
@@ -1370,8 +1374,8 @@ services:
     - q: How long does one laser hair removal treatment take?
       a: A small area — upper lip, chin or underarms — takes about 30 minutes. A large one, such as full
         legs or full back, takes an hour to an hour and a half. At Neva Beauty — Koh Samui, a combo set
-        of several areas is done in one visit, so more time is booked for it. You will get the exact time
-        when you book and list your areas.
+        covering several areas is done in one visit, so more time is booked for it. You will get the exact
+        time when you book and list your areas.
     - q: Is laser hair removal painful?
       a: 'It''s tolerable: people usually describe the feeling as the snap of a warm rubber band against
         the skin. The diode laser at Neva Beauty — Koh Samui has a cooling system — the handpiece cools
@@ -1379,7 +1383,7 @@ services:
         Brazilian area are more sensitive than other areas; arms and legs are the easiest. The power is
         set for your skin type and hair color and adjusted during the session.'
     - q: 'Which should I choose: laser hair removal, sugaring or electrolysis?'
-      a: '<a href="/saharnaya-epilyaciya/">Sugaring</a> removes the hair along with the root mechanically:
+      a: '<a href="/saharnaya-epilyaciya/">Sugaring</a> mechanically removes the hair along with the root:
         skin is smooth right away, but the hair grows back. The laser acts on the follicle with light,
         and its results build up over a course. If your hair is blonde or gray, the laser has nothing
         to target — then <a href="/elektroepilyaciya/">Electrolysis</a> is the option to consider, where
@@ -1421,12 +1425,12 @@ services:
       does not matter, so electrolysis works where the laser has nothing to target: blonde, gray and vellus
       (peach fuzz) hair, stray hairs left after a laser course, and areas where ingrown hairs keep appearing
       after shaving and waxing. This is precise, hair-by-hair work: up to 2 hours are booked for the first
-      session, and the further schedule is planned based on its results. By appointment only, in Russian
+      session, and the rest of the schedule is planned based on its results. By appointment only, in Russian
       and English.'
     benefits:
     - title: Hair by Hair
-      text: In electrolysis, the probe is inserted to the root of each hair — this is precise work on
-        individual hairs, not treatment of a whole area.
+      text: In electrolysis, the probe is inserted down to the root of each hair — this is precise work
+        on individual hairs, not treatment of a whole area.
     - title: Blonde and Gray Hair
       text: Electrolysis does not depend on pigment, so it works where the laser has nothing to target.
     - title: For Ingrown Hairs
@@ -1438,10 +1442,9 @@ services:
     price_title: How Much Does Electrolysis Cost on Koh Samui?
     faq:
     - q: Does electrolysis work on blonde and gray hair?
-      a: 'Yes, this is the main difference of the method. Electrolysis at Neva Beauty — Koh Samui works
-        not with light but with a probe at the hair root, so hair color does not matter: it treats blonde,
-        gray and vellus (peach fuzz) hair, which laser hair removal cannot deal with — the laser needs
-        pigment.'
+      a: 'Yes, this is what sets the method apart. Electrolysis at Neva Beauty — Koh Samui works not with
+        light but with a probe at the hair root, so hair color does not matter: it treats blonde, gray
+        and vellus (peach fuzz) hair, which laser hair removal cannot deal with — the laser needs pigment.'
     - q: How is electrolysis different from laser hair removal and sugaring?
       a: <a href="/lazernaya-epilyaciya/">Laser Hair Removal</a> is faster on large areas but only sees
         dark hair. <a href="/saharnaya-epilyaciya/">Sugaring</a> removes the hair along with the root,
@@ -1452,13 +1455,13 @@ services:
       a: 'Hairs are treated one at a time, so how much can be done in a session is limited, and the course
         is spread out over time: hair grows in cycles, and some hairs will need to be treated again. There
         is no fixed interval here — you come back for the next session once the hair grows back. The first
-        session at Neva Beauty — Koh Samui lasts up to 2 hours; the further schedule is planned based
+        session at Neva Beauty — Koh Samui lasts up to 2 hours; the rest of the schedule is planned based
         on that first treatment. If you are only on Samui for a short time, mention it when you book.'
     - q: Is electrolysis painful?
       a: 'You feel it more than laser: each hair is treated individually, so the sensation is stronger.
         The face and bikini area feel it most, the body less. The specialist at Neva Beauty — Koh Samui
-        adjusts the intensity during the work, and right after the session gel and powder are applied
-        to the skin — this is included in the price.'
+        adjusts the intensity as they work, and right after the session gel and powder are applied to
+        the skin — this is included in the price.'
     - q: Does electrolysis help with ingrown hairs?
       a: 'Yes, ingrown hairs are one of the reasons people choose electrolysis. At Neva Beauty — Koh Samui
         it is done on areas where ingrown hairs and irritation keep appearing after shaving and waxing:
@@ -1499,25 +1502,25 @@ services:
     price_title: How Much Does Sugaring Cost on Koh Samui?
     faq:
     - q: How is sugaring different from laser hair removal and electrolysis?
-      a: 'Sugaring removes the hair along with the root mechanically: skin is smooth right after the treatment,
+      a: 'Sugaring mechanically removes the hair along with the root: skin is smooth right after the treatment,
         and as the hair grows back, the treatment is repeated. <a href="/lazernaya-epilyaciya/">Laser
         Hair Removal</a> acts on the follicle with light and is done as a course, with results that build
         up, but it only sees dark hair. <a href="/elektroepilyaciya/">Electrolysis</a> treats each hair
         individually with a probe. Sugaring works both when your hair is blonde and when you need smooth
         skin today rather than after a course of treatments.'
     - q: How long do sugaring results last?
-      a: The stated smoothness lasts up to 4 weeks; after that the hair grows back and the treatment is
-        repeated. The actual interval varies from person to person and depends on the area and how fast
-        your hair grows. With regular sugaring, hair often becomes finer and grows more slowly. Neva Beauty
-        — Koh Samui will suggest the right frequency for you after your first treatment.
+      a: Skin stays smooth for a stated period of up to 4 weeks; after that the hair grows back and the
+        treatment is repeated. The actual interval varies from person to person and depends on the area
+        and how fast your hair grows. With regular sugaring, hair often becomes finer and grows more slowly.
+        Neva Beauty — Koh Samui will suggest the right frequency for you after your first treatment.
     - q: Is sugaring painful?
       a: 'It is gentler than waxing: at Neva Beauty — Koh Samui the paste is used warm, not hot, and removed
         in the direction of hair growth, not against it. How it feels depends on the area — the Brazilian
-        area and the face are more sensitive than arms and legs. If an area is sensitive for you, say
-        so before the treatment starts: the specialist will change the application technique.'
+        area and the face are more sensitive than arms and legs. If an area is sensitive, say so before
+        the treatment starts: the specialist will change the application technique.'
     - q: How long does hair need to be for sugaring?
       a: 'Just 2 mm is enough: sugar paste grips even short hairs, so there is no need to grow them out
-        for long. For a day or two before your visit to Neva Beauty — Koh Samui, it is best not to irritate
+        for long. For a day or two before your visit to Neva Beauty — Koh Samui, it is best not to damage
         the skin with scrubs and not to tan. If you are not sure your hair has grown long enough, ask
         when you book.'
     - q: Can sugaring be done on the Brazilian area and the face?
