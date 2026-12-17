@@ -30,7 +30,7 @@ from rich_text import prepare_texts
 from routes import Routes
 from shop import attach_google_categories, product_name
 from sitewide import (THEME_COLOR, asset_url, build_css_bundle, build_manifest,
-                      copy_static, indexnow_key_file, write)
+                      copy_multilingual_fonts, copy_static, indexnow_key_file, write)
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "th.neva.beauty"
@@ -259,14 +259,22 @@ def write_manifest(cfg, site, locale):
     write(path, build_manifest(site, cfg.base_path, locale.url_prefix))
 
 
+def prepare_assets(cfg, multilingual):
+    """Статика, шрифты и CSS-бандл — до страниц: asset_url хеширует файлы каталога.
+    Шрифты со знаком «·» ставятся поверх опубликованных только на двух языках и больше."""
+    copy_static(cfg.static_dir, cfg.out_dir)
+    if multilingual:
+        copy_multilingual_fonts(cfg.out_dir)
+    build_css_bundle(cfg.out_dir)
+
+
 def build_site(cfg):
-    """Собирает сайт в cfg.out_dir: статика и CSS-бандл кладутся до страниц (asset_url
-    хеширует файлы каталога), затем страницы каждого языка, затем файлы уровня сайта."""
+    """Собирает сайт в cfg.out_dir: ассеты кладутся до страниц, затем страницы каждого
+    языка, затем файлы уровня сайта."""
     data = load()
     locales = [load_locale(code, cfg.locales_dir) for code in cfg.locale_codes]
     routes = make_routes(cfg, data, locales)
-    copy_static(cfg.static_dir, cfg.out_dir)
-    build_css_bundle(cfg.out_dir)
+    prepare_assets(cfg, language_switch.is_multilingual(len(cfg.locale_codes)))
     cfg.journal_path.parent.mkdir(parents=True, exist_ok=True)
     journal = Journal(lastmod_history(cfg.history_path), {}, date.today().isoformat())
     urls, llms_blocks = [], []

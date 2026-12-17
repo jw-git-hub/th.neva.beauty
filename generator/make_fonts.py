@@ -1,7 +1,14 @@
 """Сборка самохостовых шрифтов: инстансы нужных начертаний + подрезка набора знаков.
 
 Запускается руками, когда меняется набор начертаний: `python generator/make_fonts.py`.
-Результат — `assets/fonts/*.woff2` и `sources/css/fonts.css` — коммитится.
+Результат — `sources/fonts/multilingual/*.woff2` и `sources/css/fonts.css` — коммитится.
+
+Куда пишет. В набор входит «·» — разделитель строки языков в подвале, а в
+опубликованных шрифтах его нет, и они до запуска английского не меняются. Поэтому
+файлы идут в `sources/fonts/multilingual/`, а сборка на двух языках кладёт их
+поверх опубликованных (sitewide.copy_multilingual_fonts). После запуска проверьте
+`git status -- th.neva.beauty`: опубликованные шрифты не должны измениться; если
+изменились — верните `git checkout -- th.neva.beauty/assets/fonts`.
 
 Зачем: с Google Fonts шрифт приезжает разрезанным по алфавитам, и каждое
 начертание тянет два файла — латиницу и кириллицу. Латинский кусок весит больше
@@ -25,9 +32,11 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools.subset import Subsetter, Options
 
+from sitewide import MULTILINGUAL_FONTS_DIR
+
 ROOT = Path(__file__).resolve().parent
 SRC_DIR = ROOT / "sources" / "fonts"
-OUT_DIR = ROOT.parent / "th.neva.beauty" / "assets" / "fonts"
+OUT_DIR = MULTILINGUAL_FONTS_DIR
 CSS_PATH = ROOT / "sources" / "css" / "fonts.css"
 
 # Как собирать семейство.
@@ -74,7 +83,9 @@ TYPOGRAPHY = "«»„“”‘’–—…№°©®×±§€₽•  ­́"
 # в текстах пока не встречается, но взята заодно, чтобы «L’ORÉAL» в будущей
 # правке или под text-transform:uppercase не вылезло системным шрифтом.
 BRAND_LETTERS = "éÉ"
-CHARSET = BASIC_LATIN + RUSSIAN + TYPOGRAPHY + BRAND_LETTERS
+# Разделитель строки языков «Русский · English» в подвале; у vn знак уже в наборе (VIETNAM).
+SWITCH_MARKS = "·"
+CHARSET = BASIC_LATIN + RUSSIAN + TYPOGRAPHY + BRAND_LETTERS + SWITCH_MARKS
 
 
 def instance_of(master_path, weight):

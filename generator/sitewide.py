@@ -6,7 +6,8 @@
 запись файла (write) общая для страниц и служебных файлов; copy_static кладёт
 опубликованную статику в каталог черновика или теста; asset_url принимает
 (base_path, path, out_dir) — в таком порядке; у build_manifest нет параметра
-theme_color: цвет манифеста — константа THEME_COLOR.
+theme_color: цвет манифеста — константа THEME_COLOR; copy_multilingual_fonts кладёт
+в сборку на двух языках шрифты со знаком «·» поверх опубликованных.
 """
 import hashlib
 import json
@@ -18,6 +19,12 @@ import rcssmin
 GENERATOR_DIR = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_DIR.parent
 CSS_SOURCES = GENERATOR_DIR / "sources" / "css"
+FONTS_DIR = Path("assets") / "fonts"
+# Шрифты со знаком «·» — разделителем строки языков «Русский · English» в подвале.
+# В опубликованных шрифтах знака нет, а они до запуска английского не меняются, поэтому
+# набор лежит отдельно и ставится поверх опубликованного только в сборке на двух языках.
+# Пишет его make_fonts.py.
+MULTILINGUAL_FONTS_DIR = GENERATOR_DIR / "sources" / "fonts" / "multilingual"
 
 # Цвет фона бренда (токен --bg). Один и тот же для meta theme-color и для манифеста:
 # браузер красит им адресную строку и заставку, и оба должны совпадать с реальным
@@ -53,6 +60,19 @@ def copy_static(src_dir, dst_dir):
         return
     shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns(*BUILT_FILE_PATTERNS))
+
+
+def copy_multilingual_fonts(out_dir):
+    """Кладёт в out_dir шрифты со знаком «·» поверх опубликованных. Нет ни одного
+    файла — сборка не молчит: без них знак в подвале рисует системный шрифт."""
+    fonts = sorted(MULTILINGUAL_FONTS_DIR.glob("*.woff2"))
+    if not fonts:
+        raise FileNotFoundError(f"В {MULTILINGUAL_FONTS_DIR} нет шрифтов со знаком «·»: "
+                                "запустите generator/make_fonts.py")
+    target = out_dir / FONTS_DIR
+    target.mkdir(parents=True, exist_ok=True)
+    for font in fonts:
+        shutil.copy2(font, target / font.name)
 
 
 def build_css_bundle(out_dir):

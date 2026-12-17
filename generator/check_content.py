@@ -16,6 +16,7 @@ import re
 import string
 import sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -28,7 +29,7 @@ from contacts import CHANNELS, PLACES
 from lastmod import LASTMOD_PLACEHOLDER
 from site_languages import (add_site_options, checked_directory, expected_locales,
                             foreign_language_error, missing_language_errors)
-from sitewide import indexnow_key_file
+from sitewide import FONTS_DIR, indexnow_key_file
 from typography import typograph_html
 from typography_rules import RULES_BY_LANGUAGE
 from unresolved_tokens import unresolved_in_page
@@ -106,16 +107,15 @@ FONT_FALLBACK_CHARS = {"฿"}
 problems = []
 
 
-def font_charset():
-    """Объединённый набор знаков всех самохостовых шрифтов (читается один раз)."""
-    if not _font_charset:
-        for font_path in sorted((SITE / "assets/fonts").glob("*.woff2")):
-            with TTFont(font_path) as font:
-                _font_charset.update(chr(code) for code in font.getBestCmap())
-    return _font_charset
-
-
-_font_charset = set()
+@lru_cache(maxsize=None)
+def font_charset(fonts_dir):
+    """Объединённый набор знаков всех шрифтов каталога. Читается один раз на каталог:
+    проверки разных сайтов в одном процессе не делят набор."""
+    charset = set()
+    for font_path in sorted(fonts_dir.glob("*.woff2")):
+        with TTFont(font_path) as font:
+            charset.update(chr(code) for code in font.getBestCmap())
+    return frozenset(charset)
 
 
 NBSP = "\u00a0"
@@ -384,7 +384,7 @@ def check_font_coverage(path, soup):
     visible = (node for node in soup.find_all(string=True)
                if node.parent.name not in ("script", "style"))
     used = {c for text in visible for c in text if c.isprintable() and not c.isspace()}
-    missing = sorted(used - font_charset() - FONT_FALLBACK_CHARS)
+    missing = sorted(used - font_charset(SITE / FONTS_DIR) - FONT_FALLBACK_CHARS)
     if missing:
         report(rel(path), f"знаков нет в шрифтах сайта: {''.join(missing)}")
 
