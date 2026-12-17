@@ -13,6 +13,8 @@
 которой нет в таблице маршрутов ожидаемых языков, а не только страница под префиксом
 языка; урезана проверка base_path — её на сайте ещё нет; чужим для кириллицы считается
 только другой язык сборки (lang переключателя), а не любой lang: пустой и мусорный не вырезаются;
+переход на язык — только hreflang языка сборки (is_language_switch); в vn пока любой чужой, перенос —
+строкой дорожной карты;
 llms.txt разбирается на блоки языков (llms.language_blocks): блок неосновного языка обязан быть
 и без кириллицы, как страница.
 
@@ -213,29 +215,31 @@ def file_exists(site_dir, path):
     return (target / INDEX_FILE).is_file() if target.is_dir() else target.is_file()
 
 
-def is_language_switch(tag, locale):
-    """Ссылка с hreflang чужого языка (переключатель, оговорка политики) уходит из языка намеренно."""
-    return tag.name == "a" and tag.get("hreflang") not in (None, locale.html_lang)
+def is_language_switch(tag, locale, routes):
+    """Ссылка с hreflang другого языка сборки (переключатель, оговорка политики) уходит
+    из языка намеренно; пустой, чужой для сборки и свой hreflang — не переход."""
+    return tag.name == "a" \
+        and primary_language(tag.get("hreflang")) in foreign_languages(locale, routes.locales)
 
 
-def link_problem(tag, path, locale, site_dir):
-    if not file_exists(site_dir, path):
+def link_problem(tag, path, locale, setup):
+    if not file_exists(setup.site_dir, path):
         return f"нет файла {path}"
     prefix = locale.url_prefix + "/"
-    if tag.name == "a" and is_page_path(path) and not is_language_switch(tag, locale) \
+    if tag.name == "a" and is_page_path(path) and not is_language_switch(tag, locale, setup.routes) \
             and not (path + "/").startswith(prefix):
         return f"ссылка {path} ведёт за пределы {prefix}"
     return None
 
 
-def link_errors(soup, page_name, locale, site_dir, base_url, base_path=""):
+def link_errors(soup, page_name, locale, setup):
     """Ссылки, подключения и картинки страницы неосновного языка: файл существует,
     страница лежит под префиксом языка."""
     errors = []
     for tag in soup.select(ADDRESSED_SELECTOR):
         address = next(tag[name] for name in ADDRESS_ATTRIBUTES if tag.has_attr(name))
-        path = site_path(address, base_url, base_path)
-        problem = link_problem(tag, path, locale, site_dir) if path is not None else None
+        path = site_path(address, setup.base_url, setup.base_path)
+        problem = link_problem(tag, path, locale, setup) if path is not None else None
         if problem:
             errors.append(f"{page_name}: <{tag.name}> {address!r}: {problem}")
     return errors
@@ -327,7 +331,7 @@ def page_errors(soup, name, page_id, locale, setup):
     """Проверки одной страницы (soup — её разбор), не требующие сравнения с другими языками."""
     errors = hreflang_errors(soup, page_id, locale, setup.routes, is_noindex(soup))
     if locale.code != setup.routes.locales[0].code:
-        errors += link_errors(soup, name, locale, setup.site_dir, setup.base_url, setup.base_path)
+        errors += link_errors(soup, name, locale, setup)
         errors += cyrillic_errors(soup, name, foreign_languages(locale, setup.routes.locales))
     return errors
 

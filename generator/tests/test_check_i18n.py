@@ -134,6 +134,14 @@ def test_link_with_hreflang_of_its_own_language_out_of_en_is_reported(built):
                for problem in problems), problems
 
 
+@pytest.mark.parametrize("hreflang", ["", "de"])
+def test_link_with_an_empty_or_unknown_hreflang_out_of_en_is_reported(built, hreflang):
+    problems = page_problems(built, HOME,
+                             append_to_main(f'<a href="/privacy/" hreflang="{hreflang}">x</a>'))
+    assert any("ведёт за пределы /en/" in problem and "/privacy/" in problem
+               for problem in problems), problems
+
+
 def test_language_switch_to_a_missing_file_is_reported(built):
     problems = page_problems(built, HOME,
                              append_to_main('<a href="/no-such-page/" hreflang="ru">x</a>'))

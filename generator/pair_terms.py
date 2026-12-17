@@ -6,7 +6,10 @@
   Уточнение} несёт кириллицу и цифры, а это не текст строки;
 - слово-фраза required («in person») ищется так, что дефис и пробел между её словами равны
   («in-person» засчитывается), а окончания s/es/d/ed/ing/ly допустимы у каждого слова фразы
-  («build up» засчитывает «builds up»), а не только у последнего.
+  («build up» засчитывает «builds up»), а не только у последнего;
+- ru_match не переводится в нижний регистр: регистр — флаг IGNORECASE, «ё» сворачивается в «е»
+  (YO_FOLD), поэтому \\S, \\W, \\D сохраняют смысл; в vn пока fold() целиком, перенос — строкой
+  дорожной карты.
 
 Термин с полем required обязан дать это слово в английской строке (глоссарий,
 столбец «Обязателен в паре»), и каждый термин — своё вхождение: «коррекция фигуры» и
@@ -58,9 +61,12 @@ class MissingWord:
         return len(self.found) - self.present
 
 
+YO_FOLD = str.maketrans("ёЁ", "еЕ")
+
+
 def fold(text):
     """Нижний регистр, ё = е: сравнение слов не зависит от регистра и «ё»."""
-    return text.lower().replace("ё", "е")
+    return text.lower().translate(YO_FOLD)
 
 
 def plain_text(text):
@@ -84,7 +90,7 @@ def stem_pattern(term_ru):
 
 def _russian_pattern(entry):
     if entry.get("ru_match"):
-        return re.compile(fold(entry["ru_match"]), re.IGNORECASE)
+        return re.compile(entry["ru_match"].translate(YO_FOLD), re.IGNORECASE)
     return stem_pattern(entry["ru"])
 
 

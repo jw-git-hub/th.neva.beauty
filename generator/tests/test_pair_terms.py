@@ -29,6 +29,9 @@ GLOSSARY = {"terms": [
     {"ru": "Очно", "required": "in person"},
     {"ru": "Наращивание", "required": "build up"},
     {"ru": "Без операции", "required": "non-surgical"},
+    {"ru": "консультация специалиста", "required": "consultation",
+     "ru_match": r"консультац\S*\s+специалист"},
+    {"ru": "Ёмкость", "required": "capacity", "ru_match": "Ёмкост"},
 ]}
 PATH = "services.x.faq[0].a"
 TWO_TERMS = "Коррекция фигуры, лифтинг и омоложение — в Neva Beauty."
@@ -157,3 +160,16 @@ def test_non_surgical_matches_spaced_and_hyphenated(terms):
     for english in ("non surgical", "Non-Surgical", "non-surgically done"):
         assert problems_of(terms, "Без операции", english) == [], english
     assert len(problems_of(terms, "Без операции", "nonsurgical")) == 1
+
+
+def test_ru_match_keeps_the_meaning_of_non_space_class(terms):
+    assert counted(terms, "Консультация специалиста", "consultation") == ["консультация специалиста"]
+
+
+def test_missing_word_is_named_for_ru_match_term(terms):
+    missing = pair_terms.missing_words("Консультация специалиста", "A visit to a specialist.", terms)
+    assert [word.required for word in missing] == ["consultation"]
+
+
+def test_ru_match_with_capital_yo_recognises_text_with_ye(terms):
+    assert counted(terms, "Емкость", "capacity") == ["Ёмкость"]
