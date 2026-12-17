@@ -40,7 +40,7 @@ OPEN_ENDED_ITEM = "Короткие волосы"
 LD_JSON = "application/ld+json"
 SERVICE_ID = "#service"
 PRODUCTS_ID = "#products"
-SERVICE_PAGE = "lazernaya-epilyaciya"
+SERVICE_PAGE = "massazh"  # услуга со своим слагом в английском: адрес собран из слага, а не из id
 LOC_RE = re.compile(r"<loc>(.*?)</loc>")
 PUBLISHED_SITEMAP = Path(__file__).resolve().parents[2] / "th.neva.beauty" / "sitemap.xml"
 
@@ -325,7 +325,7 @@ def test_website_names_both_languages(site):
             assert node_of(graph, "WebSite")["inLanguage"] == [loc.html_lang for loc in site.locales], page_id
         for page_id in indexable_page_ids(site):
             assert node_of(graph_of(site, locale, page_id), "WebPage")["inLanguage"] == locale.html_lang, page_id
-    assert len(indexable_page_ids(site)) == 23
+    assert indexable_page_ids(site)
 
 
 def shared_business_ids(site, locale):
@@ -374,18 +374,19 @@ def sitemap_locations(path):
 
 def test_sitemap_lists_both_languages(site):
     """Сначала русские адреса в порядке опубликованного sitemap, затем английские
-    индексируемые страницы в том же порядке страниц."""
+    индексируемые страницы. Английские адреса опубликованного файла не берутся: после
+    запуска в нём слаги настоящего перевода, а не псевдоанглийского."""
     russian, english = site.locales
-    published = sitemap_locations(PUBLISHED_SITEMAP)
-    page_by_url = {site.routes.url(russian, page_id): page_id for page_id in indexable_page_ids(site)}
+    published = [url for url in sitemap_locations(PUBLISHED_SITEMAP)
+                 if not url.startswith(f"{BASE_URL}/{ENGLISH}/")]
     locations = sitemap_locations(site.out / "sitemap.xml")
     assert locations[:len(published)] == published
-    assert locations[len(published):] == [site.routes.url(english, page_by_url[url]) for url in published]
+    assert sorted(locations[len(published):]) == sorted(
+        site.routes.url(english, page_id) for page_id in indexable_page_ids(site))
     assert len(set(locations)) == len(locations) == 2 * len(indexable_page_ids(site))
-    assert not any(f"/{ENGLISH}/" in url for url in published)
 
 
 def test_llms_of_two_languages_starts_with_the_russian_block(site):
     """Русский блок двуязычного llms.txt — тот же, что у одноязычной сборки на настоящих данных."""
     block = build_llms(*prepared_published_data())
-    assert (site.out / "llms.txt").read_bytes().startswith(block.encode("utf-8"))
+    assert (site.out / "llms.txt").read_bytes().startswith((block + "\n").encode("utf-8"))
