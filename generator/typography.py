@@ -26,7 +26,9 @@ INLINE_TAGS = frozenset(("a", "strong", "em", "b", "i", "span"))
 _BEFORE_DASH_RE = re.compile(r" (?=—)")
 _NUMBER_WORD_RE = re.compile(r"(?<=\d) (?=[^\W\d_])")
 # Число само по себе (10 sessions, 1.5 ml): без числа на конце слова (M22, Morpheus8).
-_STANDALONE_NUMBER_WORD_RE = re.compile(r"\b(\d+(?:[.,]\d+)*) (?=[^\W\d_])")
+# Часть выражения — слово, перед которым склейки нет: служебное слово держится за свой
+# следующий сосед, а не за число («฿15,000 on Morpheus8.» иначе одна цепочка в 25 знаков).
+_STANDALONE_NUMBER_WORD = r"\b(\d+(?:[.,]\d+)*) (?=(?!(?:{short})(?![\w-]))[^\W\d_])"
 
 _PROTECTED_RE = re.compile(
     rf"<!--.*?-->|<({'|'.join(PROTECTED_TAGS)})\b[^>]*>.*?</\1\s*>",
@@ -48,6 +50,16 @@ def _alternation(words):
     return "|".join(re.escape(word) for word in words)
 
 
+def _number_word_rule(rules):
+    """(выражение, замена) склейки числа со словом: в языке с флагом
+    word_number_glue число на конце слова (M22) тоже держит следующее слово."""
+    if rules.word_number_glue:
+        return _NUMBER_WORD_RE, NBSP
+    short = _alternation(rules.short_words) or "(?!)"
+    standalone = re.compile(_STANDALONE_NUMBER_WORD.format(short=short), re.IGNORECASE)
+    return standalone, rf"\1{NBSP}"
+
+
 def _build_patterns(rules):
     """Пустой список слов не строит правило: пустая альтернатива «(?:)»
     склеила бы пробелы перед знаками препинания, сущностями и любым тегом."""
@@ -60,8 +72,7 @@ def _build_patterns(rules):
     if rules.trailing_particles:
         particles = _alternation(rules.trailing_particles)
         before_particle = re.compile(rf" (?=(?:{particles})(?![\w-]))", re.IGNORECASE)
-    number_word = ((_NUMBER_WORD_RE, NBSP) if rules.word_number_glue
-                   else (_STANDALONE_NUMBER_WORD_RE, rf"\1{NBSP}"))
+    number_word = _number_word_rule(rules)
     return _LanguagePatterns(after_short, short_at_end, before_particle, number_word)
 
 

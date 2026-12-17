@@ -153,6 +153,23 @@ def test_standalone_english_number_holds_its_word():
         f"course of{NBSP}10{NBSP}sessions, 1.5{NBSP}ml, 2,500{NBSP}pulses")
 
 
+def test_standalone_english_number_does_not_hold_a_short_word():
+    """«and ฿15,000 on Morpheus8.» одним куском — 25 знаков, шире ответа FAQ на 250 px."""
+    assert glued("and ฿15,000 on Morpheus8.", ENGLISH) == (
+        f"and{NBSP}฿15,000 on{NBSP}Morpheus8.")
+    assert glued("10 and 20, 15,000 On", ENGLISH) == f"10 and{NBSP}20, 15,000 On"
+
+
+def test_standalone_english_number_still_holds_a_word_starting_like_a_short_word():
+    """«only» и «inches» начинаются с «on» и «in», но это не служебные слова."""
+    assert glued("15,000 only, 10 inches, 3 ifs", ENGLISH) == (
+        f"15,000{NBSP}only, 10{NBSP}inches, 3{NBSP}ifs")
+
+
+def test_russian_number_still_holds_a_short_word():
+    assert glued("15 000 в салоне, 10 и 20", RUSSIAN) == f"15 000{NBSP}в{NBSP}салоне, 10{NBSP}и{NBSP}20"
+
+
 def test_russian_number_ending_a_word_still_holds_the_next_word():
     assert glued("M22 и Morpheus 8 в салоне", RUSSIAN) == (
         f"M22{NBSP}и{NBSP}Morpheus 8{NBSP}в{NBSP}салоне")
