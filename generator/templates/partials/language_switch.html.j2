@@ -1,0 +1,26 @@
+{# Переключатель языка — ссылка на ту же страницу на другом языке (спека th §11; вид — vn.neva.beauty,
+   утверждён 16.10.2026). Без флагов: флаг означает страну, а переключатель стран на сайте уже есть.
+   Работает без JavaScript. Выбор не запоминается и автоперехода нет (решение владельца 07.12.2026),
+   поэтому у ссылок нет data-lang, как на vn. На сайте с одним языком language_links пуст и макросы
+   не выводят ничего, даже пробела: до запуска английского опубликованный русский сайт прежний. #}
+
+{# Пилюля в шапке и в строке «Главная» мобильного меню: код языка, на который можно перейти. #}
+{% macro lang_pill(page) -%}
+{%- for link in language_links(page) if not link.is_current -%}
+<a class="lang-pill" href="{{ link.href }}" hreflang="{{ link.html_lang }}" lang="{{ link.html_lang }}" aria-label="{{ link.label }}">{{ link.short }}</a>
+{%- endfor -%}
+{%- endmacro %}
+
+{# Строка «Русский · English» в подвале: текущий язык выделен и ссылкой не является. #}
+{% macro lang_line(page, cls) -%}
+{%- set links = language_links(page) -%}
+{%- if links -%}
+<p class="lang-line {{ cls }}">
+{%- for link in links %}
+  {%- if not loop.first %}<span class="lang-line__sep" aria-hidden="true"> · </span>{% endif %}
+  {%- if link.is_current %}<span class="lang-line__current" lang="{{ link.html_lang }}" aria-current="true">{{ link.name }}</span>
+  {%- else %}<a href="{{ link.href }}" hreflang="{{ link.html_lang }}" lang="{{ link.html_lang }}">{{ link.name }}</a>{% endif %}
+{%- endfor -%}
+</p>
+{%- endif -%}
+{%- endmacro %}

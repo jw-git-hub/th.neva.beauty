@@ -1,4 +1,5 @@
 {% from 'partials/brand.html.j2' import brand_mark %}
+{%- from 'partials/language_switch.html.j2' import lang_pill %}
 <div class="overlay" data-overlay data-drawer-close aria-hidden="true"></div>
 <aside class="drawer" data-drawer role="dialog" aria-modal="true" aria-label="{{ t('nav.drawer_label') }}">
   <div class="drawer__top">
@@ -13,6 +14,11 @@
       <div class="drawer__group" style="--i:{{ loop.index }}">
         <a class="drawer__group-label" href="{{ item.href }}">{{ item.title }}<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
         {% for c in item.children %}<a class="drawer__sub" href="{{ c.href }}">{{ c.label }}</a>{% endfor %}
+      </div>
+      {% elif item.is_home and language_links(page) %}
+      <div class="drawer__home-row" style="--i:{{ loop.index }}">
+        <a class="drawer__link" href="{{ item.href }}">{{ item.title }}</a>
+        {{ lang_pill(page) }}
       </div>
       {% else %}
       <a class="drawer__link" href="{{ item.href }}" style="--i:{{ loop.index }}">{{ item.title }}</a>

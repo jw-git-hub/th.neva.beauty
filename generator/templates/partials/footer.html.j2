@@ -1,5 +1,6 @@
 {% from 'partials/brand.html.j2' import brand_mark %}
 {% from 'partials/locations.html.j2' import loc_list %}
+{%- from 'partials/language_switch.html.j2' import lang_line %}
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__col">
@@ -37,5 +38,6 @@
         менять некому — поэтому даты у них нет. #}
     <span>© {{ site.brand_full }}{% if not page.noindex %}. {{ t('footer.updated') }} <time datetime="{{ lastmod_placeholder }}">{{ lastmod_human_placeholder }}</time>{% endif %}</span>
     <a href="{{ href('privacy') }}">{{ t('footer.privacy') }}</a>
+    {{- lang_line(page, 'site-footer__langs') }}
   </div>
 </footer>

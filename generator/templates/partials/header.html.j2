@@ -1,4 +1,5 @@
 {% from 'partials/locations.html.j2' import loc_switch %}
+{%- from 'partials/language_switch.html.j2' import lang_pill %}
 <header class="site-header" data-header>
   <div class="container site-header__inner">
     {# Замок здесь собран не макросом brand_mark, а loc_switch: строка города —
@@ -20,8 +21,10 @@
         {% endif %}
       {% endfor %}
     </nav>
-    {# Кнопка только на десктопе — как на vn.neva.beauty: до 1024 px в шапке
-       остаются логотип и бургер, запись идёт из первого экрана и из дровера. #}
+    {{- lang_pill(page) }}
+    {# Кнопка только на десктопе — как на vn.neva.beauty: до 1160 px (на сайте с переключателем
+       языка — до 1200 px) в шапке остаются логотип и бургер, запись идёт из первого экрана
+       и из дровера. #}
     <a class="btn btn--primary site-header__cta" {{ contact('whatsapp', 'header', t('contact.text_generic')) }}>{{ t('cta.book') }}</a>
     <button class="burger" data-drawer-open aria-label="{{ t('nav.open_menu') }}" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>

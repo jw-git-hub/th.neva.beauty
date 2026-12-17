@@ -77,10 +77,12 @@ def internal_links(soup):
             if link["href"].startswith("/") and not link["href"].startswith("//")]
 
 
-def test_russian_pages_do_not_link_into_en(site):
+def test_russian_pages_link_into_en_only_through_the_language_switch(site):
     for page_id in page_ids(site.data):
-        for href in internal_links(soup_of(site, site.locales[0], page_id)):
-            assert not href.startswith(f"/{ENGLISH}/"), (page_id, href)
+        links = [link for link in soup_of(site, site.locales[0], page_id).find_all("a", href=True)
+                 if link["href"].startswith(f"/{ENGLISH}/")]
+        assert links, page_id
+        assert all(link.get("hreflang") == ENGLISH for link in links), page_id
 
 
 def test_manifest_of_en_starts_on_the_english_home_with_the_english_tagline(site):
