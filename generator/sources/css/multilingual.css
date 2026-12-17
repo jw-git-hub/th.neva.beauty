@@ -75,3 +75,10 @@
   .nav{margin-inline:auto;gap:var(--sp-1)}
   .nav__link{--nav-pad:.375rem}
 }
+
+/* ===== УЗКИЕ ЭКРАНЫ АНГЛИЙСКОГО ТЕКСТА ===== */
+@media(max-width:349.98px){
+  /* Адрес политики ссылкой в тексте — «https://th.neva.beauty/en/privacy/», 236 px: на 250–272 px он
+     шире колонки и двигал страницу вбок. Переносится в любом месте, как адрес. */
+  .legal-page a:lang(en){overflow-wrap:break-word}
+}
