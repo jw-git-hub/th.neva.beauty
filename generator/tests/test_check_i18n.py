@@ -175,9 +175,12 @@ def test_russian_in_a_whatsapp_link_text_is_reported(built):
                for problem in problems), problems
 
 
-def test_russian_in_a_script_body_or_style_is_not_reported(built):
-    comment = "<script>// комментарий</script><style>/* стиль */</style>"
-    assert page_problems(built, HOME, append_to_main(comment)) == []
+def test_russian_in_a_script_body_or_style_is_reported(built):
+    markup = "<script>var note = 1; // проверка</script><style>/* стиль */</style>"
+    problems = [problem for problem in page_problems(built, HOME, append_to_main(markup))
+                if "кириллица" in problem]
+    assert any("проверка" in problem for problem in problems), problems
+    assert any("стиль" in problem for problem in problems), problems
 
 
 def cyrillic_problems(built, markup):

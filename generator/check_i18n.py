@@ -23,9 +23,9 @@
     одинакова на всех языках;
   - ссылки, картинки и манифест неосновных языков указывают на существующие файлы,
     а ссылки на страницы — внутрь своего языка;
-  - в неосновных языках нет кириллицы вне элементов с чужим lang (переключатель) и вне тел
-    <script>, кроме JSON-LD: ни в тексте, ни в атрибутах, ни в раскодированном ?text= ссылок
-    WhatsApp, ни в служебных файлах под префиксом языка (манифест, json, txt, xml, js, css, svg);
+  - в неосновных языках нет кириллицы вне элементов с чужим lang (переключатель):
+    ни в тексте, ни в атрибутах, ни в скриптах, стилях и JSON-LD, ни в раскодированном ?text=
+    ссылок WhatsApp, ни в служебных файлах под префиксом языка (манифест, json, txt, xml, js, css, svg);
   - sitemap содержит canonical каждой собранной страницы без noindex, без повторов и
     без лишнего; ожидаемый список берётся из самих страниц, а не из функции сборки sitemap;
   - у каждой страницы языка есть собранный файл, а в каталоге нет страниц,
@@ -59,11 +59,6 @@ HTML_EXTENSION = ".html"
 LANGUAGE_TEXT_SUFFIXES = (".webmanifest", ".json", ".txt", ".xml", ".js", ".css", ".svg")
 JSON_LD_TYPE = "application/ld+json"
 JSON_LD_SELECTOR = f'script[type="{JSON_LD_TYPE}"]'
-# Код страницы, а не текст для чтения: его кириллицу (комментарии скриптов) уберёт этап 8.
-# JSON-LD в код не входит: его читают поиск и ИИ как текст страницы.
-CODE_RE = re.compile(r"<style\b.*?</style\s*>"
-                     r"|<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script\s*>",
-                     re.DOTALL | re.IGNORECASE)
 # Всё, что тянется с адреса: ссылки, подключения, картинки, карточка превью.
 ADDRESSED_SELECTOR = "a[href], link[href], img[src], meta[property='og:image'][content]"
 ADDRESS_ATTRIBUTES = ("href", "src", "content")
@@ -284,10 +279,9 @@ def without_foreign_language(soup, foreign):
 
 
 def cyrillic_errors(soup, page_name, foreign):
-    """Кириллица неосновного языка: текст, атрибуты, JSON-LD и сообщения ссылок.
-    Элементы с lang другого языка сборки (foreign), тела <script> (кроме JSON-LD) и <style>
-    не читаются."""
-    page_text = CODE_RE.sub("", str(without_foreign_language(soup, foreign)))
+    """Кириллица неосновного языка: вся разметка — текст, атрибуты, скрипты, стили, JSON-LD —
+    и сообщения ссылок. Элементы с lang другого языка сборки (foreign) не читаются."""
+    page_text = str(without_foreign_language(soup, foreign))
     return fragment_errors(page_text, page_name) \
         + fragment_errors("\n".join(message_texts(soup)), f"{page_name} ?text=")
 

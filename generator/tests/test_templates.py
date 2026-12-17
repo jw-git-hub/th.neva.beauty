@@ -15,7 +15,9 @@ TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 EXEMPT_TEMPLATES = {"og-card.html.j2"}
 CYRILLIC = re.compile("[А-Яа-яЁё]")
 JINJA_COMMENT = re.compile(r"\{#.*?#\}", re.S)
-SCRIPT_BLOCK = re.compile(r"<script\b.*?</script>", re.S)
+# Вывод только одноязычной сборки — прежние байты опубликованного русского сайта до запуска
+# (шлюз A); уходит вместе с этими блоками после запуска.
+SINGLE_LANGUAGE_BLOCK = re.compile(r"\{%-?\s*if not multilingual\s*-?%\}.*?\{%-?\s*endif\s*-?%\}", re.S)
 T_CALL = re.compile(r"""\bt\(\s*['"]([\w.]+)['"]""")
 
 
@@ -24,9 +26,9 @@ def template_files():
 
 
 def visible_source(path):
-    """Шаблон без комментариев Jinja и встроенных скриптов: то, что остаётся словами страницы."""
+    """Шаблон без комментариев Jinja и вывода только одноязычной сборки: то, что видит английская страница."""
     source = JINJA_COMMENT.sub("", path.read_text(encoding="utf-8"))
-    return SCRIPT_BLOCK.sub("", source)
+    return SINGLE_LANGUAGE_BLOCK.sub("", source)
 
 
 def cyrillic_lines(path):
@@ -37,6 +39,21 @@ def test_templates_have_no_cyrillic():
     offenders = {path.relative_to(TEMPLATES_DIR).as_posix(): lines
                  for path in template_files() if (lines := cyrillic_lines(path))}
     assert offenders == {}
+
+
+def cyrillic_lines_of(tmp_path, source):
+    template = tmp_path / "probe.html.j2"
+    template.write_text(source, encoding="utf-8")
+    return cyrillic_lines(template)
+
+
+def test_cyrillic_in_a_script_body_is_found(tmp_path):
+    assert cyrillic_lines_of(tmp_path, "<script>// проверка</script>") == ["<script>// проверка</script>"]
+
+
+def test_cyrillic_inside_a_single_language_block_is_not_found(tmp_path):
+    source = "<script>{% if not multilingual %}// проверка{% endif %}</script>"
+    assert cyrillic_lines_of(tmp_path, source) == []
 
 
 def missing_keys(path, ui):

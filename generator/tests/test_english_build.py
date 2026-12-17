@@ -73,6 +73,17 @@ def soup_of(site, locale, page_id):
     return BeautifulSoup(read_page(site, locale, page_id), "html.parser")
 
 
+def image_retry_script(html):
+    start = html.index("var DELAYS")
+    return html[start:html.index("</script>", start)]
+
+
+def test_image_retry_script_has_no_line_comments_on_pages_of_both_languages(site):
+    for locale in site.locales:
+        for page_id in page_ids(site.data):
+            assert "//" not in image_retry_script(read_page(site, locale, page_id)), (locale.code, page_id)
+
+
 def test_pages_carry_the_language_codes(site):
     html = soup_of(site, site.english, HOME)
     assert html.html["lang"] == "en"
