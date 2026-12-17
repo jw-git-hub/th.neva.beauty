@@ -409,7 +409,7 @@ def check_pages(setup):
 def llms_errors(site_dir, site, locales):
     """llms.txt: блок каждого неосновного языка есть и без кириллицы. Файл не страница,
     а блоки его языков — свои тексты, поэтому читается блок, а не весь файл."""
-    if len(locales) < 2:
+    if not language_switch.is_multilingual(len(locales)):
         return []
     path = site_dir / LLMS_FILE
     if not path.is_file():

@@ -186,6 +186,11 @@ def two_languages(monkeypatch):
     monkeypatch.setattr(check_prices, "LOCALES", [check_prices.LOCALE, load_locale("en")])
 
 
+@pytest.fixture
+def one_language(monkeypatch):
+    monkeypatch.setattr(check_prices, "LOCALES", [check_prices.LOCALE])
+
+
 LLMS_ALLOWED = {700, 20000, 2500, 400}
 
 
@@ -218,7 +223,7 @@ def test_bilingual_llms_without_the_english_block_is_reported(two_languages):
     assert problems == ["llms.txt: нет блока языка en"]
 
 
-def test_llms_of_one_language_needs_only_its_block():
+def test_llms_of_one_language_needs_only_its_block(one_language):
     assert llms_problems(llms_with_blocks("цена 700 ฿")) == []
 
 
