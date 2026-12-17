@@ -15,7 +15,7 @@
 
 Пустой вывод — сообщать нечего.
 """
-import json, sys, urllib.error, urllib.parse, urllib.request
+import http.client, json, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 import yaml
 from build import OUT, ROOT
@@ -24,6 +24,13 @@ from sitewide import indexnow_key_file
 
 SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 FETCH_TIMEOUT_S = 15
+FETCH_ATTEMPTS = 3
+RETRY_PAUSE_S = 5
+MISSING_PAGE_STATUSES = (404, 410)
+# Обрыв соединения urllib в URLError не оборачивает: RemoteDisconnected и
+# IncompleteRead — HTTPException, ConnectionResetError и таймаут — OSError.
+FETCH_FAILURES = (OSError, http.client.HTTPException, UnicodeDecodeError)
+WARNING_PREFIX = "::warning::"
 USER_AGENT = "th.neva.beauty deploy (IndexNow)"
 
 
@@ -40,25 +47,60 @@ def read_built(url):
     return built_page_path(url).read_text(encoding="utf-8")
 
 
-def read_live(url):
-    """Страница с сайта как есть; None, если её нет (новая) или сайт не ответил."""
+class PageMissing(Exception):
+    """Сайт ответил, что такой страницы нет: она новая."""
+
+
+class SiteUnreachable(Exception):
+    """Сайт не дал страницу: ошибка сервера, обрыв, таймаут. Новая она или нет — неизвестно."""
+
+
+def fetch_live_once(url, open_url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_S) as response:
+        with open_url(request, timeout=FETCH_TIMEOUT_S) as response:
             return response.read().decode("utf-8")
-    except (urllib.error.URLError, TimeoutError) as error:
-        print(f"{url}: {error}", file=sys.stderr)
-        return None
+    except urllib.error.HTTPError as error:
+        if error.code in MISSING_PAGE_STATUSES:
+            raise PageMissing(url) from error
+        raise SiteUnreachable(f"HTTP {error.code}") from error
+    except FETCH_FAILURES as error:
+        raise SiteUnreachable(f"{type(error).__name__}: {error}") from error
+
+
+def read_live(url, open_url=urllib.request.urlopen, pause=time.sleep):
+    """Страница с сайта как есть. PageMissing — страницы нет, SiteUnreachable —
+    сайт не ответил и после повторов: сбой на минуту не должен выдать
+    неизменённую страницу за новую."""
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        try:
+            return fetch_live_once(url, open_url)
+        except SiteUnreachable:
+            if attempt == FETCH_ATTEMPTS:
+                raise
+            pause(RETRY_PAUSE_S)
 
 
 def is_changed(built_html, live_html):
     """Отпечаток тот же, что у журнала дат: без ?v= ассетов. Правка одного CSS
     текст страниц не меняет, и сообщать о ней поисковику незачем."""
-    return live_html is None or page_digest(built_html) != page_digest(live_html)
+    return page_digest(built_html) != page_digest(live_html)
+
+
+def is_page_to_send(url, built_html, read_live):
+    """Лишний адрес дешевле пропущенного: нет страницы или нет ответа — отправить.
+    Предупреждение — в stderr: stdout скрипта целиком уходит в тело запроса."""
+    try:
+        return is_changed(built_html, read_live(url))
+    except PageMissing:
+        return True
+    except SiteUnreachable as error:
+        print(f"{WARNING_PREFIX}{url}: {error}", file=sys.stderr)
+        return True
 
 
 def changed_urls(urls, read_built, read_live):
-    return [url for url in urls if is_changed(read_built(url), read_live(url))]
+    return [url for url in urls if is_page_to_send(url, read_built(url), read_live)]
 
 
 def payload(urls, base_url, key):
