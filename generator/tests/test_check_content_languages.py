@@ -316,11 +316,13 @@ def test_same_title_on_two_pages_of_a_language_is_a_duplicate():
 
 
 def test_same_h2_on_two_pages_of_a_language_is_reported():
-    headings = groups(en={"Frequently asked": ["en/a/index.html", "en/b/index.html"]})
+    headings = {"h2": [("en/a/index.html", "en", ["Frequently asked"]),
+                       ("en/b/index.html", "en", ["Frequently asked"])], "h3": []}
     check_content.check_language_duplicates(check_content.language_groups(),
                                             check_content.language_groups(), headings)
-    assert len(check_content.problems) == 1
-    assert "h2" in check_content.problems[0]
+    assert check_content.problems == [
+        "один и тот же h2 на 2 страницах [en] (en/a/index.html, en/b/index.html): "
+        "«Frequently asked»"]
 
 
 def test_title_beginnings_are_compared_inside_a_language():

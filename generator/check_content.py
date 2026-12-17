@@ -5,7 +5,7 @@
 Падает (exit 1) при любом нарушении.
 
 Языки. Страницы языков проверяются каждая по своему языку (<html lang>): правила типографа
-и написание сущностей берутся по нему, а дубли title, description и h2 ищутся внутри языка —
+и написание сущностей берутся по нему, а дубли title, description, h2 и h3 ищутся внутри языка —
 перевод не может «продублировать» русскую страницу. Каталог проверки задаёт --site,
 языки в нём — site_languages.py.
 Запуск: .venv/bin/python generator/check_content.py [--site DIR | --preview]
@@ -226,24 +226,51 @@ def check_headings(path, soup):
         report(rel(path), f"заголовков h1 в main: {len(h1s)}, нужен ровно один")
 
 
-def collect_h2(path, soup, headings):
-    """Копит h2 языка страницы — дубли ловит check_shared_headings()."""
-    for h2 in soup.select("main h2"):
-        headings[h2.get_text(strip=True)].append(rel(path))
+def squeeze(text):
+    """Текст с одиночными обычными пробелами: неразрывные и переносы не отличают заголовки."""
+    return " ".join(text.split())
 
 
-def check_shared_headings(headings):
-    """Один и тот же h2 на нескольких страницах — заголовок ни о чём.
+def content_h3(soup):
+    """h3 внутри <main>, кроме заголовков карточек-ссылок. h3 внутри <a href> — название
+    страницы, куда ведёт карточка («Что выбирают вместе…» на услугах, разделы на главной):
+    оно стоит на каждой странице со ссылкой и, как подвал для h2, это навигация.
+    Остальные h3 — заголовки содержания: карточки преимуществ услуг и главной."""
+    return [squeeze(h3.get_text()) for h3 in soup.select("main h3")
+            if not h3.find_parent("a", href=True)]
 
-    «Запишитесь на консультацию» стояло на 23 страницах из 23, «Почему это
-    работает» — на 17: такой заголовок не говорит ни клиенту, ни роботу, что
-    именно под ним, и место в структуре страницы тратится впустую."""
-    for text, where in headings.items():
-        if len(where) > 1:
-            problems.append(
-                f"один и тот же h2 на {len(where)} страницах ({', '.join(where[:3])}…): {text!r}"
-                if len(where) > 3 else
-                f"один и тот же h2 на страницах {', '.join(where)}: {text!r}")
+
+def collect_headings(path, soup, headings):
+    """Копит h2 и h3 содержания страницы как (страница, язык, [тексты]) —
+    повторы ловит repeated_headings()."""
+    lang = page_language(soup)
+    page = rel(path)
+    headings["h2"].append((page, lang, [squeeze(h2.get_text()) for h2 in soup.select("main h2")]))
+    headings["h3"].append((page, lang, content_h3(soup)))
+
+
+def repeat_error(tag, lang, text, where):
+    """Строка находки о повторе: каждая страница названа один раз, показаны первые три."""
+    distinct = list(dict.fromkeys(where))
+    if len(distinct) == 1:
+        return f"{distinct[0]}: {tag} «{text}» повторяется на одной странице [{lang}]"
+    shown = ", ".join(distinct[:3]) + ("…" if len(distinct) > 3 else "")
+    return f"один и тот же {tag} на {len(distinct)} страницах [{lang}] ({shown}): «{text}»"
+
+
+def repeated_headings(tag, found):
+    """Повторы заголовка tag («h2», «h3») в одном языке: на разных страницах или на одной.
+
+    «Запишитесь на консультацию» стояло на 23 страницах из 23, «Почему это работает» —
+    на 17: такой заголовок не говорит ни клиенту, ни роботу, что именно под ним, и место
+    в структуре страницы тратится впустую. found — [(страница, язык, [тексты])]; язык —
+    <html lang> страницы: перевод того же заголовка на другом языке повтором не считается."""
+    seen = defaultdict(list)
+    for page, lang, texts in found:
+        for text in texts:
+            seen[(lang, text)].append(page)
+    return [repeat_error(tag, lang, text, where)
+            for (lang, text), where in sorted(seen.items()) if len(where) > 1]
 
 
 def check_brand_in_title(path, soup, lang):
@@ -707,12 +734,14 @@ def language_groups():
 
 
 def check_language_duplicates(titles, descriptions, headings):
-    """Дубли title, description, h2 и начал title — по каждому языку отдельно."""
-    for lang in sorted(set(titles) | set(descriptions) | set(headings)):
+    """Дубли title, description, h2, h3 и начал title — по каждому языку отдельно.
+    headings — {"h2": found, "h3": found}, found — [(страница, язык, [тексты])]."""
+    for lang in sorted(set(titles) | set(descriptions)):
         check_duplicates("title", titles[lang])
         check_title_prefixes(titles[lang])
         check_duplicates("meta description", descriptions[lang])
-        check_shared_headings(headings[lang])
+    for tag, found in headings.items():
+        problems.extend(repeated_headings(tag, found))
 
 
 def check_language_rules(path, text, soup, lang, placeholders):
@@ -757,10 +786,11 @@ def check_expected_language(path, lang, locales):
 
 
 def check_pages(files, locales):
-    """Все страницы: проверки каждой и накопленные по языкам title, description, h2.
+    """Все страницы: проверки каждой и накопленные по языкам title, description, h2 и h3.
     Страница на языке вне ожидаемых locales — находка."""
     placeholders = lastmod_placeholders(locales)
-    titles, descriptions, headings = language_groups(), language_groups(), language_groups()
+    titles, descriptions = language_groups(), language_groups()
+    headings = {"h2": [], "h3": []}
     for path in files:
         text = path.read_text(encoding="utf-8")
         soup = BeautifulSoup(text, "html.parser")
@@ -768,7 +798,7 @@ def check_pages(files, locales):
         check_expected_language(path, lang, locales)
         check_language_rules(path, text, soup, lang, placeholders)
         check_structure(path, text, soup, SITE_CONFIG["brand_full"], lang)
-        collect_h2(path, soup, headings[lang])
+        collect_headings(path, soup, headings)
         check_meta(path, soup, titles[lang], descriptions[lang])
     check_language_duplicates(titles, descriptions, headings)
 
