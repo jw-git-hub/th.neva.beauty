@@ -120,6 +120,10 @@
   в `generator/data/locales/en/` (переводит Opus) и `python generator/lock_translation.py en`,
   одним коммитом; иначе pytest и шаг «Check English draft» в CI падают и русский сайт
   не выкладывается (149).
+- Переключатель языка, его CSS (`generator/sources/css/multilingual.css`) и шрифты со «·»
+  (`generator/sources/fonts/multilingual/`, их пишет make_fonts.py) попадают в сборку, только когда языков
+  два и больше: до запуска английского опубликованный сайт без них. Вид переключателя правится только
+  в multilingual.css (149).
 - Старый Tilda-сайт (`OLD - doctor.cosmetolog.pro/`) — источник ошибок: «вакуум» в эндосфере
   (`page78032606.html`, это описание LPG), цена Davines. vn.neva.beauty верен по методикам,
   но не по ценам и деталям (111, 91).
