@@ -10,7 +10,8 @@
 пока этап 8 не уберёт его, поэтому набор ждётся на всех страницах; кириллица ищется
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов ожидаемых языков, а не только страница под префиксом
-языка; урезана проверка base_path — её на сайте ещё нет.
+языка; урезана проверка base_path — её на сайте ещё нет; чужим для кириллицы считается
+только другой язык сборки (lang переключателя), а не любой lang: пустой и мусорный не вырезаются.
 
 Английская версия ломается тихо: страница открывается и выглядит правильно, а поисковик
 видит лишний hreflang, ссылка ведёт на несуществующий файл или в русский раздел, а в
@@ -252,21 +253,29 @@ def primary_language(lang):
     return (lang or "").split("-")[0].lower()
 
 
-def without_foreign_language(soup):
-    """Копия страницы без элементов с чужим языком (переключатель языка); en-GB на английской
-    странице остаётся — сравнивается только основной подтег. Исходный soup не меняется."""
-    page_language = primary_language(soup.html.get("lang") if soup.html else None)
+def foreign_languages(locale, locales):
+    """Основные подтеги других языков сборки: чужой язык для страницы языка locale.
+    Пустой, мусорный или неизвестный lang в их число не входит."""
+    own = primary_language(locale.html_lang)
+    return {primary_language(other.html_lang) for other in locales} - {own}
+
+
+def without_foreign_language(soup, foreign):
+    """Копия страницы без элементов, чей lang — другой язык сборки (переключатель языка);
+    en-GB и EN на английской странице остаются — сравнивается только основной подтег.
+    Исходный soup не меняется."""
     copied = copy.copy(soup)
     for element in copied.find_all(lang=True):
-        if not element.decomposed and primary_language(element.get("lang")) != page_language:
+        if not element.decomposed and primary_language(element.get("lang")) in foreign:
             element.decompose()
     return copied
 
 
-def cyrillic_errors(soup, page_name):
+def cyrillic_errors(soup, page_name, foreign):
     """Кириллица неосновного языка: текст, атрибуты, JSON-LD и сообщения ссылок.
-    Элементы с чужим lang, тела <script> (кроме JSON-LD) и <style> не читаются."""
-    page_text = CODE_RE.sub("", str(without_foreign_language(soup)))
+    Элементы с lang другого языка сборки (foreign), тела <script> (кроме JSON-LD) и <style>
+    не читаются."""
+    page_text = CODE_RE.sub("", str(without_foreign_language(soup, foreign)))
     return fragment_errors(page_text, page_name) \
         + fragment_errors("\n".join(message_texts(soup)), f"{page_name} ?text=")
 
@@ -308,7 +317,7 @@ def page_errors(soup, name, page_id, locale, setup):
     errors = hreflang_errors(soup, page_id, locale, setup.routes)
     if locale.code != setup.routes.locales[0].code:
         errors += link_errors(soup, name, locale, setup.site_dir, setup.base_url, setup.base_path)
-        errors += cyrillic_errors(soup, name)
+        errors += cyrillic_errors(soup, name, foreign_languages(locale, setup.routes.locales))
     return errors
 
 

@@ -193,6 +193,18 @@ def test_russian_inside_another_language_with_a_region_is_not_reported(built):
     assert cyrillic_problems(built, '<p lang="RU-ru">Привет</p>') == []
 
 
+@pytest.mark.parametrize("lang", ["", "None", "EN-gb", "xx"])
+def test_russian_inside_an_element_with_an_empty_or_unknown_lang_is_reported(built, lang):
+    problems = cyrillic_problems(built, f'<p lang="{lang}">Привет</p>')
+    assert any("Привет" in problem for problem in problems), problems
+
+
+def test_russian_switch_with_an_empty_lang_is_reported(built):
+    markup = '<a href="/massazh/" hreflang="" lang="" aria-label="RU — русская версия">RU</a>'
+    problems = cyrillic_problems(built, markup)
+    assert any("русская версия" in problem for problem in problems), problems
+
+
 def test_russian_aria_label_without_lang_is_reported(built):
     markup = '<a href="/en/" hreflang="ru" aria-label="русская версия">RU</a>'
     problems = cyrillic_problems(built, markup)
