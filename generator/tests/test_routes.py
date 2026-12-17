@@ -189,3 +189,25 @@ def test_localize_links_keeps_anchor_and_query(tail):
     html = f'<a href="/lazernaya-epilyaciya/{tail}">x</a>'
     assert make_routes([RU, english]).localize_links(english, html) == \
         f'<a href="/en/laser-hair-removal/{tail}">x</a>'
+
+
+def test_not_found_redirects_of_main_locale_list_other_locales():
+    english = make_locale("en", "/en")
+    assert make_routes([RU, english]).not_found_redirects(RU) == \
+        [{"prefix": "/en/", "page": "/en/404.html"}]
+
+
+def test_not_found_redirects_of_other_locale_are_empty():
+    english = make_locale("en", "/en")
+    assert make_routes([RU, english]).not_found_redirects(english) == []
+
+
+def test_not_found_redirects_of_single_locale_are_empty():
+    assert make_routes().not_found_redirects(RU) == []
+
+
+def test_not_found_redirects_carry_base_path():
+    english = make_locale("en", "/en")
+    routes = make_routes([RU, english], base_path="/th.neva.beauty")
+    assert routes.not_found_redirects(RU) == \
+        [{"prefix": "/th.neva.beauty/en/", "page": "/th.neva.beauty/en/404.html"}]

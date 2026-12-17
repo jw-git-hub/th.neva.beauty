@@ -27,7 +27,7 @@ from locales import LOCALES_DIR, load_locale, localized_site
 from price_display import item_display_name, item_price_label, price_from, shown_price
 from price_tokens import price_index
 from rich_text import prepare_texts
-from routes import Routes
+from routes import NOT_FOUND, Routes
 from shop import attach_google_categories, product_name
 from sitewide import (THEME_COLOR, asset_url, build_css_bundle, build_manifest,
                       copy_multilingual_fonts, copy_static, css_layers, indexnow_key_file, write)
@@ -122,7 +122,8 @@ def bind_routes(environment, routes, locale):
     og_locale остальных языков сборки в порядке таблицы маршрутов (у одноязычной сборки
     пусто); alternates и x_default одинаковы во всех окружениях. multilingual — в сборке
     больше одного языка; всё, что второй язык меняет в русском выводе, включается им,
-    а не настройками site.yml: черновик и сборка запуска одинаковы."""
+    а не настройками site.yml: черновик и сборка запуска одинаковы. not_found_redirects(page) —
+    куда корневая 404 отправляет чужие языки (для остальных страниц пусто)."""
     environment.globals["href"] = lambda page_id: routes.href(locale, page_id)
     environment.globals["url"] = lambda page_id: routes.url(locale, page_id)
     environment.globals["alternates"] = routes.alternates
@@ -130,6 +131,8 @@ def bind_routes(environment, routes, locale):
     environment.globals["multilingual"] = language_switch.is_multilingual(len(routes.locales))
     environment.globals["alternate_og_locales"] = [
         other.og_locale for other in routes.locales if other.code != locale.code]
+    environment.globals["not_found_redirects"] = lambda page: (
+        routes.not_found_redirects(locale) if page["id"] == NOT_FOUND else [])
 
 
 def bind_language_switch(environment, routes, locale):

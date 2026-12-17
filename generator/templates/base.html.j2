@@ -8,6 +8,10 @@
      сканер предзагрузки о стилях не знает: на мобильном канале HTML приезжает
      несколькими порциями, и запрос CSS уходил на круг-другой позже. #}
   <link rel="stylesheet" href="{{ asset('/assets/css/bundle.min.css') }}">
+  {%- set not_found_targets = not_found_redirects(page) %}
+  {%- if not_found_targets %}
+  {% include 'partials/not_found_redirect.html.j2' %}
+  {%- endif %}
   {% block extra_css %}{% endblock %}
   {# imagesrcset повторяет набор ширин самой картинки: без него предзагрузка
      тянет самый большой файл, а вёрстка потом просит другой — два запроса вместо одного. #}
