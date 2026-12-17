@@ -6,9 +6,12 @@
 Куда пишет. В набор входит «·» — разделитель строки языков в подвале, а в
 опубликованных шрифтах его нет, и они до запуска английского не меняются. Поэтому
 файлы идут в `sources/fonts/multilingual/`, а сборка на двух языках кладёт их
-поверх опубликованных (sitewide.copy_multilingual_fonts). После запуска проверьте
-`git status -- th.neva.beauty`: опубликованные шрифты не должны измениться; если
-изменились — верните `git checkout -- th.neva.beauty/assets/fonts`.
+поверх опубликованных (sitewide.copy_multilingual_fonts). До запуска английского
+после прогона пусты `git diff --exit-code generator/sources/css/fonts.css` (первый
+слой бандла) и `git status --porcelain -- th.neva.beauty`. После запуска английского
+верните `OUT_DIR` в `th.neva.beauty/assets/fonts`, чтобы `clean_output` снова чистил
+деплой, и уберите `sources/fonts/multilingual` вместе с `copy_multilingual_fonts`:
+иначе файл снятого начертания останется в сайте навсегда.
 
 Зачем: с Google Fonts шрифт приезжает разрезанным по алфавитам, и каждое
 начертание тянет два файла — латиницу и кириллицу. Латинский кусок весит больше
