@@ -7,11 +7,14 @@
 опубликованную статику в каталог черновика или теста; asset_url принимает
 (base_path, path, out_dir) — в таком порядке; у build_manifest нет параметра
 theme_color: цвет манифеста — константа THEME_COLOR; copy_multilingual_fonts кладёт
-в сборку на двух языках шрифты со знаком «·» поверх опубликованных.
+в сборку на двух языках шрифты со знаком «·» поверх опубликованных; css_layers добавляет
+в бандл на двух языках последним слой multilingual.css, а build_css_bundle принимает
+список слоёв.
 """
 import hashlib
 import json
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
 
 import rcssmin
@@ -37,6 +40,10 @@ THEME_COLOR = "#FBF4F0"
 CSS_BUNDLE_ORDER = ["fonts", "tokens", "base", "components",
                     "aurora", "reveal", "home", "service", "products", "legal",
                     "narrow"]
+# Слой сайта на двух языках: переключатель языка и шапка под его пилюлю. Идёт в бандл
+# последним и только в сборке на двух языках — до запуска английского опубликованный
+# бандл и `?v=` страниц прежние.
+MULTILINGUAL_LAYER = "multilingual"
 MANIFEST_ICON_SIZES = (192, 512)
 # Что сборка пишет сама и потому не копирует из опубликованного сайта: страницы,
 # sitemap, выжимка для ИИ и манифест.
@@ -75,7 +82,12 @@ def copy_multilingual_fonts(out_dir):
         shutil.copy2(font, target / font.name)
 
 
-def build_css_bundle(out_dir):
+def css_layers(multilingual):
+    """Слои бандла: общие, а на двух языках и больше — ещё и слой переключателя, последним."""
+    return [*CSS_BUNDLE_ORDER, MULTILINGUAL_LAYER] if multilingual else list(CSS_BUNDLE_ORDER)
+
+
+def build_css_bundle(out_dir, layers: Sequence[str] = CSS_BUNDLE_ORDER):
     """Склеивает CSS-слои в порядке каскада и минифицирует в единый bundle.min.css.
     Один render-blocking запрос вместо шести; относительные url() внутри (../fonts,
     ../img) работают и на превью по подпути, и на боевом домене.
@@ -83,7 +95,7 @@ def build_css_bundle(out_dir):
     Слои-исходники лежат в `sources/css/` и в публикуемую папку не копируются:
     страницы ссылаются только на бандл, отдельные файлы никто не запрашивает."""
     parts = [f.read_text(encoding="utf-8")
-             for name in CSS_BUNDLE_ORDER
+             for name in layers
              if (f := CSS_SOURCES / f"{name}.css").exists()]
     bundle = rcssmin.cssmin("\n".join(parts))
     out = out_dir / "assets" / "css" / "bundle.min.css"

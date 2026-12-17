@@ -30,7 +30,7 @@ from rich_text import prepare_texts
 from routes import Routes
 from shop import attach_google_categories, product_name
 from sitewide import (THEME_COLOR, asset_url, build_css_bundle, build_manifest,
-                      copy_multilingual_fonts, copy_static, indexnow_key_file, write)
+                      copy_multilingual_fonts, copy_static, css_layers, indexnow_key_file, write)
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "th.neva.beauty"
@@ -265,7 +265,7 @@ def prepare_assets(cfg, multilingual):
     copy_static(cfg.static_dir, cfg.out_dir)
     if multilingual:
         copy_multilingual_fonts(cfg.out_dir)
-    build_css_bundle(cfg.out_dir)
+    build_css_bundle(cfg.out_dir, css_layers(multilingual))
 
 
 def build_site(cfg):

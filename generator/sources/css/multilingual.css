@@ -1,0 +1,77 @@
+/* ===== СЛОЙ САЙТА НА ДВУХ ЯЗЫКАХ ===== */
+/* Слой сайта на двух языках и больше: переключатель языка, шапка под его пилюлю,
+   узкие экраны английского текста. Сборка кладёт его в бандл последним и только при двух
+   языках (sitewide.css_layers): до запуска английского опубликованный бандл и `?v=`
+   страниц прежние (спека §3). Вид переключателя — vn.neva.beauty, components.css, раздел
+   «ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА»; утверждён 16.10.2026, правку вида переносить в оба сайта. */
+
+/* ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ===== */
+/* Пилюля — ссылка на ту же страницу на другом языке (спека vn §8 / th §11). Она одна и та же
+   в шапке и в мобильном меню. Шапка показывает её с 1200 px, где есть место, а на экранах
+   с бургером (до 1200 px) пилюля стоит в меню в строке пункта «Главная», и в шапке остаются
+   только логотип и бургер. С 1200 px меню центрируется своими auto-отступами между
+   логотипом и группой «пилюля + кнопка» (сдвиг влево на половину ширины пилюли
+   с зазором, ~33 px), а пилюля встаёт рядом с кнопкой.
+   Видимая пилюля 40×30 px, зона нажатия 44×44 — псевдоэлементом, без сдвига потока.
+   inset считается от внутреннего края рамки (1 px), поэтому он на 1 px больше нужного
+   с каждой стороны: -7px -2px давали 42×42. */
+.lang-pill{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-width:2.5rem;height:1.875rem;padding:0 .7rem;
+  border:1px solid var(--line);border-radius:var(--radius-pill);
+  font-family:var(--font-body);font-size:.75rem;font-weight:600;letter-spacing:.08em;line-height:1;
+  color:var(--ink);transition:border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.lang-pill:hover{border-color:var(--rose-soft);color:var(--rose)}
+.lang-pill::after{content:"";position:absolute;inset:-8px -3px}
+/* display:none, а не удаление из разметки: скрытая пилюля не получает фокус и не читается
+   скринридером, а на 1200 px и шире та же разметка снова показана. Граница 1199.98 —
+   та же, что у бургера: пилюля в шапке и бургер никогда не стоят вместе. */
+@media(max-width:1199.98px){.site-header .lang-pill{display:none}}
+
+/* Строка «Русский · English» в мобильном меню и подвале. Текущий язык — текст, не ссылка. */
+.lang-line{display:flex;align-items:center;flex-wrap:wrap;margin:0;font-size:var(--fs-200);color:var(--muted)}
+.lang-line a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.25rem;
+  color:var(--muted);transition:color var(--t-fast) var(--ease)}
+.lang-line a:hover{color:var(--rose)}
+.lang-line__current{padding-inline:.25rem;color:var(--ink);font-weight:600}
+.lang-line__sep{color:var(--taupe)}
+/* В подвале строка стоит в одной линии с подписями: зону нажатия 44 px компенсируют
+   отрицательные поля, иначе строка опускается ниже соседей и сдвигается вправо. */
+.site-footer__langs{margin:-.75rem -.25rem}
+
+/* Строка «Главная» + пилюля языка: ссылка тянется на всю ширину слева, пилюля справа
+   по центру строки. Gap 8 px (--sp-2) нужен, чтобы зона нажатия пилюли (она шире видимой
+   пилюли на 3 px с каждой стороны) не заходила на ссылку; вместе с правым полем ссылки
+   (.85rem) между текстом и пилюлей остаётся больше 12 px. min-width:0 даёт ссылке
+   ужиматься на 250 px, вместо того чтобы выталкивать пилюлю за край меню. */
+.drawer__home-row{display:flex;align-items:center;gap:var(--sp-2)}
+.drawer__home-row .drawer__link{flex:1 1 auto;min-width:0}
+/* Пилюля в меню крупнее, чем в шапке (36 вместо 30 px по высоте, шрифт 13 вместо 12 px):
+   вровень с пунктами меню 40×30 выглядела мелкой. Высота зоны нажатия: 34 (внутри рамки)
+   + 2×5 = 44 px; строка высотой 48 px её вмещает. */
+.drawer__home-row .lang-pill{min-width:3rem;height:2.25rem;font-size:var(--fs-200)}
+.drawer__home-row .lang-pill::after{inset:-5px -3px}
+
+/* ===== ШАПКА С ПИЛЮЛЕЙ ЯЗЫКА (th) ===== */
+/* Полное меню, пилюля и кнопка записи — с 1200 px, как на vn.neva.beauty (там с 07.12.2026).
+   Без пилюли шапка th включает меню с 1160 px (components.css, задача 114), но с пилюлей
+   русской шапке нужно 1197 px при контейнере 1152 (замер этапа 6, 17.12.2026): на 1160–1199.98 px
+   шапка остаётся такой же, как уже 1160, — замок и бургер, меню и пилюля в ящике.
+   Пять правил ниже повторяют components.css до 1160 px: до запуска английского правила шапки
+   живут только в этом слое. После запуска их слить с components.css (дорожная карта, этап 11). */
+@media(min-width:1160px) and (max-width:1199.98px){
+  .site-header__inner{gap:var(--sp-2)}
+  .nav,.site-header__cta{display:none}
+  .burger{display:inline-flex}
+  .drawer{display:flex}
+  .overlay{display:block}
+}
+/* С 1200 px контейнер не растёт (1152 px), и русская шапка с пилюлей не входит в него на прежних
+   отступах. Сжимаются отступы меню (спека vn, раздел 8) и зазоры шапки: пункты меню в 16 px друг
+   от друга вместо 24, зазоры шапки 20 px вместо 24. Меню центрируется своими auto-отступами между
+   замком и группой «пилюля + кнопка». Запас на 1200 px — 17,7 px в русском и 41,8 px в английском
+   (Chrome, замер этапа 6). */
+@media(min-width:1200px){
+  .site-header__inner{gap:var(--sp-5)}
+  .nav{margin-inline:auto;gap:var(--sp-1)}
+  .nav__link{--nav-pad:.375rem}
+}
