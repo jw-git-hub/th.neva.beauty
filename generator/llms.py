@@ -1,4 +1,7 @@
 """llms.txt — выжимка сайта для ИИ-ассистентов (llmstxt.org): блок одного языка.
+Файл сайта — блоки языков подряд, каждый начинается со строки-заголовка (heading);
+language_blocks разбирает файл обратно на блоки, чтобы проверки читали каждый язык
+по его правилам.
 
 Образец — сборка llms.txt в vn.neva.beauty (там она живёт в sitewide.py).
 Отличия th: файл одного языка, а не склейка блоков; в нём есть витрина с позициями
@@ -130,10 +133,29 @@ def _contact_lines(site, locale):
             ""]
 
 
+def heading(site, locale):
+    """Строка-заголовок блока языка: по ней блок находят в файле."""
+    return locale.t("llms.heading", brand=site["brand_full"])
+
+
+def language_blocks(text, site, locales):
+    """Блоки языков файла: {код языка: текст блока}. Блок идёт от строки-заголовка своего
+    языка (строка равна заголовку целиком: русский — начало английского) до следующего
+    найденного заголовка или конца файла; язык без заголовка в словарь не попадает."""
+    headings = {heading(site, locale): locale.code for locale in locales}
+    starts, offset = [], 0
+    for line in text.splitlines(keepends=True):
+        if line.rstrip("\r\n") in headings:
+            starts.append((offset, headings[line.rstrip("\r\n")]))
+        offset += len(line)
+    ends = [start for start, _ in starts[1:]] + [len(text)]
+    return {code: text[start:end] for (start, code), end in zip(starts, ends)}
+
+
 def build_llms(site, content, prices, products, locale, routes):
     """Блок llms.txt одного языка. products — None, если витрины нет."""
     t = locale.t
-    lines = [t("llms.heading", brand=site["brand_full"]), "",
+    lines = [heading(site, locale), "",
              t("llms.summary", description=content["llms_description"]), ""]
     lines += _facts_lines(site, locale) + [""]
     lines += _absent_lines(site, locale) + [""]

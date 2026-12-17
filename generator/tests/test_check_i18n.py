@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
 import check_i18n
+import llms
 import site_languages
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
 from routes import HOME, NOT_FOUND, SHOP
@@ -345,6 +346,41 @@ def test_russian_in_the_english_manifest_is_reported(built, tmp_path):
     errors = check_i18n.language_file_errors(tmp_path, built.locales)
     assert len(errors) == 1
     assert "en/site.webmanifest" in errors[0] and "кириллица" in errors[0]
+
+
+def llms_errors_of(built, directory):
+    return check_i18n.llms_errors(directory, built.data.site, built.locales)
+
+
+def test_clean_llms_of_two_languages_has_no_errors(built):
+    assert llms_errors_of(built, built.out) == []
+
+
+def test_russian_in_the_english_block_of_llms_is_reported(built, tmp_path):
+    directory = copy_site(built, tmp_path)
+    edit_file(directory / "llms.txt", lambda text: f"{text}\nЦена\n")
+    errors = llms_errors_of(built, directory)
+    assert len(errors) == 1
+    assert errors[0].startswith("llms.txt [en]: кириллица") and "Цена" in errors[0]
+
+
+def test_russian_in_the_russian_block_of_llms_is_not_reported(built, tmp_path):
+    directory = copy_site(built, tmp_path)
+    heading = llms.heading(built.data.site, built.english)
+    edit_file(directory / "llms.txt", lambda text: text.replace(heading, f"Цена\n{heading}", 1))
+    assert llms_errors_of(built, directory) == []
+
+
+def test_missing_llms_file_of_two_languages_is_reported(built, tmp_path):
+    assert check_i18n.llms_errors(tmp_path, built.data.site, built.locales) == ["нет файла llms.txt"]
+
+
+def test_llms_without_the_english_block_is_reported(built, tmp_path):
+    directory = copy_site(built, tmp_path)
+    heading = llms.heading(built.data.site, built.english)
+    edit_file(directory / "llms.txt", lambda text: text[:text.index(heading)])
+    assert llms_errors_of(built, directory) == ["llms.txt: нет блока языка en"]
+    assert any("нет блока языка en" in error for error in errors_of(built, directory))
 
 
 def test_sitemap_without_an_english_page_is_reported(built, tmp_path):

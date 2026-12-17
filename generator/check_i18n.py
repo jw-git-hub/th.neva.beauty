@@ -12,7 +12,9 @@
 и в JSON-LD, и в тексте ссылок на мессенджеры; лишней считается любая страница каталога,
 которой нет в таблице маршрутов ожидаемых языков, а не только страница под префиксом
 языка; урезана проверка base_path — её на сайте ещё нет; чужим для кириллицы считается
-только другой язык сборки (lang переключателя), а не любой lang: пустой и мусорный не вырезаются.
+только другой язык сборки (lang переключателя), а не любой lang: пустой и мусорный не вырезаются;
+llms.txt разбирается на блоки языков (llms.language_blocks): блок неосновного языка обязан быть
+и без кириллицы, как страница.
 
 Английская версия ломается тихо: страница открывается и выглядит правильно, а поисковик
 видит лишний hreflang, ссылка ведёт на несуществующий файл или в русский раздел, а в
@@ -26,6 +28,7 @@
   - в неосновных языках нет кириллицы вне элементов с чужим lang (переключатель):
     ни в тексте, ни в атрибутах, ни в скриптах, стилях и JSON-LD, ни в раскодированном ?text=
     ссылок WhatsApp, ни в служебных файлах под префиксом языка (манифест, json, txt, xml, js, css, svg);
+  - llms.txt: блок каждого неосновного языка обязан быть и без кириллицы (llms_errors);
   - sitemap содержит canonical каждой собранной страницы без noindex, без повторов и
     без лишнего; ожидаемый список берётся из самих страниц, а не из функции сборки sitemap;
   - у каждой страницы языка есть собранный файл, а в каталоге нет страниц,
@@ -44,6 +47,7 @@ from bs4 import BeautifulSoup
 import language_switch
 import taxonomy
 from build import OUT, load
+from llms import language_blocks
 from price_markup import PRICE_ROW_SELECTOR
 from routes import FIXED_PAGES, INDEX_FILE
 from site_languages import (add_site_options, checked_directory, expected_locales,
@@ -52,6 +56,7 @@ from site_languages import (add_site_options, checked_directory, expected_locale
 
 DEFAULT_SITE = OUT
 SITEMAP_FILE = "sitemap.xml"
+LLMS_FILE = "llms.txt"
 X_DEFAULT = "x-default"
 NOINDEX_TOKEN = "noindex"
 HTML_EXTENSION = ".html"
@@ -76,7 +81,7 @@ HTML_HEAD_SIZE = 2000  # <html lang> стоит в самом начале ст�
 SITEMAP_LOC_RE = re.compile(r"<loc>([^<]+)</loc>")
 
 # Всё, что проверкам страницы нужно знать о сайте: каталог и страницы, которые в нём ждут.
-Setup = namedtuple("Setup", "routes base_url base_path site_dir page_ids")
+Setup = namedtuple("Setup", "routes base_url base_path site_dir page_ids site")
 Signature = namedtuple("Signature", "headings faq_questions price_rows json_ld_types")
 # Итог обхода страниц: ошибки, отпечатки {страница: {язык: Signature}}, число прочитанных
 # страниц и адреса, которые обязаны быть в sitemap.
@@ -401,6 +406,25 @@ def check_pages(setup):
     return PageReport(errors, signatures, checked, urls)
 
 
+def llms_errors(site_dir, site, locales):
+    """llms.txt: блок каждого неосновного языка есть и без кириллицы. Файл не страница,
+    а блоки его языков — свои тексты, поэтому читается блок, а не весь файл."""
+    if len(locales) < 2:
+        return []
+    path = site_dir / LLMS_FILE
+    if not path.is_file():
+        return [f"нет файла {LLMS_FILE}"]
+    blocks = language_blocks(path.read_text(encoding="utf-8"), site, locales)
+    errors = []
+    for locale in locales[1:]:
+        name = f"{LLMS_FILE} [{locale.code}]"
+        if locale.code in blocks:
+            errors += fragment_errors(blocks[locale.code], name)
+        else:
+            errors.append(f"{LLMS_FILE}: нет блока языка {locale.code}")
+    return errors
+
+
 def sitemap_report(setup, indexable_urls):
     path = setup.site_dir / SITEMAP_FILE
     if not path.is_file():
@@ -415,6 +439,7 @@ def check_site(setup):
     main_code = setup.routes.locales[0].code
     for page_id, by_locale in report.signatures.items():
         errors += signature_errors(page_id, by_locale, main_code)
+    errors += llms_errors(setup.site_dir, setup.site, setup.routes.locales)
     errors += sitemap_report(setup, report.indexable_urls)
     return SiteReport(errors, report.checked)
 
@@ -422,7 +447,7 @@ def check_site(setup):
 def make_setup(site, content, locales, site_dir):
     return Setup(make_routes(site, content, locales), site["base_url"],
                  site.get("base_path", "").rstrip("/"), site_dir,
-                 (*FIXED_PAGES, *taxonomy.page_ids(content)))
+                 (*FIXED_PAGES, *taxonomy.page_ids(content)), site)
 
 
 def check_directory(site_dir, site, content, preview, locales_dir=None):

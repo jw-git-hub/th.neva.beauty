@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build
 import check_i18n
 import taxonomy
-from llms import build_llms
+from llms import build_llms, language_blocks
 from locales import load_locale
 from price_display import item_price_label
 from routes import HOME, NOT_FOUND, PRIVACY, SHOP
@@ -127,7 +127,7 @@ def test_each_language_links_its_own_manifest(site):
 
 def english_llms_block(site):
     text = (site.out / "llms.txt").read_text(encoding="utf-8")
-    return text[text.index(f"{PREFIX}# "):]
+    return language_blocks(text, site.data.site, site.locales)[ENGLISH]
 
 
 def test_llms_addresses_of_the_english_block_are_under_en(site):
@@ -302,7 +302,7 @@ def test_english_build_passes_the_language_checks(site):
 
 
 def test_no_cyrillic_in_the_english_block_of_llms(site):
-    """llms.txt — не страница: его английский блок check_i18n не читает."""
+    """Английский блок llms.txt — не страница, но check_i18n читает и его (llms_errors)."""
     assert not CYRILLIC_RE.search(english_llms_block(site))
 
 

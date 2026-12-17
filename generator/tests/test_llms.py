@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
-from llms import build_llms, markdown_links, uncapitalize
+from llms import build_llms, heading, language_blocks, markdown_links, uncapitalize
 from locales import load_locale
 from routes import SHOP, Routes
 
@@ -162,3 +162,35 @@ def test_markdown_links_absolutise_internal_hrefs():
 def test_uncapitalize_keeps_entity_spelling_inside_string():
     """Сплошной lower() испортил бы «Hydra Facial» — сущность пишется одинаково везде."""
     assert uncapitalize("Чистка и Hydra Facial") == "чистка и Hydra Facial"
+
+
+# ── Блоки языков в одном файле ────────────────────────────────────────────────
+
+ENGLISH_LOCALE = load_locale("en")
+
+
+def two_language_text():
+    return "\n".join([build_llms(SITE, CONTENT, PRICES, None, LOCALE, make_routes(CONTENT)),
+                      build_llms(SITE, CONTENT, PRICES, None, ENGLISH_LOCALE, make_routes(CONTENT))])
+
+
+def test_heading_is_the_first_line_of_the_block():
+    assert llms_of().splitlines()[0] == heading(SITE, LOCALE)
+
+
+def test_language_blocks_split_two_languages():
+    blocks = language_blocks(two_language_text(), SITE, [LOCALE, ENGLISH_LOCALE])
+    assert list(blocks) == ["ru", "en"]
+    assert blocks["ru"].startswith(heading(SITE, LOCALE) + "\n")
+    assert blocks["en"].startswith(heading(SITE, ENGLISH_LOCALE) + "\n")
+
+
+def test_russian_block_does_not_include_the_english_heading():
+    blocks = language_blocks(two_language_text(), SITE, [LOCALE, ENGLISH_LOCALE])
+    assert heading(SITE, ENGLISH_LOCALE) not in blocks["ru"].splitlines()
+    assert heading(SITE, LOCALE) not in blocks["en"].splitlines()
+
+
+def test_text_without_the_english_heading_has_only_the_russian_block():
+    text = llms_of()
+    assert language_blocks(text, SITE, [LOCALE, ENGLISH_LOCALE]) == {"ru": text}

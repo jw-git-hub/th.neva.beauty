@@ -21,7 +21,7 @@
 те же числа, что n-я русская, — слова вокруг цены переводчик меняет, цену не может.
 Карточки и суммы в прозе (уровни 2 и 3) читаются на страницах всех языков; суммы прозы — по
 записи суммы языка страницы (<html lang>): «20 000 ฿» у русской, «฿20,000» и «THB 400» у английской,
-выжимка llms.txt — по разделителям разрядов всех ожидаемых языков. Адреса страниц
+выжимка llms.txt — по блокам языков, каждый по записи суммы своего языка. Адреса страниц
 берутся из таблицы маршрутов: у переводных страниц свои слаги.
 
 Запуск: cd generator && ../.venv/bin/python check_prices.py [--site DIR | --preview]"""
@@ -35,6 +35,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from build import load
+from llms import language_blocks
 from price_display import price_from
 from price_markup import COMBO_ITEM, COMBO_VALUE, PRICE_CELL_SELECTOR, PRICE_ROW, PRICE_VALUE
 from pricing import PROMO_PREFIX, format_price, price_name_parts
@@ -188,16 +189,6 @@ def price_numbers(text, money):
     return page_amounts(text, money).numbers
 
 
-def llms_amounts(text, locales):
-    """Суммы выжимки для ИИ: в ней блоки всех собранных языков, поэтому разряды читаются
-    по разделителям всех ожидаемых языков сразу."""
-    return read_amounts(text, [locale.money.group_separator for locale in locales])
-
-
-def llms_numbers(text, locales):
-    return llms_amounts(text, locales).numbers
-
-
 def catalogue_numbers():
     """Все суммы прайсов — единственные числа, которые сайту можно называть ценой."""
     return {number for _, _, item in price_items()
@@ -316,6 +307,18 @@ def check_prose(page_name, reading, allowed, language):
                             f"нет ни в одном прайсе")
 
 
+def check_llms(text, allowed):
+    """Уровень 2 для выжимки для ИИ: суммы каждого блока языка читаются по записи его языка;
+    у ожидаемого языка нет блока — находка."""
+    blocks = language_blocks(text, SITE_CONFIG, LOCALES)
+    for locale in LOCALES:
+        if locale.code not in blocks:
+            problems.append(f"{LLMS_TXT}: нет блока языка {locale.code}")
+            continue
+        check_prose(f"{LLMS_TXT} [{locale.code}]", page_amounts(blocks[locale.code], locale.money),
+                    allowed, locale.code)
+
+
 def check_pages():
     """Уровни 2 и 3 по всем собранным страницам плюс выжимка для ИИ.
 
@@ -336,9 +339,7 @@ def check_pages():
         check_cards(page_name, soup, locale)
         check_prose(page_name, page_amounts(prose_text(soup), locale.money),
                     with_products if page_name in shop_pages else allowed, locale.code)
-    llms_text = (SITE / LLMS_TXT).read_text(encoding="utf-8")
-    check_prose(LLMS_TXT, llms_amounts(llms_text, LOCALES), with_products,
-                ", ".join(locale.code for locale in LOCALES))
+    check_llms((SITE / LLMS_TXT).read_text(encoding="utf-8"), with_products)
 
 
 # ── Уровень 5: витрина товара против products.yml ─────────────────────────────

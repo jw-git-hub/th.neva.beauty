@@ -16,8 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import build
 import check_prices
+import llms
 from checked_site import copy_site, edit_file, english_page, use_pseudo_english
-from locales import MoneyFormat, parse_locale
+from locales import MoneyFormat, load_locale, parse_locale
 from routes import Routes
 from tests.pseudo_translation import ENGLISH_MONEY, ENGLISH_MONTHS
 
@@ -171,14 +172,54 @@ def test_misgrouped_amount_is_reported_even_if_its_last_group_is_in_the_catalogu
     assert f"«{span}» записана не по записи языка ru" in check_prices.problems[0]
 
 
-def test_llms_reads_the_amounts_of_every_expected_language():
-    locales = [check_prices.LOCALE, english_locale()]
-    text = f"цены 700–20{NBSP}000{NBSP}฿ / prices from ฿2,500, THB 400"
-    assert check_prices.llms_numbers(text, locales) == [700, 20000, 2500, 400]
+def llms_with_blocks(russian_body, english_body=None):
+    """Файл llms.txt из блоков языков: у каждого свой заголовок, как его пишет сборка."""
+    site = check_prices.SITE_CONFIG
+    blocks = [f"{llms.heading(site, check_prices.LOCALE)}\n{russian_body}\n"]
+    if english_body is not None:
+        blocks.append(f"{llms.heading(site, load_locale('en'))}\n{english_body}\n")
+    return "\n".join(blocks)
 
 
-def test_llms_of_a_single_language_does_not_read_the_other_ones_commas():
-    assert check_prices.llms_numbers("฿2,500", [check_prices.LOCALE]) == []
+@pytest.fixture
+def two_languages(monkeypatch):
+    monkeypatch.setattr(check_prices, "LOCALES", [check_prices.LOCALE, load_locale("en")])
+
+
+LLMS_ALLOWED = {700, 20000, 2500, 400}
+
+
+def llms_problems(text):
+    check_prices.check_llms(text, LLMS_ALLOWED)
+    return check_prices.problems
+
+
+def test_comma_grouped_amount_in_the_russian_llms_block_is_reported(two_languages):
+    problems = llms_problems(llms_with_blocks("цена 9,500 ฿", "price ฿2,500"))
+    assert len(problems) == 1
+    assert "llms.txt [ru]" in problems[0]
+    assert "«9,500 ฿» записана не по записи языка ru" in problems[0]
+
+
+def test_space_grouped_amount_in_the_english_llms_block_is_reported(two_languages):
+    problems = llms_problems(llms_with_blocks("цена 700 ฿", "price ฿9 500"))
+    assert len(problems) == 1
+    assert "llms.txt [en]" in problems[0]
+    assert "«฿9 500» записана не по записи языка en" in problems[0]
+
+
+def test_amounts_of_each_llms_block_are_read_by_its_own_language(two_languages):
+    text = llms_with_blocks(f"цены 700–20{NBSP}000{NBSP}฿", "prices from ฿2,500, THB 400")
+    assert llms_problems(text) == []
+
+
+def test_bilingual_llms_without_the_english_block_is_reported(two_languages):
+    problems = llms_problems(llms_with_blocks("цена 700 ฿"))
+    assert problems == ["llms.txt: нет блока языка en"]
+
+
+def test_llms_of_one_language_needs_only_its_block():
+    assert llms_problems(llms_with_blocks("цена 700 ฿")) == []
 
 
 # ── Позиционное равенство ─────────────────────────────────────────────────────
