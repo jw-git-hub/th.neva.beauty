@@ -10,6 +10,10 @@ from dataclasses import dataclass
 class LanguageRules:
     short_words: tuple      # слова, за которыми строка не заканчивается
     trailing_particles: tuple  # частицы, которыми строка не начинается
+    # Число на конце слова (M22, Morpheus8) держится за следующее слово: в русском
+    # да, так собран опубликованный сайт; в английском нет — иначе склейка шире
+    # экрана 250 px.
+    word_number_glue: bool = True
 
 
 # Короткие предлоги, союзы и частицы: строка не должна на них заканчиваться.
@@ -29,5 +33,5 @@ ENGLISH_SHORT_WORDS = (
 
 RULES_BY_LANGUAGE = {
     "ru": LanguageRules(RUSSIAN_SHORT_WORDS, RUSSIAN_TRAILING_PARTICLES),
-    "en": LanguageRules(ENGLISH_SHORT_WORDS, ()),
+    "en": LanguageRules(ENGLISH_SHORT_WORDS, (), word_number_glue=False),
 }

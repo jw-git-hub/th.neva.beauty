@@ -139,3 +139,25 @@ def test_empty_short_words_do_not_glue_spaces(language_without_short_words):
         f"Да, нет{NBSP}ли{NBSP}— так")
     html = "<p>Да, <b>нет</b> &amp; так</p>"
     assert typograph_html(html, language_without_short_words) == html
+
+
+def test_number_ending_a_word_does_not_hold_the_next_english_word():
+    """«with the Morpheus8 and Scarlet» одним куском шире колонки на 250 px."""
+    assert glued("with the Morpheus8 and Scarlet S", ENGLISH) == (
+        f"with{NBSP}the{NBSP}Morpheus8 and{NBSP}Scarlet S")
+    assert glued("M22 photorejuvenation", ENGLISH) == "M22 photorejuvenation"
+
+
+def test_standalone_english_number_holds_its_word():
+    assert glued("course of 10 sessions, 1.5 ml, 2,500 pulses", ENGLISH) == (
+        f"course of{NBSP}10{NBSP}sessions, 1.5{NBSP}ml, 2,500{NBSP}pulses")
+
+
+def test_russian_number_ending_a_word_still_holds_the_next_word():
+    assert glued("M22 и Morpheus 8 в салоне", RUSSIAN) == (
+        f"M22{NBSP}и{NBSP}Morpheus 8{NBSP}в{NBSP}салоне")
+
+
+def test_english_result_is_stable_on_second_pass():
+    once = glued("with the Morpheus8 and Scarlet S", ENGLISH)
+    assert glued(once, ENGLISH) == once

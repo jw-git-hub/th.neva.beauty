@@ -25,6 +25,8 @@ INLINE_TAGS = frozenset(("a", "strong", "em", "b", "i", "span"))
 
 _BEFORE_DASH_RE = re.compile(r" (?=—)")
 _NUMBER_WORD_RE = re.compile(r"(?<=\d) (?=[^\W\d_])")
+# Число само по себе (10 sessions, 1.5 ml): без числа на конце слова (M22, Morpheus8).
+_STANDALONE_NUMBER_WORD_RE = re.compile(r"\b(\d+(?:[.,]\d+)*) (?=[^\W\d_])")
 
 _PROTECTED_RE = re.compile(
     rf"<!--.*?-->|<({'|'.join(PROTECTED_TAGS)})\b[^>]*>.*?</\1\s*>",
@@ -39,6 +41,7 @@ class _LanguagePatterns:
     after_short: Optional[re.Pattern]
     short_at_end: Optional[re.Pattern]
     before_particle: Optional[re.Pattern]
+    number_word: tuple  # (выражение, замена) склейки числа со словом
 
 
 def _alternation(words):
@@ -57,7 +60,9 @@ def _build_patterns(rules):
     if rules.trailing_particles:
         particles = _alternation(rules.trailing_particles)
         before_particle = re.compile(rf" (?=(?:{particles})(?![\w-]))", re.IGNORECASE)
-    return _LanguagePatterns(after_short, short_at_end, before_particle)
+    number_word = ((_NUMBER_WORD_RE, NBSP) if rules.word_number_glue
+                   else (_STANDALONE_NUMBER_WORD_RE, rf"\1{NBSP}"))
+    return _LanguagePatterns(after_short, short_at_end, before_particle, number_word)
 
 
 @lru_cache(maxsize=None)
@@ -74,7 +79,8 @@ def _glue_rule(pattern, text):
 def _glue_with(patterns, text):
     text = _glue_rule(patterns.after_short, text)
     text = _BEFORE_DASH_RE.sub(NBSP, text)
-    text = _NUMBER_WORD_RE.sub(NBSP, text)
+    number_pattern, number_replacement = patterns.number_word
+    text = number_pattern.sub(number_replacement, text)
     if patterns.before_particle:
         text = patterns.before_particle.sub(NBSP, text)
     return text
