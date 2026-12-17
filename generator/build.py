@@ -108,9 +108,10 @@ def published_config(site):
 
 
 def preview_config(site):
-    """Черновик: языки из locales и preview_locales, журнал читается боевой,
-    а пишется рядом с черновиком — боевой журнал остаётся как был."""
-    codes = tuple(site["locales"]) + tuple(site["preview_locales"])
+    """Черновик: языки из locales и preview_locales (ключа может не быть — после запуска
+    английского его убирают), журнал читается боевой, а пишется рядом с черновиком —
+    боевой журнал остаётся как был."""
+    codes = tuple(site["locales"]) + tuple(site.get("preview_locales") or [])
     return BuildConfig(PREVIEW_DIR, LASTMOD_PATH, PREVIEW_JOURNAL, codes,
                        site.get("base_path", "").rstrip("/"))
 

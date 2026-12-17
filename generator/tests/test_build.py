@@ -167,6 +167,13 @@ def test_main_with_preview_builds_the_preview_config(recorded_builds):
     assert recorded_builds == [build.preview_config(build.load().site)]
 
 
+def test_preview_config_without_preview_locales_key_builds_only_the_main_locales():
+    """После запуска английского ключ preview_locales из site.yml убирают: черновик собирает
+    тогда только языки locales, а не падает с KeyError (шаг CI «Check English draft»)."""
+    site = {key: value for key, value in build.load().site.items() if key != "preview_locales"}
+    assert build.preview_config(site).locale_codes == tuple(site["locales"])
+
+
 def test_preview_does_not_swallow_a_real_error_of_clearing_the_old_draft(recorded_builds):
     """Каталог черновика, который не удаётся стереть, — ошибка, а не молчание."""
     build.PREVIEW_DIR.parent.mkdir(parents=True)
