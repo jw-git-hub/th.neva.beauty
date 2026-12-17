@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build
 from llms import build_llms, heading, language_blocks, markdown_links, uncapitalize
 from locales import load_locale
-from routes import SHOP, Routes
+from routes import PRIVACY, SHOP, Routes
 
 BASE = "https://th.neva.beauty"
 NBSP = " "
@@ -194,3 +194,21 @@ def test_russian_block_does_not_include_the_english_heading():
 def test_text_without_the_english_heading_has_only_the_russian_block():
     text = llms_of()
     assert language_blocks(text, SITE, [LOCALE, ENGLISH_LOCALE]) == {"ru": text}
+
+
+def test_english_block_lists_privacy_policy_once():
+    """Политика — страница сайта, ассистент должен знать её адрес. Подпись — строка
+    «Privacy Policy» футера, адрес — из таблицы маршрутов."""
+    routes = make_routes(CONTENT)
+    block = build_llms(SITE, CONTENT, PRICES, None, ENGLISH_LOCALE, routes)
+    privacy_url = routes.url(ENGLISH_LOCALE, PRIVACY)
+    assert block.count(privacy_url) == 1
+    assert f"- [{ENGLISH_LOCALE.t('footer.privacy')}]({privacy_url})" in block.splitlines()
+
+
+def test_russian_block_has_no_privacy_policy():
+    """Русский блок остаётся байт в байт: политики в нём нет и при двух языках в сборке."""
+    routes = make_routes(CONTENT)
+    block = build_llms(SITE, CONTENT, PRICES, None, LOCALE, routes)
+    assert routes.url(LOCALE, PRIVACY) not in block
+    assert "/privacy" not in block

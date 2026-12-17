@@ -21,7 +21,7 @@ sitewide.build_llms_file); обратный разбор на блоки (langua
 import re
 
 from price_display import price_span, price_with_note, shown_price
-from routes import HOME, SHOP
+from routes import HOME, PRIVACY, SHOP
 from shop import product_items, product_span
 
 # Ссылка в HTML-ответе FAQ → markdown-ссылка для llms.txt. Относительный адрес
@@ -72,13 +72,22 @@ def _category_line(cat, prices, site, locale, routes):
     return f"- [{cat['title']}]({routes.url(locale, cat['page_id'])}){note}"
 
 
+def _privacy_lines(locale, routes):
+    """Политика конфиденциальности — только в блоках неосновных языков (у основного
+    url_prefix пуст, routes это гарантирует): русский блок остаётся прежним байт в байт,
+    как у vn, где политики нет в русском блоке. Подпись — строка футера."""
+    if not locale.url_prefix:
+        return []
+    return [f"- [{locale.t('footer.privacy')}]({routes.url(locale, PRIVACY)})"]
+
+
 def _pages_lines(site, content, prices, locale, routes):
-    """Главная и разделы со своей страницей."""
+    """Главная, разделы со своей страницей и политика конфиденциальности."""
     lines = [locale.t("llms.pages_title"),
              f"- [{content['home']['seo_title']}]({routes.url(locale, HOME)})"]
     lines += [_category_line(cat, prices, site, locale, routes)
               for cat in content["categories"] if cat["is_page"]]
-    return lines
+    return lines + _privacy_lines(locale, routes)
 
 
 def _service_note(svc, span, locale):
