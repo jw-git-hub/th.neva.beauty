@@ -21,10 +21,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build
 import check_i18n
 import taxonomy
+from llms import build_llms
 from locales import load_locale
 from price_display import item_price_label
 from routes import HOME, NOT_FOUND, PRIVACY, SHOP
 from test_build import contents, make_config
+from test_llms import prepared_published_data
 from tests.pseudo_translation import PREFIX, SLUGGED_PAGES, copy_locales, write_pseudo_locale
 
 ENGLISH = "en"
@@ -36,6 +38,11 @@ SERVICE_WITH_WORD_PRICES = "elektroepilyaciya"
 SERVICE_WITH_OPEN_PRICES = "tokio-inkarami"
 OPEN_ENDED_ITEM = "Короткие волосы"
 LD_JSON = "application/ld+json"
+SERVICE_ID = "#service"
+PRODUCTS_ID = "#products"
+SERVICE_PAGE = "lazernaya-epilyaciya"
+LOC_RE = re.compile(r"<loc>(.*?)</loc>")
+PUBLISHED_SITEMAP = Path(__file__).resolve().parents[2] / "th.neva.beauty" / "sitemap.xml"
 
 
 def build_both(tmp_path, name="site"):
@@ -299,3 +306,86 @@ def test_build_keeps_loaded_data_with_the_english_locale(site):
     for locale in site.locales:
         build.build_locale(site.cfg, locale, data, site.routes)
     assert tuple(data) == before
+
+
+def node_of(graph, node_type):
+    return next(node for node in graph if node.get("@type") == node_type)
+
+
+def indexable_page_ids(site):
+    return [page_id for page_id in page_ids(site.data) if page_id not in (PRIVACY, NOT_FOUND)]
+
+
+def test_website_names_both_languages(site):
+    """WebSite — на каждой странице обоих языков; WebPage — только на индексируемых
+    (у политики и 404 его нет: pages._noindex_page)."""
+    for locale in site.locales:
+        for page_id in page_ids(site.data):
+            graph = graph_of(site, locale, page_id)
+            assert node_of(graph, "WebSite")["inLanguage"] == [loc.html_lang for loc in site.locales], page_id
+        for page_id in indexable_page_ids(site):
+            assert node_of(graph_of(site, locale, page_id), "WebPage")["inLanguage"] == locale.html_lang, page_id
+    assert len(indexable_page_ids(site)) == 23
+
+
+def shared_business_ids(site, locale):
+    graph = graph_of(site, locale, HOME)
+    return {node_type: node_of(graph, node_type)["@id"]
+            for node_type in ("Organization", "BeautySalon", "WebSite")}
+
+
+def service_titles(site, locale):
+    prepared = build.prepare_locale_data(site.data, locale, site.routes, site.cfg.locales_dir)
+    return {slug: service["title"] for slug, service in prepared.content["services"].items()}
+
+
+def test_business_nodes_are_shared_and_page_nodes_are_own(site):
+    russian, english = site.locales
+    assert shared_business_ids(site, russian) == shared_business_ids(site, english)
+    for locale in site.locales:
+        service = node_of(graph_of(site, locale, SERVICE_PAGE), "Service")
+        assert service["@id"] == site.routes.url(locale, SERVICE_PAGE) + SERVICE_ID
+        assert service["name"] == service_titles(site, locale)[SERVICE_PAGE]
+    assert service_titles(site, english)[SERVICE_PAGE] != service_titles(site, russian)[SERVICE_PAGE]
+    assert site.routes.url(english, SERVICE_PAGE).startswith(f"{BASE_URL}/{ENGLISH}/")
+
+
+def shop_products(site, locale):
+    return product_nodes(graph_of(site, locale, SHOP))
+
+
+def test_english_shop_markup_is_its_own(site):
+    russian, english = site.locales
+    shop_url = site.routes.url(english, SHOP)
+    assert node_of(graph_of(site, english, SHOP), "ItemList")["@id"] == shop_url + PRODUCTS_ID
+    products = shop_products(site, english)
+    assert products and all(node["offers"]["url"].startswith(shop_url + "#") for node in products)
+    assert [node["offers"]["price"] for node in products] == [
+        node["offers"]["price"] for node in shop_products(site, russian)]
+    assert all(en["description"] != ru["description"]
+               for en, ru in zip(products, shop_products(site, russian)))
+    for locale in site.locales:
+        assert not any("@id" in node for node in shop_products(site, locale))
+
+
+def sitemap_locations(path):
+    return LOC_RE.findall(path.read_text(encoding="utf-8"))
+
+
+def test_sitemap_lists_both_languages(site):
+    """Сначала русские адреса в порядке опубликованного sitemap, затем английские
+    индексируемые страницы в том же порядке страниц."""
+    russian, english = site.locales
+    published = sitemap_locations(PUBLISHED_SITEMAP)
+    page_by_url = {site.routes.url(russian, page_id): page_id for page_id in indexable_page_ids(site)}
+    locations = sitemap_locations(site.out / "sitemap.xml")
+    assert locations[:len(published)] == published
+    assert locations[len(published):] == [site.routes.url(english, page_by_url[url]) for url in published]
+    assert len(set(locations)) == len(locations) == 2 * len(indexable_page_ids(site))
+    assert not any(f"/{ENGLISH}/" in url for url in published)
+
+
+def test_llms_of_two_languages_starts_with_the_russian_block(site):
+    """Русский блок двуязычного llms.txt — тот же, что у одноязычной сборки на настоящих данных."""
+    block = build_llms(*prepared_published_data())
+    assert (site.out / "llms.txt").read_bytes().startswith(block.encode("utf-8"))
