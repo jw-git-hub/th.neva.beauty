@@ -44,7 +44,7 @@ def english_html(site, page_id):
 def page_problems(site, page_id, change):
     """Замечания к английской странице, текст которой изменён функцией change."""
     html = change(english_html(site, page_id))
-    return check_i18n.page_errors(html, BeautifulSoup(html, "html.parser"), f"en/{page_id}",
+    return check_i18n.page_errors(BeautifulSoup(html, "html.parser"), f"en/{page_id}",
                                   page_id, site.english, setup_of(site, site.out))
 
 
@@ -170,6 +170,40 @@ def test_russian_in_a_whatsapp_link_text_is_reported(built):
 def test_russian_in_a_script_body_or_style_is_not_reported(built):
     comment = "<script>// комментарий</script><style>/* стиль */</style>"
     assert page_problems(built, HOME, append_to_main(comment)) == []
+
+
+def cyrillic_problems(built, markup):
+    """Находки о кириллице на английской странице с добавленной в main разметкой."""
+    problems = page_problems(built, PAGE, append_to_main(markup))
+    return [problem for problem in problems if "кириллица" in problem]
+
+
+def test_russian_inside_an_element_marked_russian_is_not_reported(built):
+    markup = ('<a href="/massazh/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>'
+              '<p lang="ru">Русский</p>')
+    assert cyrillic_problems(built, markup) == []
+
+
+def test_russian_inside_a_regional_english_element_is_reported(built):
+    problems = cyrillic_problems(built, '<p lang="en-GB">Привет</p>')
+    assert any("Привет" in problem for problem in problems), problems
+
+
+def test_russian_inside_another_language_with_a_region_is_not_reported(built):
+    assert cyrillic_problems(built, '<p lang="RU-ru">Привет</p>') == []
+
+
+def test_russian_aria_label_without_lang_is_reported(built):
+    markup = '<a href="/en/" hreflang="ru" aria-label="русская версия">RU</a>'
+    problems = cyrillic_problems(built, markup)
+    assert any("русская версия" in problem for problem in problems), problems
+
+
+def test_language_check_keeps_the_page_soup(built):
+    html = english_html(built, PAGE).replace("</main>", '<p lang="ru">Русский</p></main>', 1)
+    soup = BeautifulSoup(html, "html.parser")
+    check_i18n.page_errors(soup, f"en/{PAGE}", PAGE, built.english, setup_of(built, built.out))
+    assert soup.find("p", lang="ru") is not None
 
 
 def test_fewer_price_rows_on_the_english_page_is_reported(built):

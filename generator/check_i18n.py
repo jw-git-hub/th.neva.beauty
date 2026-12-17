@@ -21,15 +21,16 @@
     одинакова на всех языках;
   - ссылки, картинки и манифест неосновных языков указывают на существующие файлы,
     а ссылки на страницы — внутрь своего языка;
-  - в неосновных языках нет кириллицы вне тел <script> (кроме JSON-LD): ни в тексте, ни
-    в атрибутах, ни в раскодированном ?text= ссылок WhatsApp, ни в служебных файлах
-    под префиксом языка (манифест, json, txt, xml, js, css, svg);
+  - в неосновных языках нет кириллицы вне элементов с чужим lang (переключатель) и вне тел
+    <script>, кроме JSON-LD: ни в тексте, ни в атрибутах, ни в раскодированном ?text= ссылок
+    WhatsApp, ни в служебных файлах под префиксом языка (манифест, json, txt, xml, js, css, svg);
   - sitemap содержит canonical каждой собранной страницы без noindex, без повторов и
     без лишнего; ожидаемый список берётся из самих страниц, а не из функции сборки sitemap;
   - у каждой страницы языка есть собранный файл, а в каталоге нет страниц,
     которых таблица маршрутов не знает (остались от прежнего адреса или чужого языка).
 Запуск: python generator/check_i18n.py [--site DIR | --preview]"""
 import argparse
+import copy
 import json
 import re
 import sys
@@ -246,10 +247,27 @@ def message_texts(soup):
     return texts
 
 
-def cyrillic_errors(html, soup, page_name):
+def primary_language(lang):
+    """Основной подтег языка: «en-GB» и «EN» дают «en»."""
+    return (lang or "").split("-")[0].lower()
+
+
+def without_foreign_language(soup):
+    """Копия страницы без элементов с чужим языком (переключатель языка); en-GB на английской
+    странице остаётся — сравнивается только основной подтег. Исходный soup не меняется."""
+    page_language = primary_language(soup.html.get("lang") if soup.html else None)
+    copied = copy.copy(soup)
+    for element in copied.find_all(lang=True):
+        if not element.decomposed and primary_language(element.get("lang")) != page_language:
+            element.decompose()
+    return copied
+
+
+def cyrillic_errors(soup, page_name):
     """Кириллица неосновного языка: текст, атрибуты, JSON-LD и сообщения ссылок.
-    Тела <script> (кроме JSON-LD) и <style> не читаются."""
-    return fragment_errors(CODE_RE.sub("", html), page_name) \
+    Элементы с чужим lang, тела <script> (кроме JSON-LD) и <style> не читаются."""
+    page_text = CODE_RE.sub("", str(without_foreign_language(soup)))
+    return fragment_errors(page_text, page_name) \
         + fragment_errors("\n".join(message_texts(soup)), f"{page_name} ?text=")
 
 
@@ -285,13 +303,12 @@ def indexable_urls_of(soup):
     return [canonical["href"]]
 
 
-def page_errors(html, soup, name, page_id, locale, setup):
-    """Проверки одной страницы (html — её текст, soup — разбор), не требующие
-    сравнения с другими языками."""
+def page_errors(soup, name, page_id, locale, setup):
+    """Проверки одной страницы (soup — её разбор), не требующие сравнения с другими языками."""
     errors = hreflang_errors(soup, page_id, locale, setup.routes)
     if locale.code != setup.routes.locales[0].code:
         errors += link_errors(soup, name, locale, setup.site_dir, setup.base_url, setup.base_path)
-        errors += cyrillic_errors(html, soup, name)
+        errors += cyrillic_errors(soup, name)
     return errors
 
 
@@ -359,7 +376,7 @@ def check_pages(setup):
             continue
         html = path.read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
-        errors += page_errors(html, soup, shown, page_id, locale, setup)
+        errors += page_errors(soup, shown, page_id, locale, setup)
         signatures.setdefault(page_id, {})[locale.code] = signature(soup)
         urls += indexable_urls_of(soup)
         checked += 1
