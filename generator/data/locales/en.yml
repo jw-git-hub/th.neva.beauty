@@ -42,7 +42,14 @@ site:
   hours: "By appointment only"
   booking_rule: "You can reschedule or cancel your appointment at least 24 hours in advance."
   og_image:
+    # Карточка превью английских главной, политики и 404 — с английскими направлениями.
+    # Рисует make_brand_assets.py --card en; у услуг, разделов и витрины превью — фото, общие.
+    default: "/assets/img/og-cover-en.jpg"
     default_alt: "Neva Beauty — Koh Samui: beauty salon and aesthetics on Samui"
+  # Картинка бизнеса в разметке английских страниц (BeautySalon.image) — та же английская
+  # карточка; русские страницы берут og-cover.jpg из site.yml (решение 17.12.2026).
+  business:
+    image: "/assets/img/og-cover-en.jpg"
   locations:
     - city: "Koh Samui"
       country: "Thailand"

@@ -89,6 +89,9 @@
   <meta property="og:type" content="{{ page.og_type | default('website') }}">
   <meta property="og:site_name" content="{{ site.brand }}">
   <meta property="og:locale" content="{{ locale.og_locale }}">
+  {%- for alternate_og_locale in alternate_og_locales %}
+  <meta property="og:locale:alternate" content="{{ alternate_og_locale }}">
+  {%- endfor %}
   {#- Заголовок карточки в мессенджере отдельно от title: его читает человек,
       которому прислали ссылку, а не поисковая выдача. #}
   {%- set og_heading = page.og_title | default(page.seo_title, true) %}

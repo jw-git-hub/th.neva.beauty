@@ -415,3 +415,23 @@ def test_closed_pages_of_both_languages_have_no_hreflang(site):
     for page_id in (PRIVACY, NOT_FOUND):
         for locale in site.locales:
             assert not soup_of(site, locale, page_id).select(HREFLANG_SELECTOR), (locale.code, page_id)
+
+
+def alternate_og_locales(soup):
+    return [meta["content"] for meta in soup.find_all("meta", property="og:locale:alternate")]
+
+
+def test_every_page_names_the_other_language_as_og_locale_alternate(site):
+    """Ровно один og:locale:alternate — og_locale второго языка; политика и 404 включительно."""
+    russian, english = site.locales
+    for page_id in page_ids(site.data):
+        assert alternate_og_locales(soup_of(site, russian, page_id)) == [english.og_locale], page_id
+        assert alternate_og_locales(soup_of(site, english, page_id)) == [russian.og_locale], page_id
+    assert (russian.og_locale, english.og_locale) == ("ru_RU", "en_GB")
+
+
+def test_single_language_build_has_no_og_locale_alternate(tmp_path):
+    cfg = make_config(tmp_path, "single", locale_codes=("ru",))
+    build.build_site(cfg)
+    for page in cfg.out_dir.rglob("*.html"):
+        assert "og:locale:alternate" not in page.read_text(encoding="utf-8"), page.name

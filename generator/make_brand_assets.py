@@ -16,7 +16,12 @@ build.py их не трогает и не пересобирает.
 
 Требования: pip install pillow, macOS.
 Запуск: .venv/bin/python generator/make_brand_assets.py
+Карточка превью одного языка (русские файлы не трогаются):
+        .venv/bin/python generator/make_brand_assets.py --card en
+Файл карточки языка и надписи на ней берутся из его данных: путь — site.og_image.default
+в locales/<код>.yml, направления — английские названия разделов витрины.
 """
+import argparse
 import math
 import re
 import subprocess
@@ -26,6 +31,10 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+import build
+import translation
+from locales import load_locale
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "th.neva.beauty"
@@ -42,6 +51,7 @@ CURVE_STEPS = 96           # на столько отрезков разбива
 MARK_RATIO_BARE = 0.92
 MARK_RATIO_PLATE = 0.58
 
+MAIN_CARD_FILE = OUT / "assets" / "img" / "og-cover.jpg"
 OG_WIDTH, OG_HEIGHT = 1200, 630   # пропорция, которую мессенджеры показывают целиком
 OG_QUALITY = 92
 LOGO_SIZE = 512                   # логотип организации для Google и Яндекса
@@ -231,16 +241,23 @@ def logo_html():
             f'<img src="{SEAL_SVG.relative_to(OUT).as_posix()}" alt="">')
 
 
-def card_html(site, categories):
+def card_html(site, categories, html_lang="ru"):
     """Разметка карточки превью из шаблона og-card.html.j2 и данных сайта."""
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                       autoescape=select_autoescape(["html", "j2"]))
     return env.get_template("og-card.html.j2").render(
-        width=OG_WIDTH, height=OG_HEIGHT,
+        width=OG_WIDTH, height=OG_HEIGHT, html_lang=html_lang,
         brand=site["brand"], loc=site["brand_location"],
         services=[cat["title"] for cat in categories],
         logo_src=SEAL_SVG.relative_to(OUT).as_posix(),
     )
+
+
+def render_card(site, categories, card, html_lang="ru"):
+    """Карточка превью в файл card."""
+    render_page(card_html(site, categories, html_lang), OG_WIDTH, OG_HEIGHT).save(
+        card, quality=OG_QUALITY, optimize=True)
+    report(card)
 
 
 def build_social(site, categories):
@@ -248,11 +265,28 @@ def build_social(site, categories):
     logo = OUT / "assets" / "img" / "logo-neva-beauty.png"
     render_page(logo_html(), LOGO_SIZE, LOGO_SIZE).save(logo)
     report(logo)
+    render_card(site, categories, MAIN_CARD_FILE)
 
-    card = OUT / "assets" / "img" / "og-cover.jpg"
-    render_page(card_html(site, categories), OG_WIDTH, OG_HEIGHT).save(
-        card, quality=OG_QUALITY, optimize=True)
-    report(card)
+
+# ---------- карточка превью другого языка ----------
+
+def card_file_of_language(code, language, main_code, master_site):
+    """Файл карточки языка — адрес og_image.default его сайта. Основной язык и язык, чей
+    адрес совпал с основным, не получают своей карточки: иначе скрипт затёр бы русскую."""
+    card_path = language.site["og_image"]["default"]
+    if code == main_code or card_path == master_site["og_image"]["default"]:
+        raise SystemExit(f"У языка {code} нет своей карточки превью: задайте "
+                         f"site.og_image.default в locales/{code}.yml")
+    return OUT / card_path.lstrip("/")
+
+
+def build_card_of_language(code):
+    """Карточка превью одного языка: надписи и направления — из данных языка."""
+    data = build.load()
+    locale, main_locale = load_locale(code), load_locale(data.site["locales"][0])
+    language = translation.prepare(locale, main_locale, data)
+    card = card_file_of_language(code, language, main_locale.code, data.site)
+    render_card(language.site, language.content["categories"], card, html_lang=locale.html_lang)
 
 
 # ---------- вспомогательное ----------
@@ -266,7 +300,18 @@ def report(path):
     print("→", path.relative_to(OUT.parent), f"({path.stat().st_size / 1024:.1f} KB)")
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Брендовые растровые ассеты сайта.")
+    parser.add_argument("--card", metavar="КОД",
+                        help="нарисовать только карточку превью этого языка")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if args.card:
+        build_card_of_language(args.card)
+        return
     site = yaml.safe_load((ROOT / "data/site.yml").read_text(encoding="utf-8"))
     content = yaml.safe_load((ROOT / "data/content.yml").read_text(encoding="utf-8"))
     build_icons()

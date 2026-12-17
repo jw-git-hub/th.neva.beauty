@@ -118,8 +118,9 @@ def preview_config(site):
 
 def bind_routes(environment, routes, locale):
     """Адреса страниц в шаблонах: ссылка и canonical берутся из таблицы маршрутов,
-    а не склеиваются из слагов. К языку окружения привязаны только href и url;
-    alternates и x_default одинаковы во всех окружениях. multilingual — в сборке
+    а не склеиваются из слагов. От языка окружения зависят href, url и alternate_og_locales —
+    og_locale остальных языков сборки в порядке таблицы маршрутов (у одноязычной сборки
+    пусто); alternates и x_default одинаковы во всех окружениях. multilingual — в сборке
     больше одного языка; всё, что второй язык меняет в русском выводе, включается им,
     а не настройками site.yml: черновик и сборка запуска одинаковы."""
     environment.globals["href"] = lambda page_id: routes.href(locale, page_id)
@@ -127,6 +128,8 @@ def bind_routes(environment, routes, locale):
     environment.globals["alternates"] = routes.alternates
     environment.globals["x_default"] = routes.x_default
     environment.globals["multilingual"] = language_switch.is_multilingual(len(routes.locales))
+    environment.globals["alternate_og_locales"] = [
+        other.og_locale for other in routes.locales if other.code != locale.code]
 
 
 def bind_language_switch(environment, routes, locale):

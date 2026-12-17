@@ -267,6 +267,7 @@ def test_site_problems_untranslatable_field_is_one_problem(path, site):
 @pytest.mark.parametrize("site", [
     {"locations": [{"city": "Koh Samui"}, {"url": "https://vn.neva.beauty/en/"}]},
     {"og_image": {"default": "/assets/img/og-cover-en.jpg"}},
+    {"business": {"image": "/assets/img/og-cover-en.jpg"}},
     {"tagline": "Salon", "locations": [{"city": "Samui"}, {"country": "Vietnam"}],
      "og_image": {"default_alt": "Alt"}},
 ])
@@ -274,8 +275,8 @@ def test_site_problems_language_links_and_translatable_strings_are_allowed(site)
     assert untranslatable(site) == []
 
 
-def test_site_language_links_are_the_salon_site_and_the_preview_card():
-    assert SITE_LANGUAGE_LINKS == ("locations[].url", "og_image.default")
+def test_site_language_links_are_the_salon_site_the_preview_card_and_the_business_image():
+    assert SITE_LANGUAGE_LINKS == ("locations[].url", "og_image.default", "business.image")
 
 
 def test_ui_problems_full_copy_has_none():
