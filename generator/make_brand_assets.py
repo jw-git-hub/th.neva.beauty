@@ -273,8 +273,10 @@ def build_social(site, categories):
 def card_file_of_language(code, language, main_code, master_site):
     """Файл карточки языка — адрес og_image.default его сайта. Основной язык и язык, чей
     адрес совпал с основным, не получают своей карточки: иначе скрипт затёр бы русскую."""
+    if code == main_code:
+        raise SystemExit(f"Язык {code} основной: его карточку рисует запуск без --card")
     card_path = language.site["og_image"]["default"]
-    if code == main_code or card_path == master_site["og_image"]["default"]:
+    if card_path == master_site["og_image"]["default"]:
         raise SystemExit(f"У языка {code} нет своей карточки превью: задайте "
                          f"site.og_image.default в locales/{code}.yml")
     return OUT / card_path.lstrip("/")

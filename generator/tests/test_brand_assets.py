@@ -49,6 +49,15 @@ def test_card_of_english_is_an_english_page_with_the_english_directions(english_
     assert soup.select_one(".card__services").get_text() == SERVICES_SEPARATOR.join(titles)
 
 
+def test_card_of_english_keeps_each_direction_in_its_own_unbreakable_span(english_data):
+    html = make_brand_assets.card_html(english_data.site, english_data.content["categories"],
+                                       html_lang="en")
+    soup = BeautifulSoup(html, "html.parser")
+    titles = [category["title"] for category in english_data.content["categories"]]
+    services = [span.get_text() for span in soup.select(".card__services > .card__service")]
+    assert services == titles
+
+
 def test_card_of_the_main_language_stays_russian_by_default(russian_data):
     html = make_brand_assets.card_html(russian_data.site, russian_data.content["categories"])
     assert BeautifulSoup(html, "html.parser").html["lang"] == "ru"
@@ -57,7 +66,7 @@ def test_card_of_the_main_language_stays_russian_by_default(russian_data):
 def test_card_of_the_main_language_is_refused_before_any_rendering(monkeypatch):
     rendered = []
     monkeypatch.setattr(make_brand_assets, "render_page", lambda *args: rendered.append(args))
-    with pytest.raises(SystemExit, match="og_image.default"):
+    with pytest.raises(SystemExit, match="запуск без --card"):
         make_brand_assets.build_card_of_language(MAIN)
     assert rendered == []
 

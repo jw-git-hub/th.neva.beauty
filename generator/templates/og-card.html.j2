@@ -1,5 +1,7 @@
 {# Карточка превью ссылки 1200×630. Рендерится не при сборке сайта, а вручную скриптом
-   generator/make_brand_assets.py → assets/img/og-cover.jpg. Файл кладётся в корень
+   generator/make_brand_assets.py: без --card — карточка основного языка (og-cover.jpg),
+   с --card <код> — карточка этого языка (адрес из его site.og_image.default). Атрибут lang
+   страницы — html_lang языка карточки, от него зависят правила под :lang(). Файл кладётся в корень
    собранного сайта, поэтому относительные пути к стилям и печати рабочие:
    типографика и палитра здесь те же, что на страницах, из тех же файлов.
 
@@ -56,6 +58,8 @@
     .card__services{margin-top:calc(38 * var(--px));
       font-family:var(--font-body);font-weight:400;font-size:calc(23 * var(--px));
       line-height:1.55;color:var(--muted)}
+    /* английское направление не рвётся посреди названия («Facials &» / «Injections») */
+    .card__services:lang(en) .card__service{white-space:nowrap}
   </style>
 </head>
 <body>
@@ -64,7 +68,7 @@
     <div class="card__text">
       <div class="card__name">{{ brand }}</div>
       <div class="card__loc">{{ loc }}</div>
-      <div class="card__services">{{ services | join(' · ') }}</div>
+      <div class="card__services">{% for service in services %}{% if not loop.first %} · {% endif %}<span class="card__service">{{ service }}</span>{% endfor %}</div>
     </div>
   </div>
 </body>

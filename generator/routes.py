@@ -155,9 +155,9 @@ class Routes:
         return {locale.html_lang: self.url(locale, page_id) for locale in self._locales}
 
     def x_default(self, page_id):
-        """Адрес для hreflang="x-default": язык из site.yml (x_default_locale).
-        Не «первый язык»: по спеке x-default — английская версия, а корень домена
-        может оставаться за русским."""
+        """Адрес для hreflang="x-default": язык из build.x_default_code — x_default_locale
+        из site.yml, а если его нет в сборке, основной язык. Не «первый язык»: по спеке
+        x-default — английская версия, а корень домена может оставаться за русским."""
         return self.url(self._x_default_locale, page_id)
 
     def localize_links(self, locale, html):
