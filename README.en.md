@@ -25,7 +25,8 @@
 ## About
 
 **Neva Beauty — Koh Samui** is the website of a beauty salon on Koh Samui, Thailand.
-The site is in two languages, Russian and English. Services: cosmetology and hardware procedures,
+The site serves Russian and English; the English version (`/en/`) is built, checked as a draft
+and goes live in a single launch commit. Services: facials and injections, device-based treatments,
 hair removal, hair care and body contouring.
 
 This is a **migration of a running business off the Tilda page builder onto a custom
@@ -42,15 +43,15 @@ checks inside the deploy pipeline** — a wrong price or a broken link physicall
   <tr>
     <td align="center" width="33%">
       <img src="th.neva.beauty/assets/img/cat-kosmetologiya-700.webp" width="100%"><br>
-      <sub><b>Cosmetology</b></sub>
+      <sub><b>Facials & Injections</b></sub>
     </td>
     <td align="center" width="33%">
       <img src="th.neva.beauty/assets/img/cat-apparatnaya-kosmetologiya-700.webp" width="100%"><br>
-      <sub><b>Hardware cosmetology</b></sub>
+      <sub><b>Device-Based Treatments</b></sub>
     </td>
     <td align="center" width="33%">
       <img src="th.neva.beauty/assets/img/cat-epilyaciya-700.webp" width="100%"><br>
-      <sub><b>Hair removal</b></sub>
+      <sub><b>Hair Removal</b></sub>
     </td>
   </tr>
   <tr>
@@ -60,7 +61,7 @@ checks inside the deploy pipeline** — a wrong price or a broken link physicall
     </td>
     <td align="center" width="33%">
       <img src="th.neva.beauty/assets/img/cat-korrekciya-figury-700.webp" width="100%"><br>
-      <sub><b>Body contouring</b></sub>
+      <sub><b>Body Contouring</b></sub>
     </td>
   </tr>
 </table>
@@ -76,8 +77,8 @@ checks inside the deploy pipeline** — a wrong price or a broken link physicall
 | **Data** | YAML (`site.yml`, `content.yml`, `products.yml`) + JSON (`prices.json`) |
 | **SEO / AI data** | JSON-LD (schema.org) `@graph`, `sitemap.xml`, `llms.txt`, `robots.txt` |
 | **Styling** | Plain CSS, eleven cascade layers (a twelfth, `multilingual.css`, with two languages), minified into one bundle via `rcssmin` |
-| **Fonts** | Self-hosted Cormorant + Manrope: instanced and subset from variable masters (`fontTools`); one file per style with Cyrillic and Latin, for both languages, and with two languages the set gains the “·” sign |
-| **Languages** | Russian is the main language, English lives at `/en/`: language files and translation overlays in `generator/data/locales/`, a translation lock, a language switcher |
+| **Fonts** | Self-hosted Cormorant + Manrope: instanced and subset from variable masters (`fontTools`); two files with Cyrillic and Latin — Cormorant 600 and one variable Manrope 400–700; with two languages the set gains the “·” sign |
+| **Languages** | Russian is the main language; English lives at `/en/` after launch and is built as a draft until then: language files and translation overlays in `generator/data/locales/`, a translation lock, a language switcher |
 | **Graphics** | Inline SVG icons, responsive `WebP` (`Pillow`), decorative CSS backdrop with pointer parallax |
 | **Testing** | 1134 unit tests (`pytest`) + `check_prices.py`, `check_content.py` and `check_i18n.py` over the built site (BeautifulSoup4) |
 | **Analytics** | Yandex.Metrica: clicks on contact links are sent as the `contact` goal (channel, page, button place; `contacts by page` branch), exits to other sites as visit params `exits by page` |
@@ -148,7 +149,7 @@ flowchart LR
   `@graph` (`Organization` + `BeautySalon` + `WebSite`), and pages append their own nodes:
   `Service`, `FAQPage`, `BreadcrumbList`, `ItemList` and `OfferCatalog`, where **every
   price-list item is its own `Offer` with a numeric price**. The `AggregateOffer` range is
-  derived from that same catalogue and cannot contradict it. Items that aren't sold
+  derived from that same catalog and cannot contradict it. Items that aren't sold
   separately (a thickness surcharge, a per-unit price for injectables) are flagged in the
   price list and stay out of the markup — otherwise the site would advertise a price you
   can't actually buy at.
@@ -161,12 +162,12 @@ flowchart LR
 
 - **⚡ Performance.** Eleven CSS layers are concatenated into one minified `bundle.min.css`
   (one render-blocking request instead of eleven), the LCP image is preloaded, and fonts are
-  instanced from variable masters: ten files and 220 KB became five and 70 KB. Page weight
+  instanced from variable masters: ten files and 220 KB became two files and ~41 KB (Cormorant 600, variable Manrope 400–700). Page weight
   dropped 51–60% across own files — home 512 → 306 KB, service page 362 → 215 KB. Measured
   on the live domain (Lighthouse 13, mobile profile, median of three runs): Accessibility
   100, SEO 100, Performance 93–99, CLS 0. Best Practices sits at 77 — third-party cookies
   from Yandex.Metrica, the deliberate price of having analytics. Two "obvious"
-  optimisations were A/B tested and rejected on measurement: inlining CSS into `<head>`
+  optimizations were A/B tested and rejected on measurement: inlining CSS into `<head>`
   made LCP worse, and deferring Metrica changed nothing.
   Clicks on contact links (WhatsApp, Telegram, Instagram) are counted by one handler in
   `partials/metrika.html.j2`: `generator/contacts.py` puts `data-contact` and `data-place` marks on
@@ -181,9 +182,9 @@ flowchart LR
 
 - **🌐 Two languages from the same sources.** Russian is the main language: prices, structure
   and the set of pages come from it, while English is a translation overlay in
-  `generator/data/locales/en/` (copy, price list, shelf, glossary, privacy policy). English pages live under
-  `/en/`, each pair of pages carries reciprocal `hreflang`, and `x-default` is the English
-  version. The language is switched with an EN/RU pill in the header and a “Русский · English”
+  `generator/data/locales/en/` (copy, price list, shelf, glossary, privacy policy). After launch, English pages live under
+  `/en/`, each indexable pair of pages carries reciprocal `hreflang` (the privacy policy and the 404 page have none), and `x-default` is the English
+  version. After launch the language is switched with an EN/RU pill in the header and a “Русский · English”
   line in the footer; there is no redirect by browser language — the visitor chooses. The
   `multilingual.css` layer goes last in the bundle and only with two languages.
   `check_i18n.py` checks page pairs, `hreflang`, links and the alphabet of each language, and
@@ -194,11 +195,11 @@ flowchart LR
   while SEO URLs are always absolute. `CNAME` is emitted into the artifact so the deploy
   never resets the custom domain.
 
+- **🤖 `llms.txt` for AI assistants.** The generator publishes a machine-readable site map
+  per the [llmstxt.org](https://llmstxt.org) standard — categories, services, products, prices and contacts.
 - **🛍 A shelf without a cart.** `/kosmetika/` lists the products the salon sells as cards
   with `Product` + `Offer` markup; the sale happens in a messenger, and every price is
   checked against `products.yml` by the same parity test that guards service prices.
-- **🤖 `llms.txt` for AI assistants.** The generator publishes a machine-readable site map
-  per the [llmstxt.org](https://llmstxt.org) standard — categories, services, prices, contacts.
 
 ---
 
@@ -280,9 +281,9 @@ Pushing to `main` triggers GitHub Actions: the workflow installs dependencies, r
 and deploys to GitHub Pages. The production domain `th.neva.beauty` is wired up
 via `CNAME`.
 
-**Translation lock.** When you edit Russian text, update the English translation in `generator/data/locales/en/` in the same change and re-lock it: `python generator/lock_translation.py en`; otherwise pytest and the draft build fail and the deploy stops. `python generator/translation_status.py en` shows what is still untranslated; the lock is not set until it reports zero problems.
+**Translation lock.** When you edit Russian text, update the English translation in `generator/data/locales/en/` in the same change and re-lock it: `python generator/lock_translation.py en`; otherwise pytest and the draft build fail and the deploy stops. `python generator/translation_status.py en` shows what is still untranslated; the lock is not set until it reports zero problems, not counting the lock group.
 
-**English publication order.** Until English launches, `generator/data/site.yml` holds `locales: [ru]` and `preview_locales: [en]`: the production build stays Russian and unchanged, with no switcher and no `multilingual.css` layer. English is built as a draft — `python generator/build.py --preview` puts both languages into `.preview/th.neva.beauty/`, and a separate CI step runs the same three checks over them; the draft never reaches publication. The launch is a single commit: `en` moves into `locales`, `preview_locales` becomes `[]`, and the build output (`/en/`, sitemap, `llms.txt`, fonts) goes in with it.
+**English publication order.** Until English launches, `generator/data/site.yml` holds `locales: [ru]` and `preview_locales: [en]`: the production build stays Russian and unchanged, with no switcher and no `multilingual.css` layer. English is built as a draft — `python generator/build.py --preview` puts both languages into `.preview/th.neva.beauty/`, and a separate CI step runs the same three checks over them; the draft never reaches publication. The launch is a single commit: `en` moves into `locales`, `preview_locales` becomes `[]`, and the commit takes in the whole `th.neva.beauty/` folder (`/en/`, sitemap, `llms.txt`, fonts) and `generator/data/lastmod.json`.
 
 After the deploy a separate job tells Bing and Yandex via IndexNow which pages
 changed: `indexnow.py` compares every built page with the live one (asset
@@ -298,11 +299,11 @@ with the structure generated automatically from the taxonomy:
 
 | Category | Services |
 |---|---|
-| **Hair** | care and colouring · Tokio Inkarami · perm · keratin straightening · Davines Naturaltech |
-| **Hair removal** | laser · electrolysis · sugaring |
-| **Hardware cosmetology** | RF microneedling · SMAS lifting · tattoo and PMU removal · M22 photorejuvenation |
-| **Cosmetology** | facial care · botulinum therapy |
-| **Body contouring** | endosphere therapy · professional massage |
+| **Hair** | Hair Services · Tokio Inkarami · Bio Perm · Keratin Treatment & Hair Botox · Davines Naturaltech Tailoring |
+| **Hair Removal** | Laser Hair Removal · Electrolysis · Sugaring |
+| **Device-Based Treatments** | RF Microneedling · HIFU Treatment · Tattoo & Permanent Makeup Removal · M22 Photorejuvenation |
+| **Facials & Injections** | Facial Treatments · Botulinum Toxin Injections |
+| **Body Contouring** | Endosphere Therapy · Professional Massage |
 
 ---
 
