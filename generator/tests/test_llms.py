@@ -207,8 +207,8 @@ def test_english_block_lists_privacy_policy_once():
 
 
 def test_russian_block_has_no_privacy_policy():
-    """Русский блок остаётся байт в байт: политики в нём нет и при двух языках в сборке."""
+    """В блоке основного языка строки политики нет: маршруты здесь на одном языке.
+    Побайтное равенство опубликованному блоку держит test_russian_llms_block_unchanged."""
     routes = make_routes(CONTENT)
     block = build_llms(SITE, CONTENT, PRICES, None, LOCALE, routes)
-    assert routes.url(LOCALE, PRIVACY) not in block
     assert "/privacy" not in block
