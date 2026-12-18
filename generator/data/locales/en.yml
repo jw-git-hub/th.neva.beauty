@@ -131,7 +131,7 @@ ui:
     col_service: "Service"
     col_price: "Price"
     price_cta: "Does the price work for you? Message us and we'll book a time."
-    booking_lead: "Message us and we'll check whether {title} would be right for you and suggest an available time."
+    booking_lead: "Message us and we'll check whether {title} would be right for you, then suggest an available time."
     related_eyebrow: "Pair It With"
     related_title: "What Clients Choose along with {title}"
     catalog_name: "{title} — prices"
