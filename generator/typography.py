@@ -30,6 +30,10 @@ _NUMBER_WORD_RE = re.compile(r"(?<=\d) (?=[^\W\d_])")
 # следующий сосед, а не за число («฿15,000 on Morpheus8.» иначе одна цепочка в 25 знаков).
 _STANDALONE_NUMBER_WORD = r"\b(\d+(?:[.,]\d+)*) (?=(?!(?:{short})(?![\w-]))[^\W\d_])"
 
+# Диапазон «3 to 6»: первое число держит слово диапазона, если за ним снова число.
+# Слово после него к этому моменту уже склеено с числом (пробел или NBSP).
+_RANGE_NUMBER_WORD = r"\b(\d+(?:[.,]\d+)*) (?=(?:{words})[ \u00a0]\d)"
+
 _PROTECTED_RE = re.compile(
     rf"<!--.*?-->|<({'|'.join(PROTECTED_TAGS)})\b[^>]*>.*?</\1\s*>",
     re.DOTALL | re.IGNORECASE)
@@ -44,6 +48,7 @@ class _LanguagePatterns:
     short_at_end: Optional[re.Pattern]
     before_particle: Optional[re.Pattern]
     number_word: tuple  # (выражение, замена) склейки числа со словом
+    number_range: Optional[re.Pattern]
 
 
 def _alternation(words):
@@ -60,6 +65,13 @@ def _number_word_rule(rules):
     return standalone, rf"\1{NBSP}"
 
 
+def _number_range_rule(rules):
+    """Выражение склейки первого числа диапазона со словом; None — у языка слов диапазона нет."""
+    if not rules.range_words:
+        return None
+    return re.compile(_RANGE_NUMBER_WORD.format(words=_alternation(rules.range_words)), re.IGNORECASE)
+
+
 def _build_patterns(rules):
     """Пустой список слов не строит правило: пустая альтернатива «(?:)»
     склеила бы пробелы перед знаками препинания, сущностями и любым тегом."""
@@ -73,7 +85,8 @@ def _build_patterns(rules):
         particles = _alternation(rules.trailing_particles)
         before_particle = re.compile(rf" (?=(?:{particles})(?![\w-]))", re.IGNORECASE)
     number_word = _number_word_rule(rules)
-    return _LanguagePatterns(after_short, short_at_end, before_particle, number_word)
+    number_range = _number_range_rule(rules)
+    return _LanguagePatterns(after_short, short_at_end, before_particle, number_word, number_range)
 
 
 @lru_cache(maxsize=None)
@@ -92,6 +105,7 @@ def _glue_with(patterns, text):
     text = _BEFORE_DASH_RE.sub(NBSP, text)
     number_pattern, number_replacement = patterns.number_word
     text = number_pattern.sub(number_replacement, text)
+    text = _glue_rule(patterns.number_range, text)
     if patterns.before_particle:
         text = patterns.before_particle.sub(NBSP, text)
     return text

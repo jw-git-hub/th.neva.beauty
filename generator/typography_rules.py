@@ -14,6 +14,9 @@ class LanguageRules:
     # да, так собран опубликованный сайт; в английском нет — иначе склейка шире
     # экрана 250 px.
     word_number_glue: bool = True
+    # Слова диапазона между числами («3 to 6»): число перед ними держится за слово.
+    # Русскому не нужны: «от 3 до 6» склеено правилом числа со словом.
+    range_words: tuple = ()
 
 
 # Короткие предлоги, союзы и частицы: строка не должна на них заканчиваться.
@@ -31,7 +34,10 @@ ENGLISH_SHORT_WORDS = (
     "but", "as", "if", "so", "up", "is", "i", "with", "from", "&amp;",
 )
 
+ENGLISH_RANGE_WORDS = ("to",)
+
 RULES_BY_LANGUAGE = {
     "ru": LanguageRules(RUSSIAN_SHORT_WORDS, RUSSIAN_TRAILING_PARTICLES),
-    "en": LanguageRules(ENGLISH_SHORT_WORDS, (), word_number_glue=False),
+    "en": LanguageRules(
+        ENGLISH_SHORT_WORDS, (), word_number_glue=False, range_words=ENGLISH_RANGE_WORDS),
 }

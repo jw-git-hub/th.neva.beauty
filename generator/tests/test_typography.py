@@ -178,3 +178,26 @@ def test_russian_number_ending_a_word_still_holds_the_next_word():
 def test_english_result_is_stable_on_second_pass():
     once = glued("with the Morpheus8 and Scarlet S", ENGLISH)
     assert glued(once, ENGLISH) == once
+
+
+def test_english_range_is_glued_whole():
+    """«bio perm lasts 3 to 6 months» не рвётся после первого числа."""
+    assert glued("lasts 3 to 6 months", ENGLISH) == f"lasts 3{NBSP}to{NBSP}6{NBSP}months"
+    assert glued("From 30 to 90 Minutes", ENGLISH) == f"From{NBSP}30{NBSP}to{NBSP}90{NBSP}Minutes"
+    assert glued("to last 1.5 to 3 years", ENGLISH) == f"to{NBSP}last 1.5{NBSP}to{NBSP}3{NBSP}years"
+
+
+def test_english_range_glues_only_a_number_before_to_and_a_number():
+    assert glued("10 sessions to 20 days, 5 to relax", ENGLISH) == (
+        f"10{NBSP}sessions to{NBSP}20{NBSP}days, 5 to{NBSP}relax")
+    assert glued("with Morpheus8 to 5 areas", ENGLISH) == f"with{NBSP}Morpheus8 to{NBSP}5{NBSP}areas"
+
+
+def test_english_range_result_is_stable_on_second_pass():
+    once = glued("lasts 3 to 6 months", ENGLISH)
+    assert glued(once, ENGLISH) == once
+
+
+def test_russian_range_is_unchanged_by_the_english_rule():
+    assert glued("от 3 до 6 месяцев", RUSSIAN) == f"от{NBSP}3{NBSP}до{NBSP}6{NBSP}месяцев"
+    assert glued("lasts 3 to 6 months", RUSSIAN) == f"lasts 3{NBSP}to 6{NBSP}months"
