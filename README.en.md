@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Jinja2-templates-B41717?logo=jinja&logoColor=white" alt="Jinja2">
   <img src="https://img.shields.io/badge/SEO-JSON--LD%20/%20schema.org-FF9900" alt="JSON-LD">
-  <img src="https://img.shields.io/badge/Tests-953%20unit%20%2B%202%20end--to--end-0A9396" alt="953 unit tests and 2 end-to-end checks">
+  <img src="https://img.shields.io/badge/Tests-1134%20unit%20%2B%203%20end--to--end-0A9396" alt="1134 unit tests and 3 end-to-end checks">
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
   <img src="https://img.shields.io/badge/Hosting-GitHub%20Pages-222?logo=github&logoColor=white" alt="GitHub Pages">
   <img src="https://img.shields.io/badge/Lighthouse-A11y%20100%20%C2%B7%20SEO%20100%20%C2%B7%20Perf%2093--99-0CCE6B?logo=lighthouse&logoColor=white" alt="Lighthouse: A11y 100, SEO 100, Performance 93-99">
@@ -25,7 +25,7 @@
 ## About
 
 **Neva Beauty — Koh Samui** is the website of a beauty salon on Koh Samui, Thailand.
-It serves Russian- and English-speaking clients: cosmetology and hardware procedures,
+The site is in two languages, Russian and English. Services: cosmetology and hardware procedures,
 hair removal, hair care and body contouring.
 
 This is a **migration of a running business off the Tilda page builder onto a custom
@@ -35,8 +35,8 @@ and the output is clean static HTML served for free from GitHub Pages on a custo
 domain: no CMS, no database, no paid hosting, no builder subscription.
 
 Everything a visitor sees is assembled from single sources of truth, and
-**193 prices plus the quality of all 25 pages are guarded by automated checks inside
-the deploy pipeline** — a wrong price or a broken link physically cannot reach production.
+**193 prices plus the quality of all 25 pages in each language are guarded by automated
+checks inside the deploy pipeline** — a wrong price or a broken link physically cannot reach production.
 
 <table>
   <tr>
@@ -75,10 +75,11 @@ the deploy pipeline** — a wrong price or a broken link physically cannot reach
 | **Templating** | Jinja2 (inheritance, macros, partials) |
 | **Data** | YAML (`site.yml`, `content.yml`, `products.yml`) + JSON (`prices.json`) |
 | **SEO / AI data** | JSON-LD (schema.org) `@graph`, `sitemap.xml`, `llms.txt`, `robots.txt` |
-| **Styling** | Plain CSS, ten cascade layers, minified into one bundle via `rcssmin` |
-| **Fonts** | Self-hosted Cormorant + Manrope: instanced and subset from variable masters (`fontTools`) |
+| **Styling** | Plain CSS, eleven cascade layers (a twelfth, `multilingual.css`, with two languages), minified into one bundle via `rcssmin` |
+| **Fonts** | Self-hosted Cormorant + Manrope: instanced and subset from variable masters (`fontTools`); one file per style with Cyrillic and Latin, for both languages, and with two languages the set gains the “·” sign |
+| **Languages** | Russian is the main language, English lives at `/en/`: language files and translation overlays in `generator/data/locales/`, a translation lock, a language switcher |
 | **Graphics** | Inline SVG icons, responsive `WebP` (`Pillow`), decorative CSS backdrop with pointer parallax |
-| **Testing** | 953 unit tests (`pytest`) + `check_prices.py` and `check_content.py` over the built site (BeautifulSoup4) |
+| **Testing** | 1134 unit tests (`pytest`) + `check_prices.py`, `check_content.py` and `check_i18n.py` over the built site (BeautifulSoup4) |
 | **Analytics** | Yandex.Metrica: clicks on contact links are sent as the `contact` goal (channel, page, button place; `contacts by page` branch), exits to other sites as visit params `exits by page` |
 | **CI/CD** | GitHub Actions → GitHub Pages, custom domain via `CNAME` |
 
@@ -97,6 +98,7 @@ flowchart LR
         B["content.yml<br/>copy · FAQ · taxonomy"]
         C["prices.json<br/>service price reference"]
         P["products.yml<br/>product shelf reference"]
+        L["locales/<br/>languages · translation overlays"]
     end
     subgraph GEN["generator/"]
         D["build.py<br/>orchestrator"]
@@ -107,11 +109,12 @@ flowchart LR
     B --> D
     C --> D
     P --> D
+    L --> D
     D --> E
     D --> F
     E --> G["Static HTML<br/>th.neva.beauty/"]
     F --> G
-    G --> H{{"check_prices.py · check_content.py · pytest<br/>deploy gates"}}
+    G --> H{{"check_prices.py · check_content.py · check_i18n.py · pytest<br/>deploy gates"}}
     H -->|OK| I["GitHub Actions"]
     I --> J["🌐 GitHub Pages<br/>th.neva.beauty"]
 ```
@@ -134,8 +137,8 @@ flowchart LR
   the figure from the price list — a service description and its FAQ cannot drift away
   from the table, even if someone forgets about them while editing.
 
-- **🛡 Page quality under end-to-end checks.** `check_content.py` walks all 25 built pages
-  and fails the build on a trace of the old brand, a broken internal link, a missing
+- **🛡 Page quality under end-to-end checks.** `check_content.py` walks all 25 built pages of each
+  language and fails the build on a trace of the old brand, a broken internal link, a missing
   image, duplicate meta tags, a wrong OG image size, invalid JSON-LD, a skipped heading
   level — and even on a glyph missing from the subset fonts. That last one is the price
   of self-hosting: a single Latin letter in a device name would silently fall back to a
@@ -156,8 +159,8 @@ flowchart LR
   exist. Master shots and the slicing rules live outside the published folder — only
   pixels somebody will actually download get deployed.
 
-- **⚡ Performance.** Nine CSS layers are concatenated into one minified `bundle.min.css`
-  (one render-blocking request instead of ten), the LCP image is preloaded, and fonts are
+- **⚡ Performance.** Eleven CSS layers are concatenated into one minified `bundle.min.css`
+  (one render-blocking request instead of eleven), the LCP image is preloaded, and fonts are
   instanced from variable masters: ten files and 220 KB became five and 70 KB. Page weight
   dropped 51–60% across own files — home 512 → 306 KB, service page 362 → 215 KB. Measured
   on the live domain (Lighthouse 13, mobile profile, median of three runs): Accessibility
@@ -175,6 +178,16 @@ flowchart LR
   changed: the build compares a digest of the HTML against a journal, with asset
   fingerprints excluded from it. Search engines don't get 25 "updated" pages after one
   comma is fixed in the stylesheet.
+
+- **🌐 Two languages from the same sources.** Russian is the main language: prices, structure
+  and the set of pages come from it, while English is a translation overlay in
+  `generator/data/locales/en/` (copy, price list, shelf, glossary, privacy policy). English pages live under
+  `/en/`, each pair of pages carries reciprocal `hreflang`, and `x-default` is the English
+  version. The language is switched with an EN/RU pill in the header and a “Русский · English”
+  line in the footer; there is no redirect by browser language — the visitor chooses. The
+  `multilingual.css` layer goes last in the bundle and only with two languages.
+  `check_i18n.py` checks page pairs, `hreflang`, links and the alphabet of each language, and
+  the translation lock keeps a Russian edit from shipping without its English counterpart.
 
 - **🌿 Preview and production from one build.** A `base_path` parameter prefixes asset
   links for a GitHub Pages sub-path preview and stays empty on the production domain —
@@ -203,6 +216,9 @@ flowchart LR
 │  ├─ check_prices.py         #   price-parity test
 │  ├─ check_content.py        #   end-to-end page quality checks
 │  ├─ check_i18n.py           #   language checks: page pairs, hreflang, links, alphabet
+│  ├─ language_switch.py      #   language switcher links
+│  ├─ translation_status.py   #   what is still untranslated: `translation_status.py en`
+│  ├─ lock_translation.py     #   translation lock: `lock_translation.py en`
 │  ├─ make_images.py          #   WebP derivative slicing (run manually)
 │  ├─ make_product_images.py  #   product master frames from brand renders (manual)
 │  ├─ make_fonts.py           #   font instancing and subsetting (run manually)
@@ -211,14 +227,14 @@ flowchart LR
 │  │  ├─ content.yml          #   copy, FAQ, taxonomy
 │  │  ├─ prices.json          #   service price reference (source of truth)
 │  │  ├─ products.yml         #   product shelf reference (source of truth)
-│  │  ├─ locales/             #   languages: language file, policy, translation overlays
+│  │  ├─ locales/             #   languages: <code>.yml, <code>/ folder — overlays, glossary, policy, lock
 │  │  └─ lastmod.json         #   page digest journal for the sitemap
-│  ├─ sources/                #   build inputs: css · icons · img · fonts
+│  ├─ sources/                #   build inputs: css · icons · img · fonts (fonts/multilingual — fonts with the “·” sign)
 │  ├─ templates/              #   Jinja2 templates and partials
-│  └─ tests/                  #   953 unit tests (pytest)
+│  └─ tests/                  #   1134 unit tests (pytest)
 │
 ├─ th.neva.beauty/            # Generated site (served by GitHub Pages)
-│  ├─ index.html · <services>/ · <categories>/ · kosmetika/
+│  ├─ index.html · <services>/ · <categories>/ · kosmetika/ · en/ (after the English launch)
 │  ├─ assets/  css · js · fonts · img
 │  ├─ sitemap.xml · llms.txt · robots.txt · CNAME · 404.html
 │
@@ -240,18 +256,21 @@ from — CSS layers, SVG icons, master shots, variable font masters — lives in
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2. Build the site into th.neva.beauty/
+# 2. Build the site into th.neva.beauty/ and the English draft into .preview/ (outside git)
 python generator/build.py
+python generator/build.py --preview
 
 # 3. Gates: price accuracy, page quality, unit tests
 cd generator && python check_prices.py && cd ..
 python generator/check_content.py
 python generator/check_i18n.py
 pytest generator/tests -q
+# the same checks on the draft: check_prices.py, check_content.py and check_i18n.py with --preview
 
 # 4. Preview locally
 python -m http.server -d th.neva.beauty 8000
 # → http://localhost:8000
+# draft: python -m http.server -d .preview/th.neva.beauty 8001
 ```
 
 ## ☁️ Deployment
@@ -261,7 +280,9 @@ Pushing to `main` triggers GitHub Actions: the workflow installs dependencies, r
 and deploys to GitHub Pages. The production domain `th.neva.beauty` is wired up
 via `CNAME`.
 
-**Translation lock.** When you edit Russian text, update the English translation in `generator/data/locales/en/` in the same change and re-lock it: `python generator/lock_translation.py en`; otherwise pytest and the draft build fail and the deploy stops.
+**Translation lock.** When you edit Russian text, update the English translation in `generator/data/locales/en/` in the same change and re-lock it: `python generator/lock_translation.py en`; otherwise pytest and the draft build fail and the deploy stops. `python generator/translation_status.py en` shows what is still untranslated; the lock is not set until it reports zero problems.
+
+**English publication order.** Until English launches, `generator/data/site.yml` holds `locales: [ru]` and `preview_locales: [en]`: the production build stays Russian and unchanged, with no switcher and no `multilingual.css` layer. English is built as a draft — `python generator/build.py --preview` puts both languages into `.preview/th.neva.beauty/`, and a separate CI step runs the same three checks over them; the draft never reaches publication. The launch is a single commit: `en` moves into `locales`, `preview_locales` becomes `[]`, and the build output (`/en/`, sitemap, `llms.txt`, fonts) goes in with it.
 
 After the deploy a separate job tells Bing and Yandex via IndexNow which pages
 changed: `indexnow.py` compares every built page with the live one (asset
@@ -272,8 +293,8 @@ page, run the workflow manually with the `indexnow_all` box ticked.
 
 ## 🧭 Site content
 
-**5 categories · 16 services · 193 price-list items · 25 pages**, with the structure
-generated automatically from the taxonomy:
+**5 categories · 16 services · 193 price-list items · 25 pages per language (50 across two)**,
+with the structure generated automatically from the taxonomy:
 
 | Category | Services |
 |---|---|
