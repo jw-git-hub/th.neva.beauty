@@ -126,6 +126,7 @@ ui:
       sun: "Sun & sea"
       course: "Time between sessions"
       effect: "When you'll see results"
+      lasts: "How long it lasts"
     price_tabs_label: "Price list sections: {title}"
     price_section_default: "Prices"
     col_service: "Service"

@@ -28,7 +28,7 @@ CONTENT_FIELDS = (
     "seo_title", "seo_desc", "og_title", "title", "h1", "nav_label", "intro", "booking_title",
     "hero_kicker", "hero_title_lines", "hero_sub", "hero_image_alt", "image_alt", "about_lead",
     "benefits_title", "overview_title", "overview_note", "price_title", "price_note",
-    "duration", "sun", "included", "course", "effect", "q", "a", "text", "label", "columns",
+    "duration", "sun", "included", "course", "effect", "lasts", "q", "a", "text", "label", "columns",
     "cells", "llms_description",
 )
 # Поля products.yml. Из мастера без перевода остаются slug, services, icon, image, name

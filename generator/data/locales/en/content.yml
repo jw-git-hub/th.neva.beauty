@@ -571,7 +571,7 @@ services:
     duration: 1.5–2 hours
     included: 'Numbing cream and aftercare: a cream and SPF. A follow-up assessment a month later.'
     sun: No strong sun exposure or swimming in the sea for a week before the treatment and a week after.
-    effect: Results of a course are stated to last 1.5 to 3 years; this varies from person to person and
+    lasts: Results of a course are stated to last 1.5 to 3 years; this varies from person to person and
       depends on age, skin condition and how you care for your skin.
     course: Once a month.
     intro: RF microneedling at Neva Beauty — Koh Samui, a beauty salon in Thailand, is a device-based
@@ -1154,7 +1154,7 @@ services:
     booking_title: Book a Bio Perm
     image_alt: Long hair styled in big, bouncy curls — Neva Beauty salon on Koh Samui
     duration: 4–5 hours
-    effect: The manufacturer of the organic formulas states that a bio perm lasts 3 to 6 months; the curl
+    lasts: The manufacturer of the organic formulas states that a bio perm lasts 3 to 6 months; the curl
       relaxes gradually into soft waves.
     included: Shampoo, haircut and styling after the treatment. At-home care products are paid for separately.
     intro: A bio perm at Neva Beauty — Koh Samui, a beauty salon in Thailand, is a gentle perming technique
@@ -1215,7 +1215,7 @@ services:
     duration: 3 hours or more
     sun: 'You can swim, but salt water and chlorinated pool water wash the formula out faster: if you
       swim every day, the smoothness will fade before the stated period is up.'
-    effect: Hair stays smooth for a stated 4 to 6 months; how long it actually lasts depends on your hair
+    lasts: Hair stays smooth for a stated 4 to 6 months; how long it actually lasts depends on your hair
       structure and at-home care.
     included: Shampoo, haircut and styling after the treatment. At-home care products are paid for separately.
     intro: 'Keratin straightening and hair botox at Neva Beauty — Koh Samui, a beauty salon in Thailand,

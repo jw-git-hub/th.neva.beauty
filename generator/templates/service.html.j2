@@ -77,6 +77,7 @@
           ('sun',      t('service.facts.sun'),      svc.sun),
           ('repeat',   t('service.facts.course'),   svc.course),
           ('sparkles', t('service.facts.effect'),   svc.effect),
+          ('sparkles', t('service.facts.lasts'),    svc.lasts),
         ] | selectattr('2') | list %}
     {%- if facts %}
     <dl class="svc-facts" data-reveal>

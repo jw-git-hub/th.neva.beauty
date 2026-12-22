@@ -94,6 +94,7 @@ ui:
       sun: "Солнце и море"
       course: "Интервал в курсе"
       effect: "Когда виден результат"
+      lasts: "Сколько держится"
     price_tabs_label: "Разделы прайса — {title}"
     price_section_default: "Цены"
     col_service: "Услуга"
