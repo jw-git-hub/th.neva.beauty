@@ -14,10 +14,18 @@
 
 /* ---- header ---- */
 .site-header{position:sticky;top:0;z-index:var(--z-header);
-  background:color-mix(in srgb,var(--bg) 70%,transparent);
+  background:var(--bg);
   backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
   border-bottom:1px solid transparent;
   transition:box-shadow var(--t-mid) var(--ease),background var(--t-mid) var(--ease),border-color var(--t-mid) var(--ease)}
+/* Стекло — только там, где браузер знает color-mix (Safari с 16.2). Запасной цвет
+   стоит строкой выше, а не рядом в одном правиле: значение с var() внутри
+   color-mix проходит разбор в любом браузере и только потом обнуляется, так что
+   старый браузер не вернулся бы к запасной строке и оставил шапку без фона.
+   То же у остальных четырёх смесей: сплошной цвет в правиле, смесь — под @supports. */
+@supports (background:color-mix(in srgb,red,blue)){
+  .site-header{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+}
 /* Прокрученная шапка — непрозрачная и без размытия. Липкий элемент с
    backdrop-filter заставляет браузер пересобирать подложку под ним на каждом
    кадре скролла, а видно её там всё равно не было: фон закрывал 88%. Наверху
@@ -285,10 +293,13 @@
 .drawer__link.is-active,.drawer__sub.is-active{background:var(--surface);color:var(--rose-deep);font-weight:600}
 .drawer__link.is-active::before,.drawer__sub.is-active::before{height:1.4rem}
 
-/* pinned footer: CTA + socials */
+/* pinned footer: CTA + socials. Запасной #F7EDE8 — смесь surface 60% с bg, посчитанная. */
 .drawer__footer{flex:none;padding:var(--sp-4) var(--sp-6) calc(var(--sp-6) + env(safe-area-inset-bottom,0px));
-  border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 60%,var(--bg));
+  border-top:1px solid var(--line);background:#F7EDE8;
   display:flex;flex-direction:column;gap:var(--sp-4)}
+@supports (background:color-mix(in srgb,red,blue)){
+  .drawer__footer{background:color-mix(in srgb,var(--surface) 60%,var(--bg))}
+}
 .drawer__cta{width:100%}
 .drawer__socials{display:flex;justify-content:space-between;gap:var(--sp-2)}
 .drawer__socials a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;
@@ -334,13 +345,13 @@ html.no-scroll,body.no-scroll{overflow:hidden;overscroll-behavior:none}
 .site-footer__places,.site-footer__shop{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-6)}
 .site-footer__place{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-300);color:var(--ink);
   transition:color var(--t-fast) var(--ease)}
-.site-footer__place:hover{color:var(--rose)}
+.site-footer__place:hover{color:var(--rose-deep)}
 .site-footer__place-pin{flex:none;width:15px;height:15px;color:var(--rose-soft)}
 .site-footer__place:hover .lead-arrow{transform:translateX(3px);color:var(--rose-deep)}
 /* Текущий салон остаётся ссылкой на свою же главную, но подписан: иначе строки
    выглядят одинаково и непонятно, на чьём сайте гость сейчас. */
 .site-footer__place-here{font-size:var(--fs-200);letter-spacing:.08em;text-transform:uppercase;
-  color:var(--rose);border:1px solid var(--line);border-radius:var(--radius-pill);padding:.1rem .5rem}
+  color:var(--rose-deep);border:1px solid var(--line);border-radius:var(--radius-pill);padding:.1rem .5rem}
 .site-footer__title{font-family:var(--font-body);font-size:var(--fs-200);letter-spacing:.12em;text-transform:uppercase;
   color:var(--muted);margin-bottom:var(--sp-3);font-weight:600}
 .site-footer__col{display:flex;flex-direction:column;gap:var(--sp-2)}
@@ -354,10 +365,10 @@ html.no-scroll,body.no-scroll{overflow:hidden;overscroll-behavior:none}
   .site-footer__col--wide .site-footer__link{display:block;margin-bottom:var(--sp-2)}
 }
 .site-footer__link{color:var(--ink);font-size:var(--fs-300)}
-.site-footer__link:hover{color:var(--rose)}
+.site-footer__link:hover{color:var(--rose-deep)}
 .site-footer__bottom{display:flex;flex-wrap:wrap;gap:var(--sp-3);justify-content:space-between;
   padding-block:var(--sp-6);border-top:1px solid var(--line);color:var(--muted);font-size:var(--fs-200)}
-.site-footer__bottom a:hover{color:var(--rose)}
+.site-footer__bottom a:hover{color:var(--rose-deep)}
 
 /* shared section heading + card (used by home/service) */
 .section-head{text-align:center;max-width:640px;margin:0 auto var(--sp-12)}
@@ -472,6 +483,7 @@ html.no-scroll,body.no-scroll{overflow:hidden;overscroll-behavior:none}
 .cat-card:hover .cat-card__more .icon,.related-card:hover .related-card__more .icon{transform:translateX(4px)}
 
 /* ===== ПЛИТКА ПРЕИМУЩЕСТВА ===== */
+/* Запасная обводка #F0DCD5 — rose-soft 20% на фоне кружка surface-2, посчитанная. */
 /* .benefit на главной и .svc-benefit на странице услуги различаются только
    размером кружка. Кольцо + мягкая тень дают ему собственный контур: он читается
    одинаково при любом тоне «авроры» за полупрозрачной секцией (иначе сливается
@@ -479,7 +491,10 @@ html.no-scroll,body.no-scroll{overflow:hidden;overscroll-behavior:none}
 .benefit,.svc-benefit{text-align:center}
 .benefit__icon,.svc-benefit__icon{display:inline-flex;align-items:center;justify-content:center;
   border-radius:var(--radius-pill);background:var(--surface-2);color:var(--rose);margin-bottom:var(--sp-4);
-  border:1px solid color-mix(in srgb,var(--rose-soft) 20%,transparent);box-shadow:var(--shadow-sm)}
+  border:1px solid #F0DCD5;box-shadow:var(--shadow-sm)}
+@supports (background:color-mix(in srgb,red,blue)){
+  .benefit__icon,.svc-benefit__icon{border:1px solid color-mix(in srgb,var(--rose-soft) 20%,transparent)}
+}
 .benefit h3,.svc-benefit h3{font-size:var(--fs-500);margin-bottom:var(--sp-2)}
 .benefit p,.svc-benefit p{color:var(--muted);font-size:var(--fs-300)}
 

@@ -5,7 +5,7 @@
   <div class="container site-footer__inner">
     <div class="site-footer__col">
       <span class="site-footer__logo brand-mark">{{ brand_mark(site.brand, site.brand_location) }}</span>
-      {{ loc_list(site) }}
+      {{ loc_list(site, page.id == 'home') }}
       {#- Витрина — не услуга: в списке «Услуги» она стояла строкой среди
           процедур, и там её не находили. Блок свой, с заголовком, и идёт перед
           услугами — в том же порядке, что в меню. #}

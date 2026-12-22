@@ -53,7 +53,11 @@
 .svc-facts__value{margin:0;color:var(--ink)}
 
 /* ===== PRICELIST ===== */
-.pricelist-section{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+/* Запасной #F7EBE6 — surface 72% на bg, посчитанный; смесь — под @supports. */
+.pricelist-section{background:#F7EBE6}
+@supports (background:color-mix(in srgb,red,blue)){
+  .pricelist-section{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+}
 .pricelist{max-width:760px;margin-inline:auto}
 .pricelist__tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--sp-2);margin:0 auto var(--sp-8)}
 .pricelist__tab{font-family:inherit;font-size:var(--fs-300);font-weight:600;color:var(--muted);

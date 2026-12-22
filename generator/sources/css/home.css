@@ -41,8 +41,12 @@
 .cat-card__body h3{font-size:var(--fs-600)}
 
 /* ===== BENEFITS ===== */
-/* Полупрозрачный тон → аврора просвечивает сквозь полосу, фон непрерывен. */
-.benefits-section{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+/* Полупрозрачный тон → аврора просвечивает сквозь полосу, фон непрерывен.
+   Запасной #F7EBE6 — surface 72% на bg, посчитанный. */
+.benefits-section{background:#F7EBE6}
+@supports (background:color-mix(in srgb,red,blue)){
+  .benefits-section{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+}
 .benefits-grid{display:grid;gap:var(--sp-8);grid-template-columns:1fr}
 @media(min-width:560px){.benefits-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1024px){.benefits-grid{grid-template-columns:repeat(4,1fr)}}

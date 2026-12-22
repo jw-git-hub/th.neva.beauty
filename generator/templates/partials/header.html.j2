@@ -5,7 +5,7 @@
     {# Замок здесь собран не макросом brand_mark, а loc_switch: строка города —
        кнопка переключателя салонов, а кнопка не может стоять внутри ссылки.
        В подвале и дровере город ничего не открывает, там остаётся brand_mark. #}
-    {{ loc_switch(site, 'plumeria') }}
+    {{ loc_switch(site, 'plumeria', page.id == 'home') }}
     <nav class="nav" aria-label="{{ t('nav.main_label') }}">
       {% for item in site.nav %}
         {% if item.children %}

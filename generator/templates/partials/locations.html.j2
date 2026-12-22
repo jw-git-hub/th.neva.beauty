@@ -1,4 +1,9 @@
-{# Два салона бренда, два сайта. Список берётся из site.locations и одинаков на
+{# «Текущая страница» (aria-current) у своего салона — только на главной: ссылка
+   ведёт на главную, и на любой другой странице программа чтения объявила бы
+   текущей страницей не ту. Флаг is_home приходит из шапки и подвала: макрос
+   подключён без контекста страницы.
+
+   Два салона бренда, два сайта. Список берётся из site.locations и одинаков на
    обоих доменах: отличается только флаг current. Ссылка текущего салона ведёт
    на его же главную, чужого — на второй домен целиком.
 
@@ -14,7 +19,7 @@
 {# Переключатель в шапке. Строка города под названием и так стояла в фирменном
    замке — она и становится кнопкой: ширины шапке добавляет только галочка, а
    свободного места там 47 px на 1024 (см. комментарий у .site-header__cta). #}
-{% macro loc_switch(site, brand_icon) -%}
+{% macro loc_switch(site, brand_icon, is_home) -%}
 <div class="brand-mark site-header__logo loc" data-loc>
   {{ icon(brand_icon, 'brand-mark__flower') }}
   <span class="brand-mark__text">
@@ -24,7 +29,7 @@
   <div class="loc__menu">
     <p class="loc__lead">{{ t('locations.title') }}</p>
     {% for place in site.locations %}
-    <a class="loc__item{% if place.current %} is-active{% endif %}" href="{{ _href(place) }}"{% if not place.current %} rel="noopener"{% endif %}{% if place.current %} aria-current="page"{% endif %}>
+    <a class="loc__item{% if place.current %} is-active{% endif %}" href="{{ _href(place) }}"{% if not place.current %} rel="noopener"{% endif %}{% if place.current and is_home %} aria-current="page"{% endif %}>
       {{ icon('map-pin', 'loc__pin') }}
       <span class="loc__place"><span class="loc__city">{{ place.city }}</span><span class="loc__country">{{ place.country }}</span></span>
     </a>
@@ -35,11 +40,11 @@
 
 {# Строчки в подвале — под фирменным замком, в колонке, где до сих пор был
    только знак и пустое место. #}
-{% macro loc_list(site) -%}
+{% macro loc_list(site, is_home) -%}
 <div class="site-footer__places">
   <h2 class="site-footer__title">{{ t('locations.title') }}</h2>
   {% for place in site.locations %}
-  <a class="site-footer__place{% if place.current %} is-current{% endif %}" href="{{ _href(place) }}"{% if not place.current %} rel="noopener"{% endif %}{% if place.current %} aria-current="page"{% endif %}>
+  <a class="site-footer__place{% if place.current %} is-current{% endif %}" href="{{ _href(place) }}"{% if not place.current %} rel="noopener"{% endif %}{% if place.current and is_home %} aria-current="page"{% endif %}>
     {{ icon('map-pin', 'site-footer__place-pin') }}
     <span>{{ place.city }}, {{ place.country }}</span>
     {%- if place.current %}<span class="site-footer__place-here">{{ t('locations.here') }}</span>
