@@ -89,7 +89,11 @@ def test_aggregate_bounds_match_catalog():
         pairs = [bounds_of(offer) for offer in catalog_offers(slug)]
         aggregate = price_aggregate(PRICES[slug], CURRENCY)
         assert aggregate["low"] == min(low for low, _ in pairs), f"{slug}: неверный lowPrice"
-        assert aggregate["high"] == max(high for _, high in pairs), f"{slug}: неверный highPrice"
+        top = max(high for _, high in pairs)
+        open_top = any(bounds_of(offer)[1] == top and "price" not in offer
+                       and "maxPrice" not in offer["priceSpecification"]
+                       for offer in catalog_offers(slug))
+        assert aggregate["high"] == (None if open_top else top), f"{slug}: неверный highPrice"
 
 
 def test_aggregate_count_matches_catalog():

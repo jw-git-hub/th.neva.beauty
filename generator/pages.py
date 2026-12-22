@@ -10,6 +10,7 @@ rich_text.prepare_texts до сборки страниц, поэтому зде�
 from dataclasses import dataclass
 from pathlib import Path
 
+import images
 import schema
 import taxonomy
 from lastmod import LASTMOD_PLACEHOLDER
@@ -186,12 +187,23 @@ def build_service(ctx, slug):
                       services=ctx.content["services"])
 
 
+def _first_card_image(ctx, cat):
+    """Адрес картинки первой карточки услуги раздела — самого крупного её варианта,
+    того же файла, что стоит в `src` карточки. Обложки раздела на его странице нет:
+    разметка называет картинкой страницы то, что на ней видно. None — у карточки
+    картинки нет."""
+    services = ctx.content["services"]
+    first = next((services[slug] for slug in cat["services"] if slug in services), None)
+    if not first or not first.get("hero_image"):
+        return None
+    return ctx.site["base_url"] + f"/assets/img/{images.related_stem(first['hero_image'])}.webp"
+
+
 def _category_nodes(ctx, cat):
     url = ctx.url(cat["page_id"])
     services = ctx.content["services"]
     nodes = [
-        _webpage_node(ctx, cat["page_id"], cat,
-                      ctx.site["base_url"] + f"/assets/img/{cat['image']}.webp",
+        _webpage_node(ctx, cat["page_id"], cat, _first_card_image(ctx, cat),
                       schema.ITEMLIST_ID),
         schema.breadcrumb_node([{"name": ctx.t("nav.home"), "url": ctx.url(HOME)},
                                 {"name": cat["title"], "url": url}], url),

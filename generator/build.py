@@ -215,6 +215,9 @@ def prepare_locale_data(data, locale, routes, locales_dir=LOCALES_DIR):
     # с составом сайта после добавления или снятия услуги.
     site["business"]["knows_about"] = [svc["title"] for svc in content["services"].values()]
     prepare_texts(site, content, products, locale, routes, price_index(data.prices, prices, locale))
+    # Описание салона в разметке — тот же текст, что в первой строке справки для ИИ
+    # (llms.txt): одно описание на языке страницы, без отдельной строки в переводе.
+    site["business"]["description"] = content["llms_description"]
     return SiteData(site, content, prices, products)
 
 

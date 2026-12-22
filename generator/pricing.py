@@ -197,16 +197,25 @@ def price_aggregate(sections, currency):
 
     Считается из того же каталога, что и попозиционная разметка, поэтому
     диапазон не может разойтись с ценами конкретных услуг. Возвращает None,
-    если самостоятельных цен нет (числа не выдумываем, берём ровно из прайса)."""
-    bounds = catalog_bounds(sections)
-    if not bounds:
+    если самостоятельных цен нет (числа не выдумываем, берём ровно из прайса).
+
+    Если самая высокая позиция задана как «от … ฿», верхней цены у услуги нет:
+    high равен None, и разметка называет только нижнюю."""
+    offers = catalog_offers(sections)
+    if not offers:
         return None
-    values = [value for pair in bounds for value in pair]
-    offers = len(bounds)
-    return {"low": min(values), "high": max(values),
-            "count": offers, "currency": currency}
+    values = [value for offer in offers for value in offer_bounds(offer)]
+    return {"low": min(values), "high": None if top_is_open(offers) else max(values),
+            "count": len(offers), "currency": currency}
 
 
 def open_ended(offer):
     """Цена вида «от 6000 ฿»: нижняя граница есть, верхней нет."""
     return "price" not in offer and "max" not in offer
+
+
+def top_is_open(offers):
+    """Самая высокая цена среди предложений — цена «от»: потолка у прайса нет."""
+    bounds = [offer_bounds(offer) for offer in offers]
+    top = max(high for _, high in bounds)
+    return any(open_ended(offer) for offer, (_, high) in zip(offers, bounds) if high == top)

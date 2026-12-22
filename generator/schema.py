@@ -82,12 +82,13 @@ def business_nodes(site, languages):
     b = site["business"]
     org_ref = {"@id": base + "/" + ORG_ID}
 
+    logo = base + b.get("logo", "/favicon.svg")
     organization = {
         "@type": "Organization",
         "@id": base + "/" + ORG_ID,
         "name": brand,
         "url": base + "/",
-        "logo": base + b.get("logo", "/favicon.svg"),
+        "logo": logo,
     }
     if b.get("same_as"):
         organization["sameAs"] = b["same_as"]
@@ -104,11 +105,14 @@ def business_nodes(site, languages):
         "name": brand,
         "url": base + "/",
         "image": base + b.get("image", "/assets/img/hero.jpg"),
+        "logo": logo,
         "telephone": b["telephone"],
         "address": _postal_address(b["address"]),
         "areaServed": {"@type": "City", "name": b["address"]["locality"]},
         "parentOrganization": org_ref,
     }
+    if b.get("description"):
+        business["description"] = _plain(b["description"])
     if b.get("price_range"):
         business["priceRange"] = b["price_range"]
     if b.get("currency"):
@@ -425,9 +429,10 @@ def service_node(name, description, provider_ref, area_name, aggregate_offer=Non
             "@type": "AggregateOffer",
             "priceCurrency": aggregate_offer["currency"],
             "lowPrice": aggregate_offer["low"],
-            "highPrice": aggregate_offer["high"],
             "offerCount": aggregate_offer["count"],
         }
+        if aggregate_offer["high"] is not None:
+            node["offers"]["highPrice"] = aggregate_offer["high"]
     if offer_catalog:
         node["hasOfferCatalog"] = offer_catalog
     return node

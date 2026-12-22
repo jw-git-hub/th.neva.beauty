@@ -5,7 +5,7 @@
 как «от» звучит на конкретном языке.
 """
 from pricing import (FROM_MARK, NAME_PARTS_KEY, NAME_QUALIFIER_SEP, PRICE_TEXT_KEY, catalog_bounds, catalog_offers,
-                     format_price, is_from_price, item_offer, offer_bounds, open_ended,
+                     format_price, is_from_price, item_offer, offer_bounds, top_is_open,
                      price_name_parts, price_offer)
 from typography import NBSP
 
@@ -75,7 +75,7 @@ def price_span(sections_list, currency_sign, locale):
     bounds = [offer_bounds(offer) for offer in offers]
     top = max(high for _, high in bounds)
     low = min(low for low, _ in bounds)
-    if any(open_ended(offer) for offer, (_, hi) in zip(offers, bounds) if hi == top):
+    if top_is_open(offers):
         return locale.format_from(format_price(f"{low}{NBSP}{currency_sign}", locale.money))
     numbers = f"{low}" if low == top else f"{low}–{top}"
     return format_price(f"{numbers}{NBSP}{currency_sign}", locale.money)
