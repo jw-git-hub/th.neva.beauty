@@ -32,6 +32,8 @@ page:
       a: 'Describe in our chat what''s going on with your hair: it gets frizzy, gets static or the color fades after swimming in the sea. Or ask your stylist during your treatment — they can see your hair in person.'
     - q: 'Do you deliver?'
       a: 'Yes, Neva Beauty — Koh Samui ships products anywhere in Thailand. On Samui, it''s easier to pick them up at the salon — we''ll send you the address in our chat. There''s no shopping cart on the site: we discuss the delivery method and timing on <a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp</a> when you order.'
+    - q: 'Can I return a product?'
+      a: 'No, products can''t be returned. If you''re not sure what to choose, describe your hair or skin in our chat, and we''ll suggest what will work for you before you buy.'
 
 brands:
   - heading: 'Davines: Professional Hair Care from Italy'
@@ -112,7 +114,7 @@ brands:
         desc: 'An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The S (Silky) version leaves hair smooth and light.'
         image_alt: 'Tube of LEBEL IAU Cell Care 5S, 40 ml'
 
-  - heading: "Ph.\u00A0Hubby: Korean Sun Protection, One Gram at a Time"
+  - heading: "Ph.\u00A0Hubby: Korean Sunscreen, One Gram at a Time"
     lead: 'A Korean brand that specializes in sun protection. The idea behind it is precise dosing: one application on the face takes about a gram of cream. That''s why the cream comes in single-use stick packs of 1 g, and the tube comes with a measuring spoon. Every product is SPF 50+ PA++++.'
     products:
       - kind: 'Sunscreen in single-use stick packs'
