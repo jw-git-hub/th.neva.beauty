@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <link rel="stylesheet" href="/assets/css/bundle.min.css?v=81c60a18">
+  <link rel="stylesheet" href="/assets/css/bundle.min.css?v=3be152f7">
   
   
   <link rel="preload" as="image" href="/assets/img/massazh.webp" imagesrcset="/assets/img/massazh-320.webp 320w, /assets/img/massazh-480.webp 480w, /assets/img/massazh-560.webp 560w, /assets/img/massazh.webp 760w" imagesizes="(min-width:768px) 360px, (min-width:420px) 290px, calc((100vw - 48px) * 0.78)" fetchpriority="high">
@@ -25,11 +25,9 @@
   
   <script>
   (function () {
-    var DELAYS = [800, 2500, 6000];  // паузы перед повторными попытками, мс
+    var DELAYS = [800, 2500, 6000];
 
     function rememberSource(img) {
-      // Слушатель вешаем на саму картинку: её событие load, в отличие от error,
-      // до window в фазе capture не доходит — общий обработчик его не увидит.
       img.dataset.imgSrc = img.src;
       img.addEventListener('load', function () { delete img.dataset.imgError; }, { once: true });
     }
@@ -41,7 +39,6 @@
       img.dataset.imgRetry = attempt + 1;
       var src = img.dataset.imgSrc;
       setTimeout(function () {
-        // Параметр обязателен: без него браузер отдаёт запомненную ошибку, не запрос.
         img.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + (attempt + 1);
       }, DELAYS[attempt]);
     }
@@ -59,10 +56,12 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://th.neva.beauty/massazh/">
   <link rel="alternate" hreflang="ru" href="https://th.neva.beauty/massazh/">
-  <link rel="alternate" hreflang="x-default" href="https://th.neva.beauty/massazh/">
+  <link rel="alternate" hreflang="en" href="https://th.neva.beauty/en/massage/">
+  <link rel="alternate" hreflang="x-default" href="https://th.neva.beauty/en/massage/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Neva Beauty">
   <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Профессиональный массаж на Самуи — Neva Beauty">
   <meta property="og:description" content="Массаж тела, лица и антицеллюлитный массаж в салоне Neva Beauty на острове Самуи. Сеанс 1500 ฿, курс из 10 процедур — 15 000 ฿ и ещё один массаж в подарок.">
   <meta property="og:url" content="https://th.neva.beauty/massazh/">
@@ -147,7 +146,10 @@
       "@id": "https://th.neva.beauty/#website",
       "url": "https://th.neva.beauty/",
       "name": "Neva Beauty — Koh Samui",
-      "inLanguage": "ru",
+      "inLanguage": [
+        "ru",
+        "en"
+      ],
       "publisher": {
         "@id": "https://th.neva.beauty/#organization"
       }
@@ -165,7 +167,7 @@
         "@id": "https://th.neva.beauty/#business"
       },
       "inLanguage": "ru",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-22",
       "primaryImageOfPage": "https://th.neva.beauty/assets/img/massazh.webp",
       "breadcrumb": {
         "@id": "https://th.neva.beauty/massazh/#breadcrumb"
@@ -502,7 +504,7 @@
         </div>
         
       
-    </nav>
+    </nav><a class="lang-pill" href="/en/massage/" hreflang="en" lang="en" aria-label="EN — English version">EN</a>
     
     <a class="btn btn--primary site-header__cta" href="https://wa.me/79990289115?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F" target="_blank" rel="noopener" data-contact="whatsapp" data-place="header">Записаться</a>
     <button class="burger" data-drawer-open aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -539,7 +541,10 @@
   <nav class="drawer__nav">
     
       
-      <a class="drawer__link" href="/" style="--i:1">Главная</a>
+      <div class="drawer__home-row" style="--i:1">
+        <a class="drawer__link" href="/">Главная</a>
+        <a class="lang-pill" href="/en/massage/" hreflang="en" lang="en" aria-label="EN — English version">EN</a>
+      </div>
       
     
       
@@ -1139,8 +1144,8 @@
     </div>
   </div>
   <div class="site-footer__bottom container">
-    <span>© Neva Beauty — Koh Samui. Страница обновлена <time datetime="2026-12-07">7 декабря 2026 года</time></span>
-    <a href="/privacy/">Политика конфиденциальности</a>
+    <span>© Neva Beauty — Koh Samui. Страница обновлена <time datetime="2026-12-22">22 декабря 2026 года</time></span>
+    <a href="/privacy/">Политика конфиденциальности</a><p class="lang-line site-footer__langs"><span class="lang-line__current" lang="ru" aria-current="true">Русский</span><span class="lang-line__sep" aria-hidden="true"> · </span><a href="/en/massage/" hreflang="en" lang="en">English</a></p>
   </div>
 </footer>
   <script type="module" src="/assets/js/nav.js?v=18b29e8e"></script>

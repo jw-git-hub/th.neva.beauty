@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="/assets/css/bundle.min.css?v=3be152f7">
+  
+  
+  
+  
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-600.woff2" crossorigin>
+  
+  <script>
+  (function (root) {
+    var REVEAL_TIMEOUT_MS = 4000;
+    root.classList.add('js');
+    setTimeout(function () {
+      var script = document.getElementById('reveal-js');
+      if (!script || !script.dataset.ready) root.classList.remove('js');
+    }, REVEAL_TIMEOUT_MS);
+  })(document.documentElement);
+  </script>
+  
+  <script>
+  (function () {
+    var DELAYS = [800, 2500, 6000];
+
+    function rememberSource(img) {
+      img.dataset.imgSrc = img.src;
+      img.addEventListener('load', function () { delete img.dataset.imgError; }, { once: true });
+    }
+
+    function reloadLater(img) {
+      var attempt = Number(img.dataset.imgRetry || 0);
+      if (attempt >= DELAYS.length) return;
+      if (!img.dataset.imgSrc) rememberSource(img);
+      img.dataset.imgRetry = attempt + 1;
+      var src = img.dataset.imgSrc;
+      setTimeout(function () {
+        img.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + (attempt + 1);
+      }, DELAYS[attempt]);
+    }
+
+    addEventListener('error', function (event) {
+      var img = event.target;
+      if (!img || img.tagName !== 'IMG') return;
+      img.dataset.imgError = '';
+      reloadLater(img);
+    }, true);
+  })();
+  </script>
+  <title>Device-Based Skin Treatments on Koh Samui | Neva Beauty</title>
+  <meta name="description" content="Four device-based treatments at Neva Beauty on Koh Samui and how they differ: which work on skin firmness and which on pigment. Message us to book.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://th.neva.beauty/en/device-based-treatments/">
+  <link rel="alternate" hreflang="ru" href="https://th.neva.beauty/apparatnaya-kosmetologiya/">
+  <link rel="alternate" hreflang="en" href="https://th.neva.beauty/en/device-based-treatments/">
+  <link rel="alternate" hreflang="x-default" href="https://th.neva.beauty/en/device-based-treatments/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Neva Beauty">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Device-Based Treatments on Koh Samui | Neva Beauty">
+  <meta property="og:description" content="Four device-based treatments at Neva Beauty on Koh Samui and how they differ: which work on skin firmness and which on pigment. Message us to book.">
+  <meta property="og:url" content="https://th.neva.beauty/en/device-based-treatments/">
+  <meta property="og:image" content="https://th.neva.beauty/assets/img/og-apparatnaya-kosmetologiya.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="A face treatment with the M22 device — Neva Beauty salon on Koh Samui">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Device-Based Treatments on Koh Samui | Neva Beauty">
+  <meta name="twitter:description" content="Four device-based treatments at Neva Beauty on Koh Samui and how they differ: which work on skin firmness and which on pigment. Message us to book.">
+  <meta name="twitter:image" content="https://th.neva.beauty/assets/img/og-apparatnaya-kosmetologiya.jpg">
+  <meta name="twitter:image:alt" content="A face treatment with the M22 device — Neva Beauty salon on Koh Samui">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://th.neva.beauty/#organization",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "logo": "https://th.neva.beauty/assets/img/logo-neva-beauty.png",
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ],
+      "knowsAbout": [
+        "Hair Services",
+        "Tokio Inkarami",
+        "Bio Perm",
+        "Keratin Treatment & Hair Botox",
+        "Davines Naturaltech Tailoring",
+        "Laser Hair Removal",
+        "Electrolysis",
+        "Sugaring",
+        "RF Microneedling",
+        "HIFU Treatment",
+        "Tattoo & Permanent Makeup Removal",
+        "M22 Photorejuvenation",
+        "Facial Treatments",
+        "Botulinum Toxin Injections",
+        "Endosphere Therapy",
+        "Professional Massage"
+      ]
+    },
+    {
+      "@type": "BeautySalon",
+      "@id": "https://th.neva.beauty/#business",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "image": "https://th.neva.beauty/assets/img/og-cover-en.jpg",
+      "telephone": "+79990289115",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Koh Samui",
+        "addressCountry": "TH",
+        "addressRegion": "Surat Thani"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Koh Samui"
+      },
+      "parentOrganization": {
+        "@id": "https://th.neva.beauty/#organization"
+      },
+      "priceRange": "฿฿",
+      "currenciesAccepted": "THB",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+79990289115",
+        "availableLanguage": [
+          "Russian",
+          "English"
+        ]
+      },
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://th.neva.beauty/#website",
+      "url": "https://th.neva.beauty/",
+      "name": "Neva Beauty — Koh Samui",
+      "inLanguage": [
+        "ru",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://th.neva.beauty/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://th.neva.beauty/en/device-based-treatments/#webpage",
+      "url": "https://th.neva.beauty/en/device-based-treatments/",
+      "name": "Device-Based Skin Treatments on Koh Samui | Neva Beauty",
+      "description": "Four device-based treatments at Neva Beauty on Koh Samui and how they differ: which work on skin firmness and which on pigment. Message us to book.",
+      "isPartOf": {
+        "@id": "https://th.neva.beauty/#website"
+      },
+      "about": {
+        "@id": "https://th.neva.beauty/#business"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-12-22",
+      "primaryImageOfPage": "https://th.neva.beauty/assets/img/cat-apparatnaya-kosmetologiya.webp",
+      "breadcrumb": {
+        "@id": "https://th.neva.beauty/en/device-based-treatments/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://th.neva.beauty/en/device-based-treatments/#services"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://th.neva.beauty/en/device-based-treatments/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://th.neva.beauty/en/",
+          "url": "https://th.neva.beauty/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Device-Based Treatments",
+          "item": "https://th.neva.beauty/en/device-based-treatments/",
+          "url": "https://th.neva.beauty/en/device-based-treatments/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://th.neva.beauty/en/device-based-treatments/#services",
+      "name": "Device-Based Treatments",
+      "numberOfItems": 4,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "RF Microneedling",
+          "item": {
+            "@type": "Service",
+            "@id": "https://th.neva.beauty/en/rf-microneedling/#service",
+            "name": "RF Microneedling",
+            "url": "https://th.neva.beauty/en/rf-microneedling/"
+          },
+          "url": "https://th.neva.beauty/en/rf-microneedling/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "HIFU Treatment",
+          "item": {
+            "@type": "Service",
+            "@id": "https://th.neva.beauty/en/hifu-treatment/#service",
+            "name": "HIFU Treatment",
+            "url": "https://th.neva.beauty/en/hifu-treatment/"
+          },
+          "url": "https://th.neva.beauty/en/hifu-treatment/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tattoo & Permanent Makeup Removal",
+          "item": {
+            "@type": "Service",
+            "@id": "https://th.neva.beauty/en/tattoo-removal/#service",
+            "name": "Tattoo & Permanent Makeup Removal",
+            "url": "https://th.neva.beauty/en/tattoo-removal/"
+          },
+          "url": "https://th.neva.beauty/en/tattoo-removal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "M22 Photorejuvenation",
+          "item": {
+            "@type": "Service",
+            "@id": "https://th.neva.beauty/en/m22-photorejuvenation/#service",
+            "name": "M22 Photorejuvenation",
+            "url": "https://th.neva.beauty/en/m22-photorejuvenation/"
+          },
+          "url": "https://th.neva.beauty/en/m22-photorejuvenation/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://th.neva.beauty/en/device-based-treatments/#faq",
+      "url": "https://th.neva.beauty/en/device-based-treatments/",
+      "mainEntityOfPage": {
+        "@id": "https://th.neva.beauty/en/device-based-treatments/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What device-based treatments does Neva Beauty offer on Samui?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Neva Beauty — Koh Samui offers four device-based treatments: RF Microneedling with the Morpheus8 and Scarlet S devices, HIFU Treatment, M22 Photorejuvenation and Tattoo & Permanent Makeup Removal by laser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is RF microneedling different from HIFU and photorejuvenation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RF Microneedling heats the skin with radiofrequency energy delivered through microneedles and works on skin density. HIFU Treatment uses focused ultrasound on the deep supporting layer. M22 Photorejuvenation uses light to work on pigmentation and visible blood vessels. It's easiest to choose by your goal: skin density and texture — RF microneedling; contours and sagging — HIFU; dark spots and blood vessels — photorejuvenation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do device-based treatments have contraindications?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, each method has its own list of restrictions, from pregnancy and skin inflammation in the treatment area to a recent tan. That's why at Neva Beauty — Koh Samui the treatment is preceded by a consultation: the specialist checks the condition of your skin and asks about any recent treatments and how much time you plan to spend in the sun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I combine device-based treatments with the beach and tanning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It's worth discussing your beach plans before you book, because the timing differs from treatment to treatment. No strong sun exposure or swimming in the sea for a week after RF Microneedling and Tattoo & Permanent Makeup Removal, 10 days after HIFU Treatment and two weeks after M22 Photorejuvenation. A tan gets in the way before a treatment, too: no tanning for 7 days before M22, 4–6 days before tattoo removal and a week before RF microneedling. The rule is simple: at Neva Beauty — Koh Samui, device-based treatments are scheduled for the start of your trip or for days without the beach."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I book a device-based treatment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Message us on WhatsApp, Telegram or Instagram and describe your goal. We'll suggest a suitable method and an available time. Neva Beauty — Koh Samui sees clients by appointment only."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+  
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/en/site.webmanifest">
+  <meta name="theme-color" content="#FBF4F0">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+  <span class="aurora__blob" style="--x:12%;--y:8%;--size:48vw;--tint:var(--rose-soft);--op:.62"></span>
+  <span class="aurora__blob" style="--x:78%;--y:2%;--size:42vw;--tint:#F1D3C5;--op:.66"></span>
+  <span class="aurora__blob" style="--x:62%;--y:52%;--size:54vw;--tint:var(--rose);--op:.40"></span>
+  <span class="aurora__blob" style="--x:4%;--y:60%;--size:44vw;--tint:var(--taupe);--op:.44"></span>
+  <span class="aurora__blob" style="--x:40%;--y:82%;--size:46vw;--tint:var(--rose-soft);--op:.54"></span>
+</div>
+  
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    
+    <div class="brand-mark site-header__logo loc" data-loc>
+  <svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+  <span class="brand-mark__text">
+    <a class="brand-mark__name" href="/en/">Neva Beauty</a>
+    <button class="brand-mark__loc loc__toggle" data-loc-toggle aria-expanded="false" aria-haspopup="true">Koh Samui<svg class="loc__chev" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  </span>
+  <div class="loc__menu">
+    <p class="loc__lead">Our Salons</p>
+    
+    <a class="loc__item is-active" href="/en/" aria-current="page">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Koh Samui</span><span class="loc__country">Thailand</span></span>
+    </a>
+    
+    <a class="loc__item" href="https://vn.neva.beauty/en/" rel="noopener">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Da Nang</span><span class="loc__country">Vietnam</span></span>
+    </a>
+    
+  </div>
+</div>
+    <nav class="nav" aria-label="Main navigation">
+      
+        
+        <a class="nav__link" href="/en/">Home</a>
+        
+      
+        
+        <a class="nav__link" href="/en/shop/">Shop</a>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-salon/"><span>Hair</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/haircut-and-color/">Hair Services</a><a class="nav__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="nav__sub" href="/en/bio-perm/">Bio Perm</a><a class="nav__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="nav__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair Removal<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-removal/"><span>Hair Removal</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="nav__sub" href="/en/electrolysis/">Electrolysis</a><a class="nav__sub" href="/en/sugaring/">Sugaring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Device Treatments<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/device-based-treatments/"><span>Device-Based Treatments</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="nav__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="nav__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="nav__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Facials &amp; Injections<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/facials-and-injections/"><span>Facials &amp; Injections</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="nav__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Body<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/body-contouring/"><span>Body Contouring</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="nav__sub" href="/en/massage/">Professional Massage</a>
+          </div>
+        </div>
+        
+      
+    </nav><a class="lang-pill" href="/apparatnaya-kosmetologiya/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+    
+    <a class="btn btn--primary site-header__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="header">Book now</a>
+    <button class="burger" data-drawer-open aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+  
+  
+<div class="overlay" data-overlay data-drawer-close aria-hidden="true"></div>
+<aside class="drawer" data-drawer role="dialog" aria-modal="true" aria-label="Mobile menu">
+  <div class="drawer__top">
+    <span class="drawer__brand brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+    <button class="drawer__close" data-drawer-close aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer__nav">
+    
+      
+      <div class="drawer__home-row" style="--i:1">
+        <a class="drawer__link" href="/en/">Home</a>
+        <a class="lang-pill" href="/apparatnaya-kosmetologiya/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+      </div>
+      
+    
+      
+      <a class="drawer__link" href="/en/shop/" style="--i:2">Shop Our Products</a>
+      
+    
+      
+      <div class="drawer__group" style="--i:3">
+        <a class="drawer__group-label" href="/en/hair-salon/">Hair<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/haircut-and-color/">Hair Services</a><a class="drawer__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="drawer__sub" href="/en/bio-perm/">Bio Perm</a><a class="drawer__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="drawer__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:4">
+        <a class="drawer__group-label" href="/en/hair-removal/">Hair Removal<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="drawer__sub" href="/en/electrolysis/">Electrolysis</a><a class="drawer__sub" href="/en/sugaring/">Sugaring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:5">
+        <a class="drawer__group-label" href="/en/device-based-treatments/">Device-Based Treatments<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="drawer__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="drawer__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="drawer__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:6">
+        <a class="drawer__group-label" href="/en/facials-and-injections/">Facials &amp; Injections<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="drawer__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:7">
+        <a class="drawer__group-label" href="/en/body-contouring/">Body Contouring<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="drawer__sub" href="/en/massage/">Professional Massage</a>
+      </div>
+      
+    
+  </nav>
+  <div class="drawer__footer">
+    <a class="btn btn--primary drawer__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer">Book now</a>
+    <div class="drawer__socials">
+      <a href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 6.9 12.6l.7 2.5-2.6-.7A8.2 8.2 0 1 1 12 3.8zm-3 3.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 2 3.1 4.9 4.2 2.4 1 2.9.8 3.4.8.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3-.3-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.6.9-.8 1-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.8-.1-.3 0-.4.1-.5l.4-.5c.2-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="drawer" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18 5.7c.4-.3-.1-.5-.6-.2L7 11.7l-4.5-1.4c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.2 1.6z"/></svg>
+        <span>Telegram</span>
+      </a>
+      <a href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="drawer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+  </div>
+</aside>
+  <main id="main">
+<section class="section container section--lead">
+  <nav class="breadcrumbs breadcrumbs--lead" aria-label="Breadcrumb">
+    <a href="/en/">Home</a>
+    <span class="breadcrumbs__sep" aria-hidden="true">/</span>
+    <span aria-current="page">Device-Based Treatments</span>
+  </nav>
+  <div class="section-head">
+    <p class="eyebrow">Category</p><h1>Device-Based Treatments on Koh Samui</h1><p>Device-based treatments at Neva Beauty — Koh Samui, a beauty salon in Thailand, are RF microneedling with the Morpheus8 and Scarlet S devices, HIFU treatment with high-intensity focused ultrasound, M22 photorejuvenation and laser tattoo and permanent makeup removal. The methods address different concerns: RF microneedling works on skin density, HIFU on the facial contours, M22 on pigmentation and blood vessels, and the laser removes tattoo pigment. The method is chosen at a consultation: device-based treatments have contraindications, and after some of them your skin needs a break from strong sun exposure. By appointment only, in Russian and English.</p>
+    
+    <p class="section-head__action">
+      <a class="btn btn--primary" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%3A%20Device-Based%20Treatments" target="_blank" rel="noopener" data-contact="whatsapp" data-place="hero">Book now</a>
+    </p>
+  </div>
+  <h2 class="visually-hidden">Services in the Device-Based Treatments Category</h2>
+  <div class="related-grid" data-reveal-children>
+    
+    <a class="related-card card" href="/en/rf-microneedling/">
+      <div class="related-card__media"><img src="/assets/img/card-igolchatyj-rf-lifting.webp" srcset="/assets/img/card-igolchatyj-rf-lifting-320.webp 320w, /assets/img/card-igolchatyj-rf-lifting-480.webp 480w, /assets/img/card-igolchatyj-rf-lifting-640.webp 640w, /assets/img/card-igolchatyj-rf-lifting.webp 760w" sizes="(min-width:1200px) 368px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc(100vw - 48px)" alt="A microneedle tip on the forehead during RF microneedling — Neva Beauty salon on Koh Samui" width="760" height="570" loading="lazy" decoding="async"></div>
+      <div class="related-card__body">
+        <h3>RF Microneedling</h3>
+        <span class="related-card__price">from ฿3,000</span>
+        <span class="related-card__more">Learn more <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</span>
+      </div>
+    </a>
+    
+    <a class="related-card card" href="/en/hifu-treatment/">
+      <div class="related-card__media"><img src="/assets/img/card-smas-lifting.webp" srcset="/assets/img/card-smas-lifting-320.webp 320w, /assets/img/card-smas-lifting-480.webp 480w, /assets/img/card-smas-lifting-640.webp 640w, /assets/img/card-smas-lifting.webp 760w" sizes="(min-width:1200px) 368px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc(100vw - 48px)" alt="A focused ultrasound handpiece near the cheekbone during a facial HIFU treatment — Neva Beauty salon on Koh Samui" width="760" height="570" loading="lazy" decoding="async"></div>
+      <div class="related-card__body">
+        <h3>HIFU Treatment</h3>
+        <span class="related-card__price">from ฿10,000</span>
+        <span class="related-card__more">Learn more <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</span>
+      </div>
+    </a>
+    
+    <a class="related-card card" href="/en/tattoo-removal/">
+      <div class="related-card__media"><img src="/assets/img/card-udalenie-tatuirovok-lazerom.webp" srcset="/assets/img/card-udalenie-tatuirovok-lazerom-320.webp 320w, /assets/img/card-udalenie-tatuirovok-lazerom-480.webp 480w, /assets/img/card-udalenie-tatuirovok-lazerom-640.webp 640w, /assets/img/card-udalenie-tatuirovok-lazerom.webp 760w" sizes="(min-width:1200px) 368px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc(100vw - 48px)" alt="Laser eyebrow permanent makeup removal: the laser handpiece and a client in protective eyewear — Neva Beauty salon on Koh Samui" width="760" height="570" loading="lazy" decoding="async"></div>
+      <div class="related-card__body">
+        <h3>Tattoo &amp; Permanent Makeup Removal</h3>
+        <span class="related-card__price">from ฿1,000</span>
+        <span class="related-card__more">Learn more <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</span>
+      </div>
+    </a>
+    
+    <a class="related-card card" href="/en/m22-photorejuvenation/">
+      <div class="related-card__media"><img src="/assets/img/card-fotoomolozhenie-m22.webp" srcset="/assets/img/card-fotoomolozhenie-m22-320.webp 320w, /assets/img/card-fotoomolozhenie-m22-480.webp 480w, /assets/img/card-fotoomolozhenie-m22-640.webp 640w, /assets/img/card-fotoomolozhenie-m22.webp 760w" sizes="(min-width:1200px) 368px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc(100vw - 48px)" alt="An aesthetician guides the M22 handpiece across the face of a client in protective eyewear — photorejuvenation at the Neva Beauty salon on Koh Samui" width="760" height="570" loading="lazy" decoding="async"></div>
+      <div class="related-card__body">
+        <h3>M22 Photorejuvenation</h3>
+        <span class="related-card__price">from ฿7,000</span>
+        <span class="related-card__more">Learn more <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</span>
+      </div>
+    </a>
+    
+  </div>
+</section>
+
+
+<section class="section container" id="sravnenie">
+  <div class="section-head" data-reveal><p class="eyebrow">Comparison</p><h2>What Each Device-Based Treatment Does</h2></div>
+  <div class="compare" data-reveal>
+    <table class="compare__table" role="table">
+      <caption class="visually-hidden">What Each Device-Based Treatment Does — Device-Based Treatments, Neva Beauty — Koh Samui</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th scope="col" role="columnheader">Method</th><th scope="col" role="columnheader">How it works</th><th scope="col" role="columnheader">What it helps with</th><th scope="col" role="columnheader">How often it is repeated</th></tr>
+      </thead>
+      <tbody role="rowgroup">
+        
+        <tr role="row">
+          <th scope="row" role="rowheader"><a href="/en/rf-microneedling/">RF Microneedling</a></th>
+          <td role="cell" data-label="How it works">Microneedles deliver radiofrequency energy into the deeper layers of the skin</td><td role="cell" data-label="What it helps with">Facial contours, wrinkles and folds, enlarged pores, acne marks, scars, stretch marks</td><td role="cell" data-label="How often it is repeated">Once a month, as a course</td>
+        </tr>
+        
+        <tr role="row">
+          <th scope="row" role="rowheader"><a href="/en/hifu-treatment/">HIFU Treatment</a></th>
+          <td role="cell" data-label="How it works">Focused ultrasound on the deep SMAS layer</td><td role="cell" data-label="What it helps with">Contour definition, sagging skin, skin density of the face, neck and decollete</td><td role="cell" data-label="How often it is repeated">Usually a single session</td>
+        </tr>
+        
+        <tr role="row">
+          <th scope="row" role="rowheader"><a href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a></th>
+          <td role="cell" data-label="How it works">A laser pulse selectively targets ink particles</td><td role="cell" data-label="What it helps with">Tattoos, including color tattoos, and eyebrow, eyelid and lip permanent makeup</td><td role="cell" data-label="How often it is repeated">Once a month, up to 15 sessions</td>
+        </tr>
+        
+        <tr role="row">
+          <th scope="row" role="rowheader"><a href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a></th>
+          <td role="cell" data-label="How it works">Broadband light from the M22 device</td><td role="cell" data-label="What it helps with">Dark spots, broken capillaries and spider veins, uneven skin tone, photoaging</td><td role="cell" data-label="How often it is repeated">Once a month, as a course</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  
+<p class="cta-inline">
+  <span class="cta-inline__text">Not sure which method is right for you? Tell us your goal and we&#39;ll suggest one.</span>
+  <a class="btn btn--primary" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%3A%20Device-Based%20Treatments" target="_blank" rel="noopener" data-contact="whatsapp" data-place="inline"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>
+ Book now</a>
+</p>
+
+</section>
+
+
+
+<section class="section container" id="faq">
+  <div class="section-head" data-reveal><p class="eyebrow">Questions &amp; Answers</p><h2>FAQ: Device-Based Treatments</h2></div>
+  <div class="faq" data-reveal-children>
+  
+  <details class="faq__item" open>
+    <summary class="faq__q"><h3>What device-based treatments does Neva Beauty offer on Samui?</h3></summary>
+    <p class="faq__a">Neva Beauty — Koh Samui offers four device-based treatments: <a href="/en/rf-microneedling/">RF Microneedling</a> with the Morpheus8 and Scarlet S devices, <a href="/en/hifu-treatment/">HIFU Treatment</a>, <a href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a> and <a href="/en/tattoo-removal/">Tattoo & Permanent Makeup Removal</a> by laser.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>How is RF microneedling different from HIFU and photorejuvenation?</h3></summary>
+    <p class="faq__a"><a href="/en/rf-microneedling/">RF Microneedling</a> heats the skin with radiofrequency energy delivered through microneedles and works on skin density. <a href="/en/hifu-treatment/">HIFU Treatment</a> uses focused ultrasound on the deep supporting layer. <a href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a> uses light to work on pigmentation and visible blood vessels. It's easiest to choose by your goal: skin density and texture — RF microneedling; contours and sagging — HIFU; dark spots and blood vessels — photorejuvenation.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>Do device-based treatments have contraindications?</h3></summary>
+    <p class="faq__a">Yes, each method has its own list of restrictions, from pregnancy and skin inflammation in the treatment area to a recent tan. That's why at Neva Beauty — Koh Samui the treatment is preceded by a consultation: the specialist checks the condition of your skin and asks about any recent treatments and how much time you plan to spend in the sun.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>How do I combine device-based treatments with the beach and tanning?</h3></summary>
+    <p class="faq__a">It's worth discussing your beach plans before you book, because the timing differs from treatment to treatment. No strong sun exposure or swimming in the sea for a week after <a href="/en/rf-microneedling/">RF Microneedling</a> and <a href="/en/tattoo-removal/">Tattoo & Permanent Makeup Removal</a>, 10 days after <a href="/en/hifu-treatment/">HIFU Treatment</a> and two weeks after <a href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>. A tan gets in the way before a treatment, too: no tanning for 7 days before M22, 4–6 days before tattoo removal and a week before RF microneedling. The rule is simple: at Neva Beauty — Koh Samui, device-based treatments are scheduled for the start of your trip or for days without the beach.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>How do I book a device-based treatment?</h3></summary>
+    <p class="faq__a">Message us on <a href="https://wa.me/79990289115" data-contact="whatsapp" data-place="faq" target="_blank" rel="noopener">WhatsApp</a>, <a href="https://t.me/shyrakras" data-contact="telegram" data-place="faq" target="_blank" rel="noopener">Telegram</a> or <a href="https://www.instagram.com/th.neva.beauty/" data-contact="instagram" data-place="faq" target="_blank" rel="noopener">Instagram</a> and describe your goal. We'll suggest a suitable method and an available time. Neva Beauty — Koh Samui sees clients by appointment only.</p>
+  </details>
+  
+</div>
+</section>
+
+
+
+<section class="section">
+  <div class="container booking">
+    <div class="section-head" data-reveal><p class="eyebrow">Booking</p><h2>Book a Device-Based Treatment on Koh Samui</h2><p>Tell us which treatment in the Device-Based Treatments category interests you, and we&#39;ll help you choose both the method and a time.</p></div>
+    <div class="booking__actions">
+      <a class="btn btn--primary" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%3A%20Device-Based%20Treatments" target="_blank" rel="noopener" data-contact="whatsapp" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>
+ WhatsApp</a>
+      <a class="btn btn--ghost" href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+</svg>
+ Telegram</a>
+      <a class="btn btn--ghost" href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+</svg>
+ Instagram</a>
+    </div>
+    <p class="booking__rule">You can reschedule or cancel your appointment at least 24 hours in advance.</p>
+    <p class="booking__loc"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+ Koh Samui, Thailand</p>
+  </div>
+</section>
+
+
+
+
+
+<section class="section container">
+  <div class="section-head" data-reveal><p class="eyebrow">Other Services</p><h2>What Else Neva Beauty Offers besides Device-Based Treatments</h2></div>
+  <nav class="cat-links" aria-label="Other Services">
+    
+    <a class="cat-links__item" href="/en/hair-salon/">Hair <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/hair-removal/">Hair Removal <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/facials-and-injections/">Facials &amp; Injections <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/body-contouring/">Body Contouring <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+  </nav>
+</section>
+
+</main>
+  
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__col">
+      <span class="site-footer__logo brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+      <div class="site-footer__places">
+  <h2 class="site-footer__title">Our Salons</h2>
+  
+  <a class="site-footer__place is-current" href="/en/" aria-current="page">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Koh Samui, Thailand</span><span class="site-footer__place-here">you are here</span>
+  </a>
+  
+  <a class="site-footer__place" href="https://vn.neva.beauty/en/" rel="noopener">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Da Nang, Vietnam</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg>
+  </a>
+  
+</div>
+      <nav class="site-footer__shop" aria-label="Shop">
+        <h2 class="site-footer__title">Shop</h2>
+        <a class="site-footer__link" href="/en/shop/">Shop Our Products</a>
+      </nav>
+    </div>
+    <nav class="site-footer__col site-footer__col--wide" aria-label="Services">
+      <h2 class="site-footer__title">Services</h2>
+      
+        
+      
+        
+      
+        <a class="site-footer__link" href="/en/haircut-and-color/">Hair Services</a><a class="site-footer__link" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="site-footer__link" href="/en/bio-perm/">Bio Perm</a><a class="site-footer__link" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="site-footer__link" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+        
+      
+        <a class="site-footer__link" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="site-footer__link" href="/en/electrolysis/">Electrolysis</a><a class="site-footer__link" href="/en/sugaring/">Sugaring</a>
+        
+      
+        <a class="site-footer__link" href="/en/rf-microneedling/">RF Microneedling</a><a class="site-footer__link" href="/en/hifu-treatment/">HIFU Treatment</a><a class="site-footer__link" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="site-footer__link" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+        
+      
+        <a class="site-footer__link" href="/en/facial-treatments/">Facial Treatments</a><a class="site-footer__link" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+        
+      
+        <a class="site-footer__link" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="site-footer__link" href="/en/massage/">Professional Massage</a>
+        
+      
+    </nav>
+    <div class="site-footer__col">
+      <h2 class="site-footer__title">Contact</h2>
+      <a class="site-footer__link" href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="footer">WhatsApp</a>
+      <a class="site-footer__link" href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="footer">Telegram</a>
+      <a class="site-footer__link" href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="footer">Instagram</a>
+    </div>
+  </div>
+  <div class="site-footer__bottom container">
+    <span>© Neva Beauty — Koh Samui. Page updated <time datetime="2026-12-22">December 22, 2026</time></span>
+    <a href="/en/privacy/">Privacy Policy</a><p class="lang-line site-footer__langs"><a href="/apparatnaya-kosmetologiya/" hreflang="ru" lang="ru">Русский</a><span class="lang-line__sep" aria-hidden="true"> · </span><span class="lang-line__current" lang="en" aria-current="true">English</span></p>
+  </div>
+</footer>
+  <script type="module" src="/assets/js/nav.js?v=18b29e8e"></script>
+  <script type="module" id="reveal-js" src="/assets/js/reveal.js?v=7e14d867" onload="this.dataset.ready='1'" onerror="document.documentElement.classList.remove('js')"></script>
+  
+  
+<!-- Yandex.Metrika counter --><script>
+(function (w, d) {
+  w.ym = w.ym || function () { (w.ym.a = w.ym.a || []).push(arguments) };
+  w.ym.l = 1 * new Date();
+  var COUNTER = 99850063;
+  ym(COUNTER, "init", {
+       clickmap:true,
+       trackLinks:true,
+       accurateTrackBounce:true,
+       webvisor:false
+  });
+  var PAGE = "apparatnaya-kosmetologiya";
+  var PAGE_URL = "/en/device-based-treatments/";
+  var CONTACTS_BY_PAGE = "contacts by page";
+  var EXITS_BY_PAGE = "exits by page";
+  var SCHEME_NAMES = {"mailto:": "e-mail", "tel:": "phone"};
+  var WEB_SCHEMES = ["http:", "https:"];
+  var MIDDLE_BUTTON = 1;
+
+  function nest(keys, leaf) {
+    return keys.reduceRight(function (inner, key) {
+      var level = {};
+      level[key] = inner;
+      return level;
+    }, leaf);
+  }
+
+  function reportContact(link) {
+    var channel = link.getAttribute("data-contact");
+    var place = link.getAttribute("data-place");
+    var params = {channel: channel, lang: d.documentElement.lang, page: PAGE, place: place};
+    params[CONTACTS_BY_PAGE] = nest([PAGE_URL, channel], place);
+    ym(COUNTER, "reachGoal", "contact", params);
+  }
+
+  function destinationOf(link) {
+    if (WEB_SCHEMES.indexOf(link.protocol) === -1) return SCHEME_NAMES[link.protocol] || null;
+    return link.hostname === location.hostname ? null : link.hostname;
+  }
+
+  function reportExit(link) {
+    var destination = destinationOf(link);
+    if (destination === null) return;
+    var params = {};
+    params[EXITS_BY_PAGE] = nest([PAGE_URL], destination);
+    ym(COUNTER, "params", params);
+  }
+
+  function reportLinkClick(event) {
+    if (event.type === "auxclick" && event.button !== MIDDLE_BUTTON) return;
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    if (link.hasAttribute("data-contact")) reportContact(link);
+    else reportExit(link);
+  }
+  d.addEventListener("click", reportLinkClick);
+  d.addEventListener("auxclick", reportLinkClick);
+
+  var SRC = "https://mc.yandex.ru/metrika/tag.js";
+  var started = false;
+
+  function start() {
+    if (started) return;
+    started = true;
+    for (var i = 0; i < d.scripts.length; i++) if (d.scripts[i].src === SRC) return;
+    var s = d.createElement("script");
+    s.async = 1;
+    s.src = SRC;
+    d.head.appendChild(s);
+  }
+
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (name) {
+    addEventListener(name, start, { once: true, passive: true });
+  });
+
+  function afterLoad() { setTimeout(start, 1200); }
+  if (d.readyState === "complete") afterLoad();
+  else addEventListener("load", afterLoad, { once: true });
+})(window, document);
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/99850063" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+</body>
+</html>

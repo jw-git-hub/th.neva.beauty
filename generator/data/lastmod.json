@@ -1,94 +1,186 @@
 {
   "/": {
-    "date": "2026-12-07",
-    "hash": "c373145df6cdda97f03ee3413467cbd75e173a20"
+    "date": "2026-12-22",
+    "hash": "b9dd77145f472f73dcc710460e053fb194ebf456"
   },
   "/apparatnaya-kosmetologiya/": {
-    "date": "2026-12-07",
-    "hash": "4d638b0856ec9136a4592fdb1ce2421d2fdce130"
+    "date": "2026-12-22",
+    "hash": "602de4423305c0f434eba8137b7fed4c9d4ede9b"
   },
   "/biozavivka-volos/": {
-    "date": "2026-12-09",
-    "hash": "6154a760c42d73c4d271e34b192c677471e34c77"
+    "date": "2026-12-22",
+    "hash": "752f87a3d29cdfc2d9fcd56b2ee0f97e0e8cdacc"
   },
   "/botulinoterapiya/": {
-    "date": "2026-12-07",
-    "hash": "59318a34cb839d3338aefb2e496a2a48bb6658bd"
+    "date": "2026-12-22",
+    "hash": "48a610abe74df464ba48241648b60ea3d8628ce7"
   },
   "/davines-naturaltech-tailoring/": {
-    "date": "2026-12-09",
-    "hash": "fa8d269722259d5c7bf819a069f230603a414763"
+    "date": "2026-12-22",
+    "hash": "171d2e7c7ad2cf72354a8a6705323e982c09916d"
   },
   "/elektroepilyaciya/": {
-    "date": "2026-12-07",
-    "hash": "ba332d546b053f2e587a873ed6630181b2f4798c"
+    "date": "2026-12-22",
+    "hash": "ef44d1d420e4cf4e5e063400e0ab63faaacb6d30"
+  },
+  "/en/": {
+    "date": "2026-12-22",
+    "hash": "db7f761c16c74953969ae337e6103988ec4d6c24"
+  },
+  "/en/bio-perm/": {
+    "date": "2026-12-22",
+    "hash": "ead5e3dcdb3779881b2ceadfad4d82471f7fed78"
+  },
+  "/en/body-contouring/": {
+    "date": "2026-12-22",
+    "hash": "78b4db39c22700116230098a7b212c1c425dc4d2"
+  },
+  "/en/botulinum-toxin-injections/": {
+    "date": "2026-12-22",
+    "hash": "c6658be186cd20ad6d8bffce9fc0885f11233f31"
+  },
+  "/en/davines-naturaltech-tailoring/": {
+    "date": "2026-12-22",
+    "hash": "d552adfd91764bf7644079ecb9589ae123317298"
+  },
+  "/en/device-based-treatments/": {
+    "date": "2026-12-22",
+    "hash": "62ac52b78edc15e54df4e5f896b45749f229721c"
+  },
+  "/en/electrolysis/": {
+    "date": "2026-12-22",
+    "hash": "287f8ad675a784c0c6ec697ede5ec799b9429683"
+  },
+  "/en/endosphere-therapy/": {
+    "date": "2026-12-22",
+    "hash": "f49d8068ae058eff4170dbfe9cd80069aa3b953b"
+  },
+  "/en/facial-treatments/": {
+    "date": "2026-12-22",
+    "hash": "47265e5ed2322056da24ad9bfe0ac7cdd38e40e8"
+  },
+  "/en/facials-and-injections/": {
+    "date": "2026-12-22",
+    "hash": "0ab4f951c3e8952ce1e7e091a789fe33c9b695c7"
+  },
+  "/en/hair-removal/": {
+    "date": "2026-12-22",
+    "hash": "c06e03b57da7655fb868f003d4bfec506f1fb82a"
+  },
+  "/en/hair-salon/": {
+    "date": "2026-12-22",
+    "hash": "d7f970d32a23c095a23b28b7f545d35f07230bef"
+  },
+  "/en/haircut-and-color/": {
+    "date": "2026-12-22",
+    "hash": "7fd6aee9607a542fce1dabc04b54b2b78e8aa385"
+  },
+  "/en/hifu-treatment/": {
+    "date": "2026-12-22",
+    "hash": "ddd1ff0da729337302234cfd89c90491e0f3a73b"
+  },
+  "/en/keratin-treatment/": {
+    "date": "2026-12-22",
+    "hash": "ec6341e5244b332b31865aee5d4e219ae7e85434"
+  },
+  "/en/laser-hair-removal/": {
+    "date": "2026-12-22",
+    "hash": "f485c7132dde9e59e0c4729dc87571efaade871e"
+  },
+  "/en/m22-photorejuvenation/": {
+    "date": "2026-12-22",
+    "hash": "88393a5f646feaef713ce9094ea1bd62665ccb1d"
+  },
+  "/en/massage/": {
+    "date": "2026-12-22",
+    "hash": "68f60d1eca1e86ff5d6d2bda42edc5d0eed24b0c"
+  },
+  "/en/rf-microneedling/": {
+    "date": "2026-12-22",
+    "hash": "46d8e4b074fafba49a4ed57017ec0e630215e3fb"
+  },
+  "/en/shop/": {
+    "date": "2026-12-22",
+    "hash": "e603497951bf7e2ca4d7b60fd58b7810f7a0a1fa"
+  },
+  "/en/sugaring/": {
+    "date": "2026-12-22",
+    "hash": "79441c9b2835f26fb238f9d70542c68e77233fb3"
+  },
+  "/en/tattoo-removal/": {
+    "date": "2026-12-22",
+    "hash": "efff489736833469b9acc452f6c9f689c5fa9131"
+  },
+  "/en/tokio-inkarami/": {
+    "date": "2026-12-22",
+    "hash": "274a1ccf77612c42ed6892771dcd988803f1dc07"
   },
   "/endosfera-terapiya/": {
-    "date": "2026-12-07",
-    "hash": "44d0585a40bbbec508cea4e11cadf1f64a6b7b36"
+    "date": "2026-12-22",
+    "hash": "590d92987f94fb2f4cc7f7a5e0ada2a0b9ac1951"
   },
   "/epilyaciya/": {
-    "date": "2026-12-07",
-    "hash": "da39be63eaba9251d7f089c0320288ffcb3b0d94"
+    "date": "2026-12-22",
+    "hash": "59c16302eb86bb02e1c4fa3d2103defe26baab35"
   },
   "/fotoomolozhenie-m22/": {
-    "date": "2026-12-07",
-    "hash": "9adb9c6e30178b0e3865829cf12a8d105d44359a"
+    "date": "2026-12-22",
+    "hash": "ad0f713788fcad2051cd24f9482c5f75b1baad57"
   },
   "/igolchatyj-rf-lifting/": {
-    "date": "2026-12-07",
-    "hash": "dbd1a322d4bc81798f7b7d90e07ab6a18fd92db4"
+    "date": "2026-12-22",
+    "hash": "24e2e2b10b0455b045c6ac667de44d7207cc898e"
   },
   "/keratinovoe-vypryamlenie-volos/": {
-    "date": "2026-12-09",
-    "hash": "ca9463bcdee4e513d53c7039394cf7446086e1c9"
+    "date": "2026-12-22",
+    "hash": "274fa40effce6ad6eac99f46974174e2f3e8166d"
   },
   "/korrekciya-figury/": {
-    "date": "2026-12-07",
-    "hash": "dbe0feb83bb7681946fcb70dfc714928eccf8ba0"
+    "date": "2026-12-22",
+    "hash": "761fac832572987d238f898471b02ff42892cd42"
   },
   "/kosmetika/": {
-    "date": "2026-12-07",
-    "hash": "537fa06783d4980ea49d05754c0e0a6d31f744f0"
+    "date": "2026-12-22",
+    "hash": "205e5c7fbc7cd4576af6148adba1f2d2c09d6c5b"
   },
   "/kosmetologiya/": {
-    "date": "2026-12-07",
-    "hash": "6f3d95b8c549c8dcc88706e92eac6720a48334d5"
+    "date": "2026-12-22",
+    "hash": "53c454d6673a3a759a2fe3b39f8933e34213f0b8"
   },
   "/lazernaya-epilyaciya/": {
-    "date": "2026-12-07",
-    "hash": "4afed8635f8a49c0a415e635c808ec18bfd3bd50"
+    "date": "2026-12-22",
+    "hash": "077f8e7a5ce47fb9292c514b81dc61b0606c0eb2"
   },
   "/massazh/": {
-    "date": "2026-12-07",
-    "hash": "f29f48bcf8c0fc28685e57d91bc9ffe2c1199d27"
+    "date": "2026-12-22",
+    "hash": "dd55b79a8f31fa43bf09a231ad0704d1937077c5"
   },
   "/saharnaya-epilyaciya/": {
-    "date": "2026-12-07",
-    "hash": "2ec4d745bc9a320661da6b83a0677023826db83a"
+    "date": "2026-12-22",
+    "hash": "57e04e8b18927f94ee78714a75e2dcb08d774982"
   },
   "/smas-lifting/": {
-    "date": "2026-12-07",
-    "hash": "5a619f8bf777632d0bd7cc3576dcc8db868c5c31"
+    "date": "2026-12-22",
+    "hash": "7a6ce239fe2f6de921fea9514f8be84b1bfc4ad7"
   },
   "/tokio-inkarami/": {
-    "date": "2026-12-09",
-    "hash": "2aea64e5357a332faf0f199974ee63e929d816dd"
+    "date": "2026-12-22",
+    "hash": "da23692e2badc4f6ceab193073bccad302b5d9a7"
   },
   "/udalenie-tatuirovok-lazerom/": {
-    "date": "2026-12-07",
-    "hash": "d6a9c54fa469b12fbc01859a6a3311fc8ada671e"
+    "date": "2026-12-22",
+    "hash": "0a554dac937f0e5f0cb1fd7717acd0396f042681"
   },
   "/uhod-za-volosami/": {
-    "date": "2026-12-09",
-    "hash": "2e695e7958969a4a62ca44f3799fb3223c8d1c4c"
+    "date": "2026-12-22",
+    "hash": "5754f6924cf6952a8cbd370ae6ae94d108293c00"
   },
   "/uhodovaya-kosmetologiya/": {
-    "date": "2026-12-07",
-    "hash": "27c5ce071f88a85a089a4b602757062edd1f1046"
+    "date": "2026-12-22",
+    "hash": "35020c8e30b4ebee444c936db5672ee0c9356a27"
   },
   "/volosy/": {
-    "date": "2026-12-09",
-    "hash": "9bfb94570710c54577fda467313ae42fe687b1f8"
+    "date": "2026-12-22",
+    "hash": "dc0af03fa444a8aa05fd2cb23bf8e0fb8216e4cc"
   }
 }

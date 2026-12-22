@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="/assets/css/bundle.min.css?v=3be152f7">
+  
+  
+  
+  
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-600.woff2" crossorigin>
+  
+  <script>
+  (function (root) {
+    var REVEAL_TIMEOUT_MS = 4000;
+    root.classList.add('js');
+    setTimeout(function () {
+      var script = document.getElementById('reveal-js');
+      if (!script || !script.dataset.ready) root.classList.remove('js');
+    }, REVEAL_TIMEOUT_MS);
+  })(document.documentElement);
+  </script>
+  
+  <script>
+  (function () {
+    var DELAYS = [800, 2500, 6000];
+
+    function rememberSource(img) {
+      img.dataset.imgSrc = img.src;
+      img.addEventListener('load', function () { delete img.dataset.imgError; }, { once: true });
+    }
+
+    function reloadLater(img) {
+      var attempt = Number(img.dataset.imgRetry || 0);
+      if (attempt >= DELAYS.length) return;
+      if (!img.dataset.imgSrc) rememberSource(img);
+      img.dataset.imgRetry = attempt + 1;
+      var src = img.dataset.imgSrc;
+      setTimeout(function () {
+        img.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + (attempt + 1);
+      }, DELAYS[attempt]);
+    }
+
+    addEventListener('error', function (event) {
+      var img = event.target;
+      if (!img || img.tagName !== 'IMG') return;
+      img.dataset.imgError = '';
+      reloadLater(img);
+    }, true);
+  })();
+  </script>
+  <title>Privacy Policy | Neva Beauty</title>
+  <meta name="description" content="The Neva Beauty — Koh Samui website collects no data: there are no forms, your messages stay in the messaging apps, and visit counts are anonymous.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://th.neva.beauty/en/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Neva Beauty">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Privacy Policy | Neva Beauty">
+  <meta property="og:description" content="The Neva Beauty — Koh Samui website collects no data: there are no forms, your messages stay in the messaging apps, and visit counts are anonymous.">
+  <meta property="og:url" content="https://th.neva.beauty/en/privacy/">
+  <meta property="og:image" content="https://th.neva.beauty/assets/img/og-cover-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Neva Beauty — Koh Samui: beauty salon and aesthetics on Samui">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy | Neva Beauty">
+  <meta name="twitter:description" content="The Neva Beauty — Koh Samui website collects no data: there are no forms, your messages stay in the messaging apps, and visit counts are anonymous.">
+  <meta name="twitter:image" content="https://th.neva.beauty/assets/img/og-cover-en.jpg">
+  <meta name="twitter:image:alt" content="Neva Beauty — Koh Samui: beauty salon and aesthetics on Samui">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://th.neva.beauty/#organization",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "logo": "https://th.neva.beauty/assets/img/logo-neva-beauty.png",
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ],
+      "knowsAbout": [
+        "Hair Services",
+        "Tokio Inkarami",
+        "Bio Perm",
+        "Keratin Treatment & Hair Botox",
+        "Davines Naturaltech Tailoring",
+        "Laser Hair Removal",
+        "Electrolysis",
+        "Sugaring",
+        "RF Microneedling",
+        "HIFU Treatment",
+        "Tattoo & Permanent Makeup Removal",
+        "M22 Photorejuvenation",
+        "Facial Treatments",
+        "Botulinum Toxin Injections",
+        "Endosphere Therapy",
+        "Professional Massage"
+      ]
+    },
+    {
+      "@type": "BeautySalon",
+      "@id": "https://th.neva.beauty/#business",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "image": "https://th.neva.beauty/assets/img/og-cover-en.jpg",
+      "telephone": "+79990289115",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Koh Samui",
+        "addressCountry": "TH",
+        "addressRegion": "Surat Thani"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Koh Samui"
+      },
+      "parentOrganization": {
+        "@id": "https://th.neva.beauty/#organization"
+      },
+      "priceRange": "฿฿",
+      "currenciesAccepted": "THB",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+79990289115",
+        "availableLanguage": [
+          "Russian",
+          "English"
+        ]
+      },
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://th.neva.beauty/#website",
+      "url": "https://th.neva.beauty/",
+      "name": "Neva Beauty — Koh Samui",
+      "inLanguage": [
+        "ru",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://th.neva.beauty/#organization"
+      }
+    }
+  ]
+}</script>
+  
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/en/site.webmanifest">
+  <meta name="theme-color" content="#FBF4F0">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+  <span class="aurora__blob" style="--x:12%;--y:8%;--size:48vw;--tint:var(--rose-soft);--op:.62"></span>
+  <span class="aurora__blob" style="--x:78%;--y:2%;--size:42vw;--tint:#F1D3C5;--op:.66"></span>
+  <span class="aurora__blob" style="--x:62%;--y:52%;--size:54vw;--tint:var(--rose);--op:.40"></span>
+  <span class="aurora__blob" style="--x:4%;--y:60%;--size:44vw;--tint:var(--taupe);--op:.44"></span>
+  <span class="aurora__blob" style="--x:40%;--y:82%;--size:46vw;--tint:var(--rose-soft);--op:.54"></span>
+</div>
+  
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    
+    <div class="brand-mark site-header__logo loc" data-loc>
+  <svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+  <span class="brand-mark__text">
+    <a class="brand-mark__name" href="/en/">Neva Beauty</a>
+    <button class="brand-mark__loc loc__toggle" data-loc-toggle aria-expanded="false" aria-haspopup="true">Koh Samui<svg class="loc__chev" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  </span>
+  <div class="loc__menu">
+    <p class="loc__lead">Our Salons</p>
+    
+    <a class="loc__item is-active" href="/en/" aria-current="page">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Koh Samui</span><span class="loc__country">Thailand</span></span>
+    </a>
+    
+    <a class="loc__item" href="https://vn.neva.beauty/en/" rel="noopener">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Da Nang</span><span class="loc__country">Vietnam</span></span>
+    </a>
+    
+  </div>
+</div>
+    <nav class="nav" aria-label="Main navigation">
+      
+        
+        <a class="nav__link" href="/en/">Home</a>
+        
+      
+        
+        <a class="nav__link" href="/en/shop/">Shop</a>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-salon/"><span>Hair</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/haircut-and-color/">Hair Services</a><a class="nav__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="nav__sub" href="/en/bio-perm/">Bio Perm</a><a class="nav__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="nav__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair Removal<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-removal/"><span>Hair Removal</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="nav__sub" href="/en/electrolysis/">Electrolysis</a><a class="nav__sub" href="/en/sugaring/">Sugaring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Device Treatments<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/device-based-treatments/"><span>Device-Based Treatments</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="nav__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="nav__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="nav__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Facials &amp; Injections<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/facials-and-injections/"><span>Facials &amp; Injections</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="nav__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Body<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/body-contouring/"><span>Body Contouring</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="nav__sub" href="/en/massage/">Professional Massage</a>
+          </div>
+        </div>
+        
+      
+    </nav><a class="lang-pill" href="/privacy/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+    
+    <a class="btn btn--primary site-header__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="header">Book now</a>
+    <button class="burger" data-drawer-open aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+  
+  
+<div class="overlay" data-overlay data-drawer-close aria-hidden="true"></div>
+<aside class="drawer" data-drawer role="dialog" aria-modal="true" aria-label="Mobile menu">
+  <div class="drawer__top">
+    <span class="drawer__brand brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+    <button class="drawer__close" data-drawer-close aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer__nav">
+    
+      
+      <div class="drawer__home-row" style="--i:1">
+        <a class="drawer__link" href="/en/">Home</a>
+        <a class="lang-pill" href="/privacy/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+      </div>
+      
+    
+      
+      <a class="drawer__link" href="/en/shop/" style="--i:2">Shop Our Products</a>
+      
+    
+      
+      <div class="drawer__group" style="--i:3">
+        <a class="drawer__group-label" href="/en/hair-salon/">Hair<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/haircut-and-color/">Hair Services</a><a class="drawer__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="drawer__sub" href="/en/bio-perm/">Bio Perm</a><a class="drawer__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="drawer__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:4">
+        <a class="drawer__group-label" href="/en/hair-removal/">Hair Removal<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="drawer__sub" href="/en/electrolysis/">Electrolysis</a><a class="drawer__sub" href="/en/sugaring/">Sugaring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:5">
+        <a class="drawer__group-label" href="/en/device-based-treatments/">Device-Based Treatments<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="drawer__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="drawer__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="drawer__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:6">
+        <a class="drawer__group-label" href="/en/facials-and-injections/">Facials &amp; Injections<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="drawer__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:7">
+        <a class="drawer__group-label" href="/en/body-contouring/">Body Contouring<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="drawer__sub" href="/en/massage/">Professional Massage</a>
+      </div>
+      
+    
+  </nav>
+  <div class="drawer__footer">
+    <a class="btn btn--primary drawer__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer">Book now</a>
+    <div class="drawer__socials">
+      <a href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 6.9 12.6l.7 2.5-2.6-.7A8.2 8.2 0 1 1 12 3.8zm-3 3.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 2 3.1 4.9 4.2 2.4 1 2.9.8 3.4.8.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3-.3-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.6.9-.8 1-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.8-.1-.3 0-.4.1-.5l.4-.5c.2-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="drawer" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18 5.7c.4-.3-.1-.5-.6-.2L7 11.7l-4.5-1.4c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.2 1.6z"/></svg>
+        <span>Telegram</span>
+      </a>
+      <a href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="drawer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+  </div>
+</aside>
+  <main id="main">
+<section class="section">
+  <div class="legal-page">
+    <h1>Privacy Policy</h1>
+    <p>This English version is a translation provided for convenience. In the event of any discrepancy between this translation and the Russian version, the Russian version shall prevail. The Russian version is available at <a href="https://th.neva.beauty/privacy/" hreflang="ru">https://th.neva.beauty/privacy/</a>.</p>
+
+    <p>Neva Beauty — Koh Samui is a beauty salon on Koh Samui. This website is a showcase: services, prices and contact details. You can book only by messaging us, so the website itself asks you for nothing and stores nothing about you.</p>
+
+    <h2>In Brief</h2>
+    <ul>
+      <li>There are no forms on the website at all: no booking form, no callback request, no subscription. There is nothing to enter here.</li>
+      <li>The salon does not keep a CRM or an electronic appointment book. Your conversation stays where you started it — on WhatsApp, Telegram or Instagram.</li>
+      <li>The website counts visits with Yandex Metrica. These statistics are anonymous: they do not show who exactly visited.</li>
+      <li>We do not sell, share or publish anyone's data, and we do not send out advertising.</li>
+    </ul>
+
+    <h2>What We See When You Message Us</h2>
+    <p>Booking happens through messaging apps. When you open a conversation, you show us exactly what the messaging app's settings make visible, plus whatever you decide to write yourself: your name, the treatment you would like, a convenient time, sometimes a question about your skin or a photo. How much to share is up to you.</p>
+    <p>This conversation stays in the messaging app and on the salon receptionist's phone. We do not export it to spreadsheets, move it into a database or create a client record for you.</p>
+    <table role="table">
+      <caption class="visually-hidden">What data is stored and where</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader">Channel</th>
+          <th role="columnheader">What we see</th>
+          <th role="columnheader">Where the data is kept</th>
+          <th role="columnheader">Whose rules apply</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <td role="rowheader">WhatsApp</td>
+          <td role="cell" data-label="What we see">Phone number, profile name and photo, the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">WhatsApp servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">WhatsApp (Meta)</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Telegram</td>
+          <td role="cell" data-label="What we see">Name and @username, phone number (if your settings make it visible), the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">Telegram servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">Telegram</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Instagram Direct</td>
+          <td role="cell" data-label="What we see">Your account and the text of your messages</td>
+          <td role="cell" data-label="Where the data is kept">Instagram servers and the receptionist's phone</td>
+          <td role="cell" data-label="Whose rules apply">Instagram (Meta)</td>
+        </tr>
+        <tr role="row">
+          <td role="rowheader">Website</td>
+          <td role="cell" data-label="What we see">Anonymous visit statistics — no name or phone number</td>
+          <td role="cell" data-label="Where the data is kept">Yandex servers</td>
+          <td role="cell" data-label="Whose rules apply">Yandex Metrica</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>You can delete the conversation on your side with the messaging app's own tools. Ask us, and we will delete it on our side too.</p>
+
+    <h2>What the Website Collects</h2>
+    <p>The website's pages carry Yandex Metrica counter No. 99850063. It collects anonymous data: which pages were opened and for how long, from which device and browser, from which city and through which link visitors arrived. It holds no name, phone number or address — the website does not ask for them.</p>
+    <p>Webvisor — session recording with scrolling and cursor movement — is turned off on the counter: sessions are not recorded. Of the optional features, only the click map and link click tracking are on; they contain no personal data, and there is nothing to enter on the website anyway — it has no input fields.</p>
+    <p>Metrica sets its own cookies in your browser. You can block them in your browser settings or <a href="https://yandex.com/support/metrica/general/opt-out.html" rel="noopener">opt out of data collection by Metrica</a> — the website will keep working either way. The collected data is stored by Yandex and is subject to <a href="https://yandex.com/legal/confidential/" rel="noopener">Yandex's privacy policy</a>.</p>
+
+    <h2>What the Website Does Not Have</h2>
+    <ul>
+      <li>No forms, registration, customer account, shopping cart or online payment.</li>
+      <li>No newsletters — there is nowhere to subscribe.</li>
+      <li>No advertising pixels or retargeting: no Meta Pixel, no Google Ads, no Top.Mail.Ru.</li>
+      <li>No sharing of data with third parties: there is nothing to share.</li>
+    </ul>
+    <p>Links to the messaging apps and Instagram lead to other companies' websites, where their own rules apply rather than these.</p>
+
+    <h2>Which Country's Law Applies</h2>
+    <p>The salon operates on Samui and is subject to the laws of Thailand, including the Personal Data Protection Act (PDPA, B.E. 2562).</p>
+
+    <h2>Questions and Requests</h2>
+    <p>You can ask what we have about you, or ask us to delete your conversation, in the same place where you message us:</p>
+    <ul>
+      <li>WhatsApp: <a href="https://wa.me/79990289115" data-contact="whatsapp" data-place="privacy">+79990289115</a></li>
+      <li>Telegram: <a href="https://t.me/shyrakras" data-contact="telegram" data-place="privacy">@shyrakras</a></li>
+      <li>Instagram: <a href="https://www.instagram.com/th.neva.beauty/" data-contact="instagram" data-place="privacy">@th.neva.beauty</a></li>
+    </ul>
+
+    <h2>Changes</h2>
+    <p>This page was last updated on August 31, 2026. The current version is always available at <a href="https://th.neva.beauty/en/privacy/">https://th.neva.beauty/en/privacy/</a>.</p>
+  </div>
+</section>
+</main>
+  
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__col">
+      <span class="site-footer__logo brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+      <div class="site-footer__places">
+  <h2 class="site-footer__title">Our Salons</h2>
+  
+  <a class="site-footer__place is-current" href="/en/" aria-current="page">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Koh Samui, Thailand</span><span class="site-footer__place-here">you are here</span>
+  </a>
+  
+  <a class="site-footer__place" href="https://vn.neva.beauty/en/" rel="noopener">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Da Nang, Vietnam</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg>
+  </a>
+  
+</div>
+      <nav class="site-footer__shop" aria-label="Shop">
+        <h2 class="site-footer__title">Shop</h2>
+        <a class="site-footer__link" href="/en/shop/">Shop Our Products</a>
+      </nav>
+    </div>
+    <nav class="site-footer__col site-footer__col--wide" aria-label="Services">
+      <h2 class="site-footer__title">Services</h2>
+      
+        
+      
+        
+      
+        <a class="site-footer__link" href="/en/haircut-and-color/">Hair Services</a><a class="site-footer__link" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="site-footer__link" href="/en/bio-perm/">Bio Perm</a><a class="site-footer__link" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="site-footer__link" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+        
+      
+        <a class="site-footer__link" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="site-footer__link" href="/en/electrolysis/">Electrolysis</a><a class="site-footer__link" href="/en/sugaring/">Sugaring</a>
+        
+      
+        <a class="site-footer__link" href="/en/rf-microneedling/">RF Microneedling</a><a class="site-footer__link" href="/en/hifu-treatment/">HIFU Treatment</a><a class="site-footer__link" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="site-footer__link" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+        
+      
+        <a class="site-footer__link" href="/en/facial-treatments/">Facial Treatments</a><a class="site-footer__link" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+        
+      
+        <a class="site-footer__link" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="site-footer__link" href="/en/massage/">Professional Massage</a>
+        
+      
+    </nav>
+    <div class="site-footer__col">
+      <h2 class="site-footer__title">Contact</h2>
+      <a class="site-footer__link" href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="footer">WhatsApp</a>
+      <a class="site-footer__link" href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="footer">Telegram</a>
+      <a class="site-footer__link" href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="footer">Instagram</a>
+    </div>
+  </div>
+  <div class="site-footer__bottom container">
+    <span>© Neva Beauty — Koh Samui</span>
+    <a href="/en/privacy/">Privacy Policy</a><p class="lang-line site-footer__langs"><a href="/privacy/" hreflang="ru" lang="ru">Русский</a><span class="lang-line__sep" aria-hidden="true"> · </span><span class="lang-line__current" lang="en" aria-current="true">English</span></p>
+  </div>
+</footer>
+  <script type="module" src="/assets/js/nav.js?v=18b29e8e"></script>
+  <script type="module" id="reveal-js" src="/assets/js/reveal.js?v=7e14d867" onload="this.dataset.ready='1'" onerror="document.documentElement.classList.remove('js')"></script>
+  
+  
+<!-- Yandex.Metrika counter --><script>
+(function (w, d) {
+  w.ym = w.ym || function () { (w.ym.a = w.ym.a || []).push(arguments) };
+  w.ym.l = 1 * new Date();
+  var COUNTER = 99850063;
+  ym(COUNTER, "init", {
+       clickmap:true,
+       trackLinks:true,
+       accurateTrackBounce:true,
+       webvisor:false
+  });
+  var PAGE = "privacy";
+  var PAGE_URL = "/en/privacy/";
+  var CONTACTS_BY_PAGE = "contacts by page";
+  var EXITS_BY_PAGE = "exits by page";
+  var SCHEME_NAMES = {"mailto:": "e-mail", "tel:": "phone"};
+  var WEB_SCHEMES = ["http:", "https:"];
+  var MIDDLE_BUTTON = 1;
+
+  function nest(keys, leaf) {
+    return keys.reduceRight(function (inner, key) {
+      var level = {};
+      level[key] = inner;
+      return level;
+    }, leaf);
+  }
+
+  function reportContact(link) {
+    var channel = link.getAttribute("data-contact");
+    var place = link.getAttribute("data-place");
+    var params = {channel: channel, lang: d.documentElement.lang, page: PAGE, place: place};
+    params[CONTACTS_BY_PAGE] = nest([PAGE_URL, channel], place);
+    ym(COUNTER, "reachGoal", "contact", params);
+  }
+
+  function destinationOf(link) {
+    if (WEB_SCHEMES.indexOf(link.protocol) === -1) return SCHEME_NAMES[link.protocol] || null;
+    return link.hostname === location.hostname ? null : link.hostname;
+  }
+
+  function reportExit(link) {
+    var destination = destinationOf(link);
+    if (destination === null) return;
+    var params = {};
+    params[EXITS_BY_PAGE] = nest([PAGE_URL], destination);
+    ym(COUNTER, "params", params);
+  }
+
+  function reportLinkClick(event) {
+    if (event.type === "auxclick" && event.button !== MIDDLE_BUTTON) return;
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    if (link.hasAttribute("data-contact")) reportContact(link);
+    else reportExit(link);
+  }
+  d.addEventListener("click", reportLinkClick);
+  d.addEventListener("auxclick", reportLinkClick);
+
+  var SRC = "https://mc.yandex.ru/metrika/tag.js";
+  var started = false;
+
+  function start() {
+    if (started) return;
+    started = true;
+    for (var i = 0; i < d.scripts.length; i++) if (d.scripts[i].src === SRC) return;
+    var s = d.createElement("script");
+    s.async = 1;
+    s.src = SRC;
+    d.head.appendChild(s);
+  }
+
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (name) {
+    addEventListener(name, start, { once: true, passive: true });
+  });
+
+  function afterLoad() { setTimeout(start, 1200); }
+  if (d.readyState === "complete") afterLoad();
+  else addEventListener("load", afterLoad, { once: true });
+})(window, document);
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/99850063" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+</body>
+</html>

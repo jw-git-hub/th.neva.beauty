@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="/assets/css/bundle.min.css?v=3be152f7">
+  
+  
+  
+  
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-var.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-600.woff2" crossorigin>
+  
+  <script>
+  (function (root) {
+    var REVEAL_TIMEOUT_MS = 4000;
+    root.classList.add('js');
+    setTimeout(function () {
+      var script = document.getElementById('reveal-js');
+      if (!script || !script.dataset.ready) root.classList.remove('js');
+    }, REVEAL_TIMEOUT_MS);
+  })(document.documentElement);
+  </script>
+  
+  <script>
+  (function () {
+    var DELAYS = [800, 2500, 6000];
+
+    function rememberSource(img) {
+      img.dataset.imgSrc = img.src;
+      img.addEventListener('load', function () { delete img.dataset.imgError; }, { once: true });
+    }
+
+    function reloadLater(img) {
+      var attempt = Number(img.dataset.imgRetry || 0);
+      if (attempt >= DELAYS.length) return;
+      if (!img.dataset.imgSrc) rememberSource(img);
+      img.dataset.imgRetry = attempt + 1;
+      var src = img.dataset.imgSrc;
+      setTimeout(function () {
+        img.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + (attempt + 1);
+      }, DELAYS[attempt]);
+    }
+
+    addEventListener('error', function (event) {
+      var img = event.target;
+      if (!img || img.tagName !== 'IMG') return;
+      img.dataset.imgError = '';
+      reloadLater(img);
+    }, true);
+  })();
+  </script>
+  <title>Davines, LEBEL &amp; Ph. Hubby Shop on Koh Samui | Neva Beauty</title>
+  <meta name="description" content="Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://th.neva.beauty/en/shop/">
+  <link rel="alternate" hreflang="ru" href="https://th.neva.beauty/kosmetika/">
+  <link rel="alternate" hreflang="en" href="https://th.neva.beauty/en/shop/">
+  <link rel="alternate" hreflang="x-default" href="https://th.neva.beauty/en/shop/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Neva Beauty">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Hair &amp; Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory | Neva Beauty">
+  <meta property="og:description" content="Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.">
+  <meta property="og:url" content="https://th.neva.beauty/en/shop/">
+  <meta property="og:image" content="https://th.neva.beauty/assets/img/og-kosmetika.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Hair &amp; Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory at Neva Beauty — Koh Samui">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hair &amp; Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory | Neva Beauty">
+  <meta name="twitter:description" content="Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.">
+  <meta name="twitter:image" content="https://th.neva.beauty/assets/img/og-kosmetika.jpg">
+  <meta name="twitter:image:alt" content="Hair &amp; Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory at Neva Beauty — Koh Samui">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://th.neva.beauty/#organization",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "logo": "https://th.neva.beauty/assets/img/logo-neva-beauty.png",
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ],
+      "knowsAbout": [
+        "Hair Services",
+        "Tokio Inkarami",
+        "Bio Perm",
+        "Keratin Treatment & Hair Botox",
+        "Davines Naturaltech Tailoring",
+        "Laser Hair Removal",
+        "Electrolysis",
+        "Sugaring",
+        "RF Microneedling",
+        "HIFU Treatment",
+        "Tattoo & Permanent Makeup Removal",
+        "M22 Photorejuvenation",
+        "Facial Treatments",
+        "Botulinum Toxin Injections",
+        "Endosphere Therapy",
+        "Professional Massage"
+      ]
+    },
+    {
+      "@type": "BeautySalon",
+      "@id": "https://th.neva.beauty/#business",
+      "name": "Neva Beauty — Koh Samui",
+      "url": "https://th.neva.beauty/",
+      "image": "https://th.neva.beauty/assets/img/og-cover-en.jpg",
+      "telephone": "+79990289115",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Koh Samui",
+        "addressCountry": "TH",
+        "addressRegion": "Surat Thani"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Koh Samui"
+      },
+      "parentOrganization": {
+        "@id": "https://th.neva.beauty/#organization"
+      },
+      "priceRange": "฿฿",
+      "currenciesAccepted": "THB",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+79990289115",
+        "availableLanguage": [
+          "Russian",
+          "English"
+        ]
+      },
+      "sameAs": [
+        "https://www.instagram.com/th.neva.beauty/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://th.neva.beauty/#website",
+      "url": "https://th.neva.beauty/",
+      "name": "Neva Beauty — Koh Samui",
+      "inLanguage": [
+        "ru",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://th.neva.beauty/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://th.neva.beauty/en/shop/#webpage",
+      "url": "https://th.neva.beauty/en/shop/",
+      "name": "Davines, LEBEL & Ph. Hubby Shop on Koh Samui | Neva Beauty",
+      "description": "Davines and LEBEL hair care, Ph. Hubby Korean sunscreen and From The Factory skincare on Koh Samui: ฿400–฿2,100, delivery across Thailand. Message us to order.",
+      "isPartOf": {
+        "@id": "https://th.neva.beauty/#website"
+      },
+      "about": {
+        "@id": "https://th.neva.beauty/#business"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-12-22",
+      "primaryImageOfPage": "https://th.neva.beauty/assets/img/davines-love-curl-shampoo.webp",
+      "breadcrumb": {
+        "@id": "https://th.neva.beauty/en/shop/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://th.neva.beauty/en/shop/#products"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://th.neva.beauty/en/shop/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://th.neva.beauty/en/",
+          "url": "https://th.neva.beauty/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Shop Our Products",
+          "item": "https://th.neva.beauty/en/shop/",
+          "url": "https://th.neva.beauty/en/shop/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://th.neva.beauty/en/shop/#products",
+      "name": "Hair & Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory",
+      "numberOfItems": 24,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "Product",
+            "name": "Davines LOVE CURL Shampoo, 250 ml",
+            "description": "A gentle shampoo for wavy and curly hair with baobab pulp extract: it cleanses without drying hair out and brings the bounce back to your curls.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-love-curl-shampoo.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1300,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543615",
+              "name": "Shampoo"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "Product",
+            "name": "Davines LOVE SMOOTHING Shampoo, 250 ml",
+            "description": "A smoothing shampoo with apple extract for frizzy hair: it tames the lengths and makes styling easier.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-love-smoothing-shampoo.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1200,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543615",
+              "name": "Shampoo"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "Product",
+            "name": "Davines MINU Shampoo, 250 ml",
+            "description": "A shampoo for color-treated hair with green coffee extract: it cleanses gently and helps your color stay vibrant longer.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-minu-shampoo.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1300,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543615",
+              "name": "Shampoo"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "Product",
+            "name": "Davines LOVE CURL Conditioner, 250 ml",
+            "description": "A conditioner for curls: leave it on for half a minute, and your hair combs through without tangles while the curls hold their shape.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-love-curl-conditioner.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1500,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Conditioner"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "Product",
+            "name": "Davines LOVE CURL Mask, 250 ml",
+            "description": "A nourishing mask for wavy and curly hair with the same baobab extract: it softens hair and makes the curl pattern more defined.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-love-curl-mask.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1500,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Hair mask"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "Product",
+            "name": "Davines MINU Mask, 250 ml",
+            "description": "A mask for color-treated hair: it nourishes the lengths and adds shine, helping keep your color rich between color appointments.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-minu-mask.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1500,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Hair mask"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "item": {
+            "@type": "Product",
+            "name": "Davines SOLU Sea Salt Scrub, 250 ml",
+            "description": "A sea salt scrub for deep scalp cleansing: it removes buildup from styling products and hard water.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-solu-sea-salt-scrub.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1200,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Scalp scrub"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
+            "@type": "Product",
+            "name": "Davines OI Oil, 50 ml",
+            "description": "A multipurpose oil with roucou oil: shine, softness and protection against frizz. The small bottle is fine for carry-on luggage.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-oi-oil-50.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1200,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Hair oil"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "item": {
+            "@type": "Product",
+            "name": "Davines OI Oil, 135 ml",
+            "description": "The same oil in a large bottle for everyday use: on damp hair before styling or on dry hair as a finishing touch.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-oi-oil-135.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1900,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Hair oil"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "item": {
+            "@type": "Product",
+            "name": "Davines OI Liquid Luster, 300 ml",
+            "description": "A rinse-out fluid treatment: a minute on your hair brings mirror-like shine and silkiness without weighing it down.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Davines"
+            },
+            "image": "https://th.neva.beauty/assets/img/davines-oi-liquid-luster.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 2100,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#davines",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Shine treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL viege Shampoo, 240 ml",
+            "description": "A shampoo with plant extracts — luffa, perilla and licorice. It gently cleanses a sensitive scalp and has a scent of grapefruit and green notes.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-viege-shampoo.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1410,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543615",
+              "name": "Shampoo"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL viege Hair Treatment Soft, 240 ml",
+            "description": "An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Soft version adds softness.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-viege-hair-treatment-soft.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1410,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Rinse-out treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL viege Hair Treatment Volume, 240 ml",
+            "description": "An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Volume version adds bounce.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-viege-hair-treatment-volume.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1410,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Rinse-out treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL IAU Essence Forti, 100 ml",
+            "description": "A leave-in cream gel for hair that lacks volume and for light styles: it gives hair bounce and leaves it pleasant to the touch.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-iau-essence-forti.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1300,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Leave-in treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL IAU Essence Moist, 100 ml",
+            "description": "A leave-in milk for hair prone to dryness and for wavy styles: it isn't sticky, and hair falls neatly into place right down to the ends.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-iau-essence-moist.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1300,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Leave-in treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL IAU Essence Sleek, 100 ml",
+            "description": "A leave-in oil for frizzy hair and straight styles: fingers glide easily through the strands, and hair stays sleek right down to the ends.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-iau-essence-sleek.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1300,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "486",
+              "name": "Leave-in treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL IAU Cell Care 5M, 40 ml",
+            "description": "An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The M (Melt) version leaves hair hydrated and soft.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-iau-cell-care-5m.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 400,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Weekly treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "item": {
+            "@type": "Product",
+            "name": "LEBEL IAU Cell Care 5S, 40 ml",
+            "description": "An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The S (Silky) version leaves hair smooth and light.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LEBEL"
+            },
+            "image": "https://th.neva.beauty/assets/img/lebel-iau-cell-care-5s.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 400,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#lebel",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "543616",
+              "name": "Weekly treatment"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "item": {
+            "@type": "Product",
+            "name": "Ph. Hubby 1g Sun Cream Intensive Protection, 50 × 1 g",
+            "description": "A hydrating, non-sticky SPF 50+ PA++++ cream for dry skin. The box holds 50 stick packs, a gram each: one pack is one application on the face and easy to carry with you. The packaging is marked Reef-Safe.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Ph. Hubby"
+            },
+            "image": "https://th.neva.beauty/assets/img/ph-hubby-intensive-protection-50.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1510,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#ph-hubby",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "2844",
+              "name": "Sunscreen in single-use stick packs"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "item": {
+            "@type": "Product",
+            "name": "Ph. Hubby 1g Sun Cream Intensive Protection, 50 g",
+            "description": "The same hydrating SPF 50+ PA++++ cream for dry skin, just in a tube. It comes with a 1 g measuring spoon — the amount you need for one application on the face.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Ph. Hubby"
+            },
+            "image": "https://th.neva.beauty/assets/img/ph-hubby-intensive-protection-tube.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1090,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#ph-hubby",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "2844",
+              "name": "Sunscreen in a tube"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "item": {
+            "@type": "Product",
+            "name": "Ph. Hubby 1g Sun Cream Soft Matte, 50 × 1 g",
+            "description": "A semi-matte SPF 50+ PA++++ cream for oily and combination skin: it absorbs sebum and goes on like a primer, so it sits well under makeup. The box holds 50 stick packs, a gram each.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Ph. Hubby"
+            },
+            "image": "https://th.neva.beauty/assets/img/ph-hubby-soft-matte-50.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1510,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#ph-hubby",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "2844",
+              "name": "Sunscreen in single-use stick packs"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "item": {
+            "@type": "Product",
+            "name": "Ph. Hubby UV Essential Shield, 50 ml",
+            "description": "A fluid SPF 50+ PA++++ milk for all skin types: it absorbs quickly and hydrates. The manufacturer describes it as reef-safe. Reapply every 3–4 hours, and more often with strong sun exposure.",
+            "brand": {
+              "@type": "Brand",
+              "name": "Ph. Hubby"
+            },
+            "image": "https://th.neva.beauty/assets/img/ph-hubby-uv-essential-shield.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1690,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#ph-hubby",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "2844",
+              "name": "Sunscreen essence"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "item": {
+            "@type": "Product",
+            "name": "From The Factory DT Cream, 50 g",
+            "description": "A hydrating cream with squalane and plant wax: rich in the jar, it spreads easily on the skin and holds in moisture throughout the day. Contains fragrance.",
+            "brand": {
+              "@type": "Brand",
+              "name": "From The Factory"
+            },
+            "image": "https://th.neva.beauty/assets/img/from-the-factory-dt-cream.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 990,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#from-the-factory",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "2592",
+              "name": "Face cream"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "item": {
+            "@type": "Product",
+            "name": "From The Factory Eye Serum, 30 g",
+            "description": "A lightweight serum for the skin around the eyes with B-Circadin, a plant extract from lespedeza. It hydrates and refreshes tired skin.",
+            "brand": {
+              "@type": "Brand",
+              "name": "From The Factory"
+            },
+            "image": "https://th.neva.beauty/assets/img/from-the-factory-eye-serum.webp",
+            "offers": {
+              "@type": "Offer",
+              "price": 1090,
+              "priceCurrency": "THB",
+              "availability": "https://schema.org/InStock",
+              "itemCondition": "https://schema.org/NewCondition",
+              "url": "https://th.neva.beauty/en/shop/#from-the-factory",
+              "seller": {
+                "@id": "https://th.neva.beauty/#business"
+              },
+              "eligibleRegion": {
+                "@type": "Country",
+                "name": "TH"
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "TH",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+              }
+            },
+            "category": {
+              "@type": "CategoryCode",
+              "inCodeSet": "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+              "codeValue": "567",
+              "name": "Eye serum"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://th.neva.beauty/en/shop/#faq",
+      "url": "https://th.neva.beauty/en/shop/",
+      "mainEntityOfPage": {
+        "@id": "https://th.neva.beauty/en/shop/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are these genuine products?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, every product in the Neva Beauty — Koh Samui shop is genuine. Davines and LEBEL are professional lines used by the salon's stylists. Ph. Hubby and From The Factory are Korean brands: sun protection and facial skincare."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I buy products without booking a treatment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, you can buy products at Neva Beauty — Koh Samui without booking a treatment. Message us on WhatsApp with what you need, and we'll agree on the easiest way for you to get it: stop by the salon or arrange delivery."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know what's right for my hair?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Describe in our chat what's going on with your hair: it gets frizzy, gets static or the color fades after swimming in the sea. Or ask your stylist during your treatment — they can see your hair in person."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you deliver?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, Neva Beauty — Koh Samui ships products anywhere in Thailand. On Samui, it's easier to pick them up at the salon — we'll send you the address in our chat. There's no shopping cart on the site: we discuss the delivery method and timing on WhatsApp when you order."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+  
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/en/site.webmanifest">
+  <meta name="theme-color" content="#FBF4F0">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+  <span class="aurora__blob" style="--x:12%;--y:8%;--size:48vw;--tint:var(--rose-soft);--op:.62"></span>
+  <span class="aurora__blob" style="--x:78%;--y:2%;--size:42vw;--tint:#F1D3C5;--op:.66"></span>
+  <span class="aurora__blob" style="--x:62%;--y:52%;--size:54vw;--tint:var(--rose);--op:.40"></span>
+  <span class="aurora__blob" style="--x:4%;--y:60%;--size:44vw;--tint:var(--taupe);--op:.44"></span>
+  <span class="aurora__blob" style="--x:40%;--y:82%;--size:46vw;--tint:var(--rose-soft);--op:.54"></span>
+</div>
+  
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    
+    <div class="brand-mark site-header__logo loc" data-loc>
+  <svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+  <span class="brand-mark__text">
+    <a class="brand-mark__name" href="/en/">Neva Beauty</a>
+    <button class="brand-mark__loc loc__toggle" data-loc-toggle aria-expanded="false" aria-haspopup="true">Koh Samui<svg class="loc__chev" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  </span>
+  <div class="loc__menu">
+    <p class="loc__lead">Our Salons</p>
+    
+    <a class="loc__item is-active" href="/en/" aria-current="page">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Koh Samui</span><span class="loc__country">Thailand</span></span>
+    </a>
+    
+    <a class="loc__item" href="https://vn.neva.beauty/en/" rel="noopener">
+      <svg class="loc__pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+      <span class="loc__place"><span class="loc__city">Da Nang</span><span class="loc__country">Vietnam</span></span>
+    </a>
+    
+  </div>
+</div>
+    <nav class="nav" aria-label="Main navigation">
+      
+        
+        <a class="nav__link" href="/en/">Home</a>
+        
+      
+        
+        <a class="nav__link" href="/en/shop/">Shop</a>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-salon/"><span>Hair</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/haircut-and-color/">Hair Services</a><a class="nav__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="nav__sub" href="/en/bio-perm/">Bio Perm</a><a class="nav__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="nav__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Hair Removal<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/hair-removal/"><span>Hair Removal</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="nav__sub" href="/en/electrolysis/">Electrolysis</a><a class="nav__sub" href="/en/sugaring/">Sugaring</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Device Treatments<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/device-based-treatments/"><span>Device-Based Treatments</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="nav__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="nav__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="nav__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Facials &amp; Injections<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/facials-and-injections/"><span>Facials &amp; Injections</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="nav__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+          </div>
+        </div>
+        
+      
+        
+        <div class="nav__group">
+          <button class="nav__link nav__toggle" aria-expanded="false">Body<svg class="nav__chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__menu">
+            <a class="nav__lead" href="/en/body-contouring/"><span>Body Contouring</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+            <a class="nav__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="nav__sub" href="/en/massage/">Professional Massage</a>
+          </div>
+        </div>
+        
+      
+    </nav><a class="lang-pill" href="/kosmetika/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+    
+    <a class="btn btn--primary site-header__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="header">Book now</a>
+    <button class="burger" data-drawer-open aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+  
+  
+<div class="overlay" data-overlay data-drawer-close aria-hidden="true"></div>
+<aside class="drawer" data-drawer role="dialog" aria-modal="true" aria-label="Mobile menu">
+  <div class="drawer__top">
+    <span class="drawer__brand brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+    <button class="drawer__close" data-drawer-close aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer__nav">
+    
+      
+      <div class="drawer__home-row" style="--i:1">
+        <a class="drawer__link" href="/en/">Home</a>
+        <a class="lang-pill" href="/kosmetika/" hreflang="ru" lang="ru" aria-label="RU — русская версия">RU</a>
+      </div>
+      
+    
+      
+      <a class="drawer__link" href="/en/shop/" style="--i:2">Shop Our Products</a>
+      
+    
+      
+      <div class="drawer__group" style="--i:3">
+        <a class="drawer__group-label" href="/en/hair-salon/">Hair<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/haircut-and-color/">Hair Services</a><a class="drawer__sub" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="drawer__sub" href="/en/bio-perm/">Bio Perm</a><a class="drawer__sub" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="drawer__sub" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:4">
+        <a class="drawer__group-label" href="/en/hair-removal/">Hair Removal<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="drawer__sub" href="/en/electrolysis/">Electrolysis</a><a class="drawer__sub" href="/en/sugaring/">Sugaring</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:5">
+        <a class="drawer__group-label" href="/en/device-based-treatments/">Device-Based Treatments<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/rf-microneedling/">RF Microneedling</a><a class="drawer__sub" href="/en/hifu-treatment/">HIFU Treatment</a><a class="drawer__sub" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="drawer__sub" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:6">
+        <a class="drawer__group-label" href="/en/facials-and-injections/">Facials &amp; Injections<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/facial-treatments/">Facial Treatments</a><a class="drawer__sub" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+      </div>
+      
+    
+      
+      <div class="drawer__group" style="--i:7">
+        <a class="drawer__group-label" href="/en/body-contouring/">Body Contouring<svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg></a>
+        <a class="drawer__sub" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="drawer__sub" href="/en/massage/">Professional Massage</a>
+      </div>
+      
+    
+  </nav>
+  <div class="drawer__footer">
+    <a class="btn btn--primary drawer__cta" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer">Book now</a>
+    <div class="drawer__socials">
+      <a href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="drawer" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 6.9 12.6l.7 2.5-2.6-.7A8.2 8.2 0 1 1 12 3.8zm-3 3.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 2 3.1 4.9 4.2 2.4 1 2.9.8 3.4.8.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3-.3-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.6.9-.8 1-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.8-.1-.3 0-.4.1-.5l.4-.5c.2-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="drawer" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18 5.7c.4-.3-.1-.5-.6-.2L7 11.7l-4.5-1.4c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.2 1.6z"/></svg>
+        <span>Telegram</span>
+      </a>
+      <a href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="drawer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+  </div>
+</aside>
+  <main id="main">
+<section class="section container section--lead section--lead-bare">
+  <nav class="breadcrumbs breadcrumbs--lead" aria-label="Breadcrumb">
+    <a href="/en/">Home</a>
+    <span class="breadcrumbs__sep" aria-hidden="true">/</span>
+    <span aria-current="page">Shop</span>
+  </nav>
+  <div class="section-head">
+    <p class="eyebrow">Shop</p><h1>Hair &amp; Skin Care Products on Koh Samui: Davines, LEBEL, Ph. Hubby and From The Factory</h1><p>Davines and LEBEL are hair care brands used by the stylists at Neva Beauty — Koh Samui, a beauty salon in Thailand. Ph. Hubby and From The Factory are Korean sun protection and facial skincare brands. Anything on the shelf can go home with you. There&#39;s no shopping cart on the site: message us, then choose whatever is easier for you — pick it up at the salon or have it delivered anywhere in Thailand.</p>
+    <p class="section-head__action">
+      <a class="btn btn--primary" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20buy%20some%20products" target="_blank" rel="noopener" data-contact="whatsapp" data-place="hero">Message us on WhatsApp</a>
+    </p>
+  </div>
+  <nav class="cat-links" aria-label="Brands in the shop">
+    <a class="cat-links__item" href="#davines">Davines</a><a class="cat-links__item" href="#lebel">LEBEL</a><a class="cat-links__item" href="#ph-hubby">Ph. Hubby</a><a class="cat-links__item" href="#from-the-factory">From The Factory</a>
+  </nav>
+</section>
+
+
+<section class="section container" id="davines">
+  <div class="section-head" data-reveal>
+    <p class="eyebrow">Brand</p><h2>Davines: Professional Hair Care from Italy</h2><p>A family-owned brand from Italy, with its professional Essential Haircare line. We use it in the salon, and at home it helps you maintain the results.</p>
+  </div>
+  <div class="product-grid" data-reveal-children>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-love-curl-shampoo.webp" srcset="/assets/img/davines-love-curl-shampoo-300.webp 300w, /assets/img/davines-love-curl-shampoo-400.webp 400w, /assets/img/davines-love-curl-shampoo-560.webp 560w, /assets/img/davines-love-curl-shampoo.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Davines LOVE CURL Shampoo, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>LOVE CURL Shampoo <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Shampoo</p>
+        <p class="product-card__desc">A gentle shampoo for wavy and curly hair with baobab pulp extract: it cleanses without drying hair out and brings the bounce back to your curls.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,300</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20LOVE%20CURL%20Shampoo%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines LOVE CURL Shampoo, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-love-smoothing-shampoo.webp" srcset="/assets/img/davines-love-smoothing-shampoo-300.webp 300w, /assets/img/davines-love-smoothing-shampoo-400.webp 400w, /assets/img/davines-love-smoothing-shampoo-560.webp 560w, /assets/img/davines-love-smoothing-shampoo.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Davines LOVE SMOOTHING Shampoo, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>LOVE SMOOTHING Shampoo <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Shampoo</p>
+        <p class="product-card__desc">A smoothing shampoo with apple extract for frizzy hair: it tames the lengths and makes styling easier.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,200</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20LOVE%20SMOOTHING%20Shampoo%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines LOVE SMOOTHING Shampoo, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-minu-shampoo.webp" srcset="/assets/img/davines-minu-shampoo-300.webp 300w, /assets/img/davines-minu-shampoo-400.webp 400w, /assets/img/davines-minu-shampoo-560.webp 560w, /assets/img/davines-minu-shampoo.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Davines MINU Shampoo, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>MINU Shampoo <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Shampoo</p>
+        <p class="product-card__desc">A shampoo for color-treated hair with green coffee extract: it cleanses gently and helps your color stay vibrant longer.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,300</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20MINU%20Shampoo%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines MINU Shampoo, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-love-curl-conditioner.webp" srcset="/assets/img/davines-love-curl-conditioner-300.webp 300w, /assets/img/davines-love-curl-conditioner-400.webp 400w, /assets/img/davines-love-curl-conditioner-560.webp 560w, /assets/img/davines-love-curl-conditioner.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Jar of Davines LOVE CURL Conditioner, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>LOVE CURL Conditioner <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Conditioner</p>
+        <p class="product-card__desc">A conditioner for curls: leave it on for half a minute, and your hair combs through without tangles while the curls hold their shape.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,500</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20LOVE%20CURL%20Conditioner%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines LOVE CURL Conditioner, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-love-curl-mask.webp" srcset="/assets/img/davines-love-curl-mask-300.webp 300w, /assets/img/davines-love-curl-mask-400.webp 400w, /assets/img/davines-love-curl-mask-560.webp 560w, /assets/img/davines-love-curl-mask.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Jar of Davines LOVE CURL Mask, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>LOVE CURL Mask <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Hair mask</p>
+        <p class="product-card__desc">A nourishing mask for wavy and curly hair with the same baobab extract: it softens hair and makes the curl pattern more defined.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,500</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20LOVE%20CURL%20Mask%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines LOVE CURL Mask, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-minu-mask.webp" srcset="/assets/img/davines-minu-mask-300.webp 300w, /assets/img/davines-minu-mask-400.webp 400w, /assets/img/davines-minu-mask-560.webp 560w, /assets/img/davines-minu-mask.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Jar of Davines MINU Mask, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>MINU Mask <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Hair mask</p>
+        <p class="product-card__desc">A mask for color-treated hair: it nourishes the lengths and adds shine, helping keep your color rich between color appointments.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,500</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20MINU%20Mask%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines MINU Mask, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-solu-sea-salt-scrub.webp" srcset="/assets/img/davines-solu-sea-salt-scrub-300.webp 300w, /assets/img/davines-solu-sea-salt-scrub-400.webp 400w, /assets/img/davines-solu-sea-salt-scrub-560.webp 560w, /assets/img/davines-solu-sea-salt-scrub.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Jar of Davines SOLU Sea Salt Scrub, 250 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>SOLU Sea Salt Scrub <span class="product-card__vol">250 ml</span></h3>
+        <p class="product-card__kind">Scalp scrub</p>
+        <p class="product-card__desc">A sea salt scrub for deep scalp cleansing: it removes buildup from styling products and hard water.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,200</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20SOLU%20Sea%20Salt%20Scrub%2C%20250%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines SOLU Sea Salt Scrub, 250 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-oi-oil-50.webp" srcset="/assets/img/davines-oi-oil-50-300.webp 300w, /assets/img/davines-oi-oil-50-400.webp 400w, /assets/img/davines-oi-oil-50-560.webp 560w, /assets/img/davines-oi-oil-50.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Davines OI Oil, 50 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>OI Oil <span class="product-card__vol">50 ml</span></h3>
+        <p class="product-card__kind">Hair oil</p>
+        <p class="product-card__desc">A multipurpose oil with roucou oil: shine, softness and protection against frizz. The small bottle is fine for carry-on luggage.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,200</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20OI%20Oil%2C%2050%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines OI Oil, 50 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-oi-oil-135.webp" srcset="/assets/img/davines-oi-oil-135-300.webp 300w, /assets/img/davines-oi-oil-135-400.webp 400w, /assets/img/davines-oi-oil-135-560.webp 560w, /assets/img/davines-oi-oil-135.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Large bottle of Davines OI Oil, 135 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>OI Oil <span class="product-card__vol">135 ml</span></h3>
+        <p class="product-card__kind">Hair oil</p>
+        <p class="product-card__desc">The same oil in a large bottle for everyday use: on damp hair before styling or on dry hair as a finishing touch.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,900</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20OI%20Oil%2C%20135%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines OI Oil, 135 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/davines-oi-liquid-luster.webp" srcset="/assets/img/davines-oi-liquid-luster-300.webp 300w, /assets/img/davines-oi-liquid-luster-400.webp 400w, /assets/img/davines-oi-liquid-luster-560.webp 560w, /assets/img/davines-oi-liquid-luster.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Davines OI Liquid Luster, 300 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>OI Liquid Luster <span class="product-card__vol">300 ml</span></h3>
+        <p class="product-card__kind">Shine treatment</p>
+        <p class="product-card__desc">A rinse-out fluid treatment: a minute on your hair brings mirror-like shine and silkiness without weighing it down.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿2,100</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Davines%20OI%20Liquid%20Luster%2C%20300%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Davines OI Liquid Luster, 300 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<section class="section container" id="lebel">
+  <div class="section-head" data-reveal>
+    <p class="eyebrow">Brand</p><h2>LEBEL: Professional Hair Care from Japan</h2><p>A brand from Japan that we also use in the salon. Two lines are on the shelf: viege (a shampoo and an after-shampoo treatment with plant-based ingredients) and IAU (three Essence leave-in treatments for different hair types plus the Cell Care weekly at-home treatment).</p>
+  </div>
+  <div class="product-grid" data-reveal-children>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-viege-shampoo.webp" srcset="/assets/img/lebel-viege-shampoo-300.webp 300w, /assets/img/lebel-viege-shampoo-400.webp 400w, /assets/img/lebel-viege-shampoo-560.webp 560w, /assets/img/lebel-viege-shampoo.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of LEBEL viege Shampoo, 240 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>viege Shampoo <span class="product-card__vol">240 ml</span></h3>
+        <p class="product-card__kind">Shampoo</p>
+        <p class="product-card__desc">A shampoo with plant extracts — luffa, perilla and licorice. It gently cleanses a sensitive scalp and has a scent of grapefruit and green notes.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,410</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20viege%20Shampoo%2C%20240%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL viege Shampoo, 240 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-viege-hair-treatment-soft.webp" srcset="/assets/img/lebel-viege-hair-treatment-soft-300.webp 300w, /assets/img/lebel-viege-hair-treatment-soft-400.webp 400w, /assets/img/lebel-viege-hair-treatment-soft-560.webp 560w, /assets/img/lebel-viege-hair-treatment-soft.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Tube of LEBEL viege Hair Treatment Soft, 240 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>viege Hair Treatment Soft <span class="product-card__vol">240 ml</span></h3>
+        <p class="product-card__kind">Rinse-out treatment</p>
+        <p class="product-card__desc">An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Soft version adds softness.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,410</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20viege%20Hair%20Treatment%20Soft%2C%20240%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL viege Hair Treatment Soft, 240 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-viege-hair-treatment-volume.webp" srcset="/assets/img/lebel-viege-hair-treatment-volume-300.webp 300w, /assets/img/lebel-viege-hair-treatment-volume-400.webp 400w, /assets/img/lebel-viege-hair-treatment-volume-560.webp 560w, /assets/img/lebel-viege-hair-treatment-volume.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Tube of LEBEL viege Hair Treatment Volume, 240 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>viege Hair Treatment Volume <span class="product-card__vol">240 ml</span></h3>
+        <p class="product-card__kind">Rinse-out treatment</p>
+        <p class="product-card__desc">An after-shampoo treatment for hair that has thinned and become wavy with age: it strengthens hair from within and softens unruly waves. The Volume version adds bounce.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,410</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20viege%20Hair%20Treatment%20Volume%2C%20240%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL viege Hair Treatment Volume, 240 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-iau-essence-forti.webp" srcset="/assets/img/lebel-iau-essence-forti-300.webp 300w, /assets/img/lebel-iau-essence-forti-400.webp 400w, /assets/img/lebel-iau-essence-forti-560.webp 560w, /assets/img/lebel-iau-essence-forti.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of LEBEL IAU Essence Forti, 100 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>IAU Essence Forti <span class="product-card__vol">100 ml</span></h3>
+        <p class="product-card__kind">Leave-in treatment</p>
+        <p class="product-card__desc">A leave-in cream gel for hair that lacks volume and for light styles: it gives hair bounce and leaves it pleasant to the touch.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,300</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20IAU%20Essence%20Forti%2C%20100%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL IAU Essence Forti, 100 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-iau-essence-moist.webp" srcset="/assets/img/lebel-iau-essence-moist-300.webp 300w, /assets/img/lebel-iau-essence-moist-400.webp 400w, /assets/img/lebel-iau-essence-moist-560.webp 560w, /assets/img/lebel-iau-essence-moist.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of LEBEL IAU Essence Moist, 100 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>IAU Essence Moist <span class="product-card__vol">100 ml</span></h3>
+        <p class="product-card__kind">Leave-in treatment</p>
+        <p class="product-card__desc">A leave-in milk for hair prone to dryness and for wavy styles: it isn&#39;t sticky, and hair falls neatly into place right down to the ends.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,300</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20IAU%20Essence%20Moist%2C%20100%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL IAU Essence Moist, 100 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-iau-essence-sleek.webp" srcset="/assets/img/lebel-iau-essence-sleek-300.webp 300w, /assets/img/lebel-iau-essence-sleek-400.webp 400w, /assets/img/lebel-iau-essence-sleek-560.webp 560w, /assets/img/lebel-iau-essence-sleek.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of LEBEL IAU Essence Sleek, 100 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>IAU Essence Sleek <span class="product-card__vol">100 ml</span></h3>
+        <p class="product-card__kind">Leave-in treatment</p>
+        <p class="product-card__desc">A leave-in oil for frizzy hair and straight styles: fingers glide easily through the strands, and hair stays sleek right down to the ends.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,300</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20IAU%20Essence%20Sleek%2C%20100%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL IAU Essence Sleek, 100 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-iau-cell-care-5m.webp" srcset="/assets/img/lebel-iau-cell-care-5m-300.webp 300w, /assets/img/lebel-iau-cell-care-5m-400.webp 400w, /assets/img/lebel-iau-cell-care-5m-560.webp 560w, /assets/img/lebel-iau-cell-care-5m.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Tube of LEBEL IAU Cell Care 5M, 40 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>IAU Cell Care 5M <span class="product-card__vol">40 ml</span></h3>
+        <p class="product-card__kind">Weekly treatment</p>
+        <p class="product-card__desc">An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The M (Melt) version leaves hair hydrated and soft.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿400</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20IAU%20Cell%20Care%205M%2C%2040%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL IAU Cell Care 5M, 40 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/lebel-iau-cell-care-5s.webp" srcset="/assets/img/lebel-iau-cell-care-5s-300.webp 300w, /assets/img/lebel-iau-cell-care-5s-400.webp 400w, /assets/img/lebel-iau-cell-care-5s-560.webp 560w, /assets/img/lebel-iau-cell-care-5s.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Tube of LEBEL IAU Cell Care 5S, 40 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>IAU Cell Care 5S <span class="product-card__vol">40 ml</span></h3>
+        <p class="product-card__kind">Weekly treatment</p>
+        <p class="product-card__desc">An at-home treatment from the IAU Cell Care system: use it once a week instead of your usual conditioner or mask; a tube lasts about four uses. The S (Silky) version leaves hair smooth and light.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿400</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20LEBEL%20IAU%20Cell%20Care%205S%2C%2040%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: LEBEL IAU Cell Care 5S, 40 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<section class="section container" id="ph-hubby">
+  <div class="section-head" data-reveal>
+    <p class="eyebrow">Brand</p><h2>Ph. Hubby: Korean Sun Protection, One Gram at a Time</h2><p>A Korean brand that specializes in sun protection. The idea behind it is precise dosing: one application on the face takes about a gram of cream. That&#39;s why the cream comes in single-use stick packs of 1 g, and the tube comes with a measuring spoon. Every product is SPF 50+ PA++++.</p>
+  </div>
+  <div class="product-grid" data-reveal-children>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/ph-hubby-intensive-protection-50.webp" srcset="/assets/img/ph-hubby-intensive-protection-50-300.webp 300w, /assets/img/ph-hubby-intensive-protection-50-400.webp 400w, /assets/img/ph-hubby-intensive-protection-50-560.webp 560w, /assets/img/ph-hubby-intensive-protection-50.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Box of Ph. Hubby 1g Sun Cream Intensive Protection sunscreen, 50 stick packs of 1 g" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>1g Sun Cream Intensive Protection <span class="product-card__vol">50 × 1 g</span></h3>
+        <p class="product-card__kind">Sunscreen in single-use stick packs</p>
+        <p class="product-card__desc">A hydrating, non-sticky SPF 50+ PA++++ cream for dry skin. The box holds 50 stick packs, a gram each: one pack is one application on the face and easy to carry with you. The packaging is marked Reef-Safe.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,510</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Ph.%20Hubby%201g%20Sun%20Cream%20Intensive%20Protection%2C%2050%20%C3%97%201%20g" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Ph. Hubby 1g Sun Cream Intensive Protection, 50 × 1 g">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/ph-hubby-intensive-protection-tube.webp" srcset="/assets/img/ph-hubby-intensive-protection-tube-300.webp 300w, /assets/img/ph-hubby-intensive-protection-tube-400.webp 400w, /assets/img/ph-hubby-intensive-protection-tube-560.webp 560w, /assets/img/ph-hubby-intensive-protection-tube.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Tube of Ph. Hubby 1g Sun Cream Intensive Protection sunscreen, 50 g" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>1g Sun Cream Intensive Protection <span class="product-card__vol">50 g</span></h3>
+        <p class="product-card__kind">Sunscreen in a tube</p>
+        <p class="product-card__desc">The same hydrating SPF 50+ PA++++ cream for dry skin, just in a tube. It comes with a 1 g measuring spoon — the amount you need for one application on the face.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,090</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Ph.%20Hubby%201g%20Sun%20Cream%20Intensive%20Protection%2C%2050%20g" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Ph. Hubby 1g Sun Cream Intensive Protection, 50 g">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/ph-hubby-soft-matte-50.webp" srcset="/assets/img/ph-hubby-soft-matte-50-300.webp 300w, /assets/img/ph-hubby-soft-matte-50-400.webp 400w, /assets/img/ph-hubby-soft-matte-50-560.webp 560w, /assets/img/ph-hubby-soft-matte-50.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Box of Ph. Hubby 1g Sun Cream Soft Matte sunscreen, 50 stick packs of 1 g" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>1g Sun Cream Soft Matte <span class="product-card__vol">50 × 1 g</span></h3>
+        <p class="product-card__kind">Sunscreen in single-use stick packs</p>
+        <p class="product-card__desc">A semi-matte SPF 50+ PA++++ cream for oily and combination skin: it absorbs sebum and goes on like a primer, so it sits well under makeup. The box holds 50 stick packs, a gram each.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,510</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Ph.%20Hubby%201g%20Sun%20Cream%20Soft%20Matte%2C%2050%20%C3%97%201%20g" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Ph. Hubby 1g Sun Cream Soft Matte, 50 × 1 g">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/ph-hubby-uv-essential-shield.webp" srcset="/assets/img/ph-hubby-uv-essential-shield-300.webp 300w, /assets/img/ph-hubby-uv-essential-shield-400.webp 400w, /assets/img/ph-hubby-uv-essential-shield-560.webp 560w, /assets/img/ph-hubby-uv-essential-shield.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of Ph. Hubby UV Essential Shield sunscreen essence, 50 ml" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>UV Essential Shield <span class="product-card__vol">50 ml</span></h3>
+        <p class="product-card__kind">Sunscreen essence</p>
+        <p class="product-card__desc">A fluid SPF 50+ PA++++ milk for all skin types: it absorbs quickly and hydrates. The manufacturer describes it as reef-safe. Reapply every 3–4 hours, and more often with strong sun exposure.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,690</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20Ph.%20Hubby%20UV%20Essential%20Shield%2C%2050%20ml" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: Ph. Hubby UV Essential Shield, 50 ml">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<section class="section container" id="from-the-factory">
+  <div class="section-head" data-reveal>
+    <p class="eyebrow">Brand</p><h2>From The Factory: Minimalist Korean Skincare</h2><p>A Korean brand with a simple idea: spend less on advertising and packaging, and put more care into the product itself. On the shelf: a face cream and an eye serum.</p>
+  </div>
+  <div class="product-grid" data-reveal-children>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/from-the-factory-dt-cream.webp" srcset="/assets/img/from-the-factory-dt-cream-300.webp 300w, /assets/img/from-the-factory-dt-cream-400.webp 400w, /assets/img/from-the-factory-dt-cream-560.webp 560w, /assets/img/from-the-factory-dt-cream.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Jar of From The Factory DT Cream face cream, 50 g" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>DT Cream <span class="product-card__vol">50 g</span></h3>
+        <p class="product-card__kind">Face cream</p>
+        <p class="product-card__desc">A hydrating cream with squalane and plant wax: rich in the jar, it spreads easily on the skin and holds in moisture throughout the day. Contains fragrance.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿990</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20From%20The%20Factory%20DT%20Cream%2C%2050%20g" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: From The Factory DT Cream, 50 g">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="product-card card">
+      <div class="product-card__media"><img src="/assets/img/from-the-factory-eye-serum.webp" srcset="/assets/img/from-the-factory-eye-serum-300.webp 300w, /assets/img/from-the-factory-eye-serum-400.webp 400w, /assets/img/from-the-factory-eye-serum-560.webp 560w, /assets/img/from-the-factory-eye-serum.webp 760w" sizes="(min-width:1200px) 270px, (min-width:900px) calc((100vw - 96px) / 3), (min-width:560px) calc((100vw - 72px) / 2), calc((100vw - 48px) * 0.8)" alt="Bottle of From The Factory Eye Serum, 30 g" width="760" height="950" loading="lazy" decoding="async"></div>
+      <div class="product-card__body">
+        <h3>Eye Serum <span class="product-card__vol">30 g</span></h3>
+        <p class="product-card__kind">Eye serum</p>
+        <p class="product-card__desc">A lightweight serum for the skin around the eyes with B-Circadin, a plant extract from lespedeza. It hydrates and refreshes tired skin.</p>
+        <p class="product-card__foot">
+          <span class="product-card__price">฿1,090</span>
+          <a class="product-card__more" href="https://wa.me/79990289115?text=Hello%21%20I%27m%20interested%20in%20From%20The%20Factory%20Eye%20Serum%2C%2030%20g" target="_blank" rel="noopener" data-contact="whatsapp" data-place="product" aria-label="Ask about availability: From The Factory Eye Serum, 30 g">Ask about availability <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+        </p>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+
+
+<section class="section benefits-section" id="kak-kupit">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">How to Buy</p><h2>How to Buy without a Shopping Cart</h2></div>
+    <div class="steps-grid" data-reveal-children>
+      
+      <div class="benefit"><span class="benefit__icon"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>
+</span><h3>Message Us</h3><p>Tell us what you need, or describe your hair or skin — we&#39;ll suggest what will work for you.</p></div>
+      
+      <div class="benefit"><span class="benefit__icon"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</span><h3>We Will Set It Aside for You</h3><p>We&#39;ll check that the product is on the shelf and hold it until your visit.</p></div>
+      
+      <div class="benefit"><span class="benefit__icon"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+</span><h3>Pick It Up or Get It Delivered</h3><p>You can pick it up at the salon — we&#39;ll send you the address in our chat. If you&#39;re not on Samui, we&#39;ll arrange delivery anywhere in Thailand.</p></div>
+      
+    </div>
+  </div>
+</section>
+
+
+<section class="section container">
+  <div class="section-head" data-reveal><p class="eyebrow">Treatments</p><h2>Hair Services at the Same Salon</h2></div>
+  <nav class="cat-links" aria-label="Hair services">
+    
+    <a class="cat-links__item" href="/en/haircut-and-color/">Hair Services <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/bio-perm/">Bio Perm <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+    <a class="cat-links__item" href="/en/tokio-inkarami/">Tokio Inkarami <svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a>
+    
+  </nav>
+</section>
+
+
+
+<section class="section container" id="faq">
+  <div class="section-head" data-reveal><p class="eyebrow">Questions &amp; Answers</p><h2>Product FAQ</h2></div>
+  <div class="faq" data-reveal-children>
+  
+  <details class="faq__item" open>
+    <summary class="faq__q"><h3>Are these genuine products?</h3></summary>
+    <p class="faq__a">Yes, every product in the Neva Beauty — Koh Samui shop is genuine. Davines and LEBEL are professional lines used by the salon's stylists. Ph. Hubby and From The Factory are Korean brands: sun protection and facial skincare.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>Can I buy products without booking a treatment?</h3></summary>
+    <p class="faq__a">Yes, you can buy products at Neva Beauty — Koh Samui without booking a treatment. Message us on <a href="https://wa.me/79990289115" data-contact="whatsapp" data-place="faq" target="_blank" rel="noopener">WhatsApp</a> with what you need, and we'll agree on the easiest way for you to get it: stop by the salon or arrange delivery.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>How do I know what&#39;s right for my hair?</h3></summary>
+    <p class="faq__a">Describe in our chat what's going on with your hair: it gets frizzy, gets static or the color fades after swimming in the sea. Or ask your stylist during your treatment — they can see your hair in person.</p>
+  </details>
+  
+  <details class="faq__item">
+    <summary class="faq__q"><h3>Do you deliver?</h3></summary>
+    <p class="faq__a">Yes, Neva Beauty — Koh Samui ships products anywhere in Thailand. On Samui, it's easier to pick them up at the salon — we'll send you the address in our chat. There's no shopping cart on the site: we discuss the delivery method and timing on <a href="https://wa.me/79990289115" data-contact="whatsapp" data-place="faq" target="_blank" rel="noopener">WhatsApp</a> when you order.</p>
+  </details>
+  
+</div>
+</section>
+
+
+
+<section class="section">
+  <div class="container booking">
+    <div class="section-head" data-reveal><p class="eyebrow">Order</p><h2>Pick Up Your Products at the Salon or Have Them Delivered</h2><p>Tell us which product you need, or describe your hair or skin — we&#39;ll find the right one, set it aside and agree on how to get it to you.</p></div>
+    <div class="booking__actions">
+      <a class="btn btn--primary" href="https://wa.me/79990289115?text=Hello%21%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" data-contact="whatsapp" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>
+ WhatsApp</a>
+      <a class="btn btn--ghost" href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+</svg>
+ Telegram</a>
+      <a class="btn btn--ghost" href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="booking"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+</svg>
+ Instagram</a>
+    </div>
+    
+    <p class="booking__loc"><svg class="icon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+ Koh Samui, Thailand</p>
+  </div>
+</section>
+
+</main>
+  
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__col">
+      <span class="site-footer__logo brand-mark"><svg class="brand-mark__flower"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="253 164.2 496.4 482"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(0 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(72 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(144 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#E2B9AE" transform="rotate(216 500 420.6)"/>
+  <path d="M 500 396.12 C 564.7088 372.66, 621.9512 283.512, 562.22 189.672 C 532.3543999999999 152.136, 462.668 156.828, 435.2912 199.056 C 392.9816 278.82, 445.2464 367.968, 500 396.12 Z" fill="#CE9B91" transform="rotate(288 500 420.6)"/>
+  <circle cx="500" cy="420.6" r="28.2" fill="#92655E" opacity=".95"/>
+</svg>
+
+<span class="brand-mark__text">
+  <span class="brand-mark__name">Neva Beauty</span>
+  <span class="visually-hidden"> — </span>
+  <span class="brand-mark__loc">Koh Samui</span>
+</span></span>
+      <div class="site-footer__places">
+  <h2 class="site-footer__title">Our Salons</h2>
+  
+  <a class="site-footer__place is-current" href="/en/" aria-current="page">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Koh Samui, Thailand</span><span class="site-footer__place-here">you are here</span>
+  </a>
+  
+  <a class="site-footer__place" href="https://vn.neva.beauty/en/" rel="noopener">
+    <svg class="site-footer__place-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+
+    <span>Da Nang, Vietnam</span><svg class="lead-arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="m8.5 4 4 4-4 4"/></svg>
+  </a>
+  
+</div>
+      <nav class="site-footer__shop" aria-label="Shop">
+        <h2 class="site-footer__title">Shop</h2>
+        <a class="site-footer__link" href="/en/shop/">Shop Our Products</a>
+      </nav>
+    </div>
+    <nav class="site-footer__col site-footer__col--wide" aria-label="Services">
+      <h2 class="site-footer__title">Services</h2>
+      
+        
+      
+        
+      
+        <a class="site-footer__link" href="/en/haircut-and-color/">Hair Services</a><a class="site-footer__link" href="/en/tokio-inkarami/">Tokio Inkarami</a><a class="site-footer__link" href="/en/bio-perm/">Bio Perm</a><a class="site-footer__link" href="/en/keratin-treatment/">Keratin Treatment &amp; Hair Botox</a><a class="site-footer__link" href="/en/davines-naturaltech-tailoring/">Davines Naturaltech Tailoring</a>
+        
+      
+        <a class="site-footer__link" href="/en/laser-hair-removal/">Laser Hair Removal</a><a class="site-footer__link" href="/en/electrolysis/">Electrolysis</a><a class="site-footer__link" href="/en/sugaring/">Sugaring</a>
+        
+      
+        <a class="site-footer__link" href="/en/rf-microneedling/">RF Microneedling</a><a class="site-footer__link" href="/en/hifu-treatment/">HIFU Treatment</a><a class="site-footer__link" href="/en/tattoo-removal/">Tattoo &amp; Permanent Makeup Removal</a><a class="site-footer__link" href="/en/m22-photorejuvenation/">M22 Photorejuvenation</a>
+        
+      
+        <a class="site-footer__link" href="/en/facial-treatments/">Facial Treatments</a><a class="site-footer__link" href="/en/botulinum-toxin-injections/">Botulinum Toxin Injections</a>
+        
+      
+        <a class="site-footer__link" href="/en/endosphere-therapy/">Endosphere Therapy</a><a class="site-footer__link" href="/en/massage/">Professional Massage</a>
+        
+      
+    </nav>
+    <div class="site-footer__col">
+      <h2 class="site-footer__title">Contact</h2>
+      <a class="site-footer__link" href="https://wa.me/79990289115" target="_blank" rel="noopener" data-contact="whatsapp" data-place="footer">WhatsApp</a>
+      <a class="site-footer__link" href="https://t.me/shyrakras" target="_blank" rel="noopener" data-contact="telegram" data-place="footer">Telegram</a>
+      <a class="site-footer__link" href="https://www.instagram.com/th.neva.beauty/" target="_blank" rel="noopener" data-contact="instagram" data-place="footer">Instagram</a>
+    </div>
+  </div>
+  <div class="site-footer__bottom container">
+    <span>© Neva Beauty — Koh Samui. Page updated <time datetime="2026-12-22">December 22, 2026</time></span>
+    <a href="/en/privacy/">Privacy Policy</a><p class="lang-line site-footer__langs"><a href="/kosmetika/" hreflang="ru" lang="ru">Русский</a><span class="lang-line__sep" aria-hidden="true"> · </span><span class="lang-line__current" lang="en" aria-current="true">English</span></p>
+  </div>
+</footer>
+  <script type="module" src="/assets/js/nav.js?v=18b29e8e"></script>
+  <script type="module" id="reveal-js" src="/assets/js/reveal.js?v=7e14d867" onload="this.dataset.ready='1'" onerror="document.documentElement.classList.remove('js')"></script>
+  
+  
+<!-- Yandex.Metrika counter --><script>
+(function (w, d) {
+  w.ym = w.ym || function () { (w.ym.a = w.ym.a || []).push(arguments) };
+  w.ym.l = 1 * new Date();
+  var COUNTER = 99850063;
+  ym(COUNTER, "init", {
+       clickmap:true,
+       trackLinks:true,
+       accurateTrackBounce:true,
+       webvisor:false
+  });
+  var PAGE = "kosmetika";
+  var PAGE_URL = "/en/shop/";
+  var CONTACTS_BY_PAGE = "contacts by page";
+  var EXITS_BY_PAGE = "exits by page";
+  var SCHEME_NAMES = {"mailto:": "e-mail", "tel:": "phone"};
+  var WEB_SCHEMES = ["http:", "https:"];
+  var MIDDLE_BUTTON = 1;
+
+  function nest(keys, leaf) {
+    return keys.reduceRight(function (inner, key) {
+      var level = {};
+      level[key] = inner;
+      return level;
+    }, leaf);
+  }
+
+  function reportContact(link) {
+    var channel = link.getAttribute("data-contact");
+    var place = link.getAttribute("data-place");
+    var params = {channel: channel, lang: d.documentElement.lang, page: PAGE, place: place};
+    params[CONTACTS_BY_PAGE] = nest([PAGE_URL, channel], place);
+    ym(COUNTER, "reachGoal", "contact", params);
+  }
+
+  function destinationOf(link) {
+    if (WEB_SCHEMES.indexOf(link.protocol) === -1) return SCHEME_NAMES[link.protocol] || null;
+    return link.hostname === location.hostname ? null : link.hostname;
+  }
+
+  function reportExit(link) {
+    var destination = destinationOf(link);
+    if (destination === null) return;
+    var params = {};
+    params[EXITS_BY_PAGE] = nest([PAGE_URL], destination);
+    ym(COUNTER, "params", params);
+  }
+
+  function reportLinkClick(event) {
+    if (event.type === "auxclick" && event.button !== MIDDLE_BUTTON) return;
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    if (link.hasAttribute("data-contact")) reportContact(link);
+    else reportExit(link);
+  }
+  d.addEventListener("click", reportLinkClick);
+  d.addEventListener("auxclick", reportLinkClick);
+
+  var SRC = "https://mc.yandex.ru/metrika/tag.js";
+  var started = false;
+
+  function start() {
+    if (started) return;
+    started = true;
+    for (var i = 0; i < d.scripts.length; i++) if (d.scripts[i].src === SRC) return;
+    var s = d.createElement("script");
+    s.async = 1;
+    s.src = SRC;
+    d.head.appendChild(s);
+  }
+
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (name) {
+    addEventListener(name, start, { once: true, passive: true });
+  });
+
+  function afterLoad() { setTimeout(start, 1200); }
+  if (d.readyState === "complete") afterLoad();
+  else addEventListener("load", afterLoad, { once: true });
+})(window, document);
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/99850063" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+</body>
+</html>
