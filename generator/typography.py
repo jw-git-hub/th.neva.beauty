@@ -5,7 +5,12 @@
 мест сотни — 621 перенос после короткого слова на ширине 390 px (замер задачи
 141). Шаг работает по готовой разметке страницы и трогает только текст между
 тегами: атрибуты, <head>, скрипты и JSON-LD остаются как есть, поэтому поиск,
-превью ссылок и разметка читают прежние строки.
+превью ссылок и разметка читают прежние строки. llms.txt типограф не проходит.
+
+Диапазон «3–5» держится вместе не символом, а разметкой: обёртка
+<span class="nw"> с white-space:nowrap (base.css). Невидимый символ после тире
+попал бы в скопированный текст, поиск по странице и озвучку; обёртка текста не
+меняет. Работает она только там, где типограф видит текст между тегами.
 """
 import re
 from dataclasses import dataclass
@@ -34,6 +39,15 @@ _STANDALONE_NUMBER_WORD = r"\b(\d+(?:[.,]\d+)*) (?=(?!(?:{short})(?![\w-]))[^\W\
 # Слово после него к этому моменту уже склеено с числом (пробел или NBSP).
 _RANGE_NUMBER_WORD = r"\b(\d+(?:[.,]\d+)*) (?=(?:{words})[ \u00a0]\d)"
 
+# Диапазон чисел через короткое тире без пробелов: «3–5», «1,5–2», «10:00–18:00»,
+# «฿400–฿2,100». Слева и справа число, у каждого может стоять знак валюты. Длинное
+# тире и тире с пробелами — другие знаки, их перенос допустим.
+NO_BREAK_CLASS = "nw"
+_NO_BREAK_OPEN = f'<span class="{NO_BREAK_CLASS}">'
+_CURRENCY = "฿$€£₽¥"
+_RANGE_NUMBER = rf"[{_CURRENCY}]?\d+(?:[.,:]\d+)*"
+_RANGE_RE = re.compile(rf"(?<![\w.,:]){_RANGE_NUMBER}–{_RANGE_NUMBER}(?!\w)")
+
 _PROTECTED_RE = re.compile(
     rf"<!--.*?-->|<({'|'.join(PROTECTED_TAGS)})\b[^>]*>.*?</\1\s*>",
     re.DOTALL | re.IGNORECASE)
@@ -49,6 +63,7 @@ class _LanguagePatterns:
     before_particle: Optional[re.Pattern]
     number_word: tuple  # (выражение, замена) склейки числа со словом
     number_range: Optional[re.Pattern]
+    after_abbreviation: Optional[re.Pattern]
 
 
 def _alternation(words):
@@ -72,6 +87,14 @@ def _number_range_rule(rules):
     return re.compile(_RANGE_NUMBER_WORD.format(words=_alternation(rules.range_words)), re.IGNORECASE)
 
 
+def _abbreviation_rule(rules):
+    """Сокращение и слово с заглавной буквы после него; без IGNORECASE — заглавная
+    буква здесь и есть признак, что предложение продолжается."""
+    if not rules.abbreviations:
+        return None
+    return re.compile(rf"(?<![\w-])({_alternation(rules.abbreviations)}) (?=[A-ZА-ЯЁ])")
+
+
 def _build_patterns(rules):
     """Пустой список слов не строит правило: пустая альтернатива «(?:)»
     склеила бы пробелы перед знаками препинания, сущностями и любым тегом."""
@@ -86,7 +109,9 @@ def _build_patterns(rules):
         before_particle = re.compile(rf" (?=(?:{particles})(?![\w-]))", re.IGNORECASE)
     number_word = _number_word_rule(rules)
     number_range = _number_range_rule(rules)
-    return _LanguagePatterns(after_short, short_at_end, before_particle, number_word, number_range)
+    return _LanguagePatterns(
+        after_short, short_at_end, before_particle, number_word, number_range,
+        _abbreviation_rule(rules))
 
 
 @lru_cache(maxsize=None)
@@ -108,7 +133,11 @@ def _glue_with(patterns, text):
     text = _glue_rule(patterns.number_range, text)
     if patterns.before_particle:
         text = patterns.before_particle.sub(NBSP, text)
-    return text
+    return _glue_rule(patterns.after_abbreviation, text)
+
+
+def _wrap_ranges(text):
+    return _RANGE_RE.sub(lambda match: f"{_NO_BREAK_OPEN}{match.group(0)}</span>", text)
 
 
 def _opens_inline(tag):
@@ -121,6 +150,9 @@ def _glue_markup(markup, patterns):
     tokens = _TAG_RE.split(markup)  # чётные — текст, нечётные — теги
     for index in range(0, len(tokens), 2):
         text = _glue_with(patterns, tokens[index])
+        previous_tag = tokens[index - 1] if index else ""
+        if previous_tag != _NO_BREAK_OPEN:  # диапазон в обёртке уже обёрнут
+            text = _wrap_ranges(text)
         next_tag = tokens[index + 1] if index + 1 < len(tokens) else ""
         if _opens_inline(next_tag):
             # «или <a>Instagram</a>»: слово после предлога уже внутри тега.

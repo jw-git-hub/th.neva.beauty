@@ -201,3 +201,91 @@ def test_english_range_result_is_stable_on_second_pass():
 def test_russian_range_is_unchanged_by_the_english_rule():
     assert glued("от 3 до 6 месяцев", RUSSIAN) == f"от{NBSP}3{NBSP}до{NBSP}6{NBSP}месяцев"
     assert glued("lasts 3 to 6 months", RUSSIAN) == f"lasts 3{NBSP}to 6{NBSP}months"
+
+
+def nowrap(text):
+    return f'<span class="nw">{text}</span>'
+
+
+def test_range_with_short_dash_is_wrapped_so_it_cannot_break():
+    """«3–5» не рвётся после тире: диапазон в обёртке с white-space:nowrap (base.css)."""
+    assert glued("через 3–5 дней", RUSSIAN) == f"через {nowrap('3–5')}{NBSP}дней"
+    assert glued("раз в 1,5–2 месяца", RUSSIAN) == f"раз в{NBSP}{nowrap('1,5–2')}{NBSP}месяца"
+    assert glued("крупная — 60–90 минут", RUSSIAN) == f"крупная{NBSP}— {nowrap('60–90')}{NBSP}минут"
+    assert glued("takes 60–90 minutes", ENGLISH) == f"takes {nowrap('60–90')}{NBSP}minutes"
+    assert glued("every 1.5–2 hours", ENGLISH) == f"every {nowrap('1.5–2')}{NBSP}hours"
+
+
+def test_range_with_currency_sign_is_wrapped_whole():
+    assert glued("Prices ฿400–฿2,100, delivery", ENGLISH) == (
+        f"Prices {nowrap('฿400–฿2,100')}, delivery")
+    assert glued("Цены 400–2100 ฿", RUSSIAN) == f"Цены {nowrap('400–2100')} ฿"
+
+
+def test_range_of_clock_times_is_wrapped_whole():
+    assert glued("open 10:00–18:00 daily", ENGLISH) == f"open {nowrap('10:00–18:00')}{NBSP}daily"
+
+
+@pytest.mark.parametrize("text", [
+    "3 – 5 дней",         # тире с пробелами — другой знак, перенос допустим
+    "в 2020—2021 годах",  # длинное тире
+    "SMAS-лифтинг 3-5",   # дефис
+    "Morpheus8–10",       # число на конце слова — не диапазон
+    "тире–слово",
+])
+def test_non_ranges_are_not_wrapped(text):
+    assert "<span" not in glued(text, RUSSIAN)
+    assert "<span" not in glued(text, ENGLISH)
+
+
+def test_range_wrap_is_stable_on_second_pass_in_both_languages():
+    for text, language in (("через 3–5 дней", RUSSIAN), ("по 30–60 минут", RUSSIAN),
+                           ("takes 1.5–2 hours", ENGLISH), ("฿400–฿2,100 for 3 to 6 months", ENGLISH)):
+        once = glued(text, language)
+        assert glued(once, language) == once
+
+
+def test_range_wrap_adds_no_invisible_character():
+    for language in (RUSSIAN, ENGLISH):
+        text = glued("через 3–5 дней и ฿400–฿2,100", language)
+        assert "\u2060" not in text and "\u200b" not in text
+
+
+def test_range_wrap_is_only_in_text_not_in_attributes_head_or_json_ld():
+    page = ('<html lang="en"><head><title>3–5 days</title><meta name="description" content="3–5 days">'
+            '<script type="application/ld+json">{"text": "3–5 days"}</script></head>'
+            '<body><p title="3–5 days" data-x="฿400–฿2,100">3–5 days</p></body></html>')
+    result = typograph_html(page, ENGLISH)
+    assert result.count("<span") == 1
+    assert 'title="3–5 days" data-x="฿400–฿2,100">' in result
+    assert result.split("</head>")[0] == page.split("</head>")[0]
+
+
+def test_range_wrap_leaves_the_range_in_an_existing_wrapper_alone():
+    page = f"<p>about {nowrap('3–5')} days</p>"
+    assert typograph_html(page, ENGLISH) == page
+
+
+def test_language_without_rules_gets_no_range_wrap():
+    assert glued("через 3–5 дней", "xx") == "через 3–5 дней"
+
+
+def test_abbreviation_island_holds_the_island_name():
+    assert glued("Koh Samui (о. Самуи, Таиланд)", RUSSIAN) == f"Koh Samui ({'о.'}{NBSP}Самуи, Таиланд)"
+    assert glued("О. Самуи", RUSSIAN) == f"О.{NBSP}Самуи"
+    assert glued("на о. Самуи", RUSSIAN) == f"на{NBSP}о.{NBSP}Самуи"
+
+
+def test_abbreviation_before_a_lowercase_word_is_left_alone():
+    assert glued("рассказали о. затем", RUSSIAN) == "рассказали о. затем"
+    assert glued("Это про фото. Объём", RUSSIAN) == f"Это про{NBSP}фото. Объём"
+
+
+def test_abbreviation_rule_is_russian_only():
+    assert glued("island (о. Самуи)", ENGLISH) == "island (о. Самуи)"
+    assert glued("Koh Samui, Thailand", ENGLISH) == "Koh Samui, Thailand"
+
+
+def test_abbreviation_glue_is_stable_on_second_pass():
+    once = glued("Koh Samui (о. Самуи, Таиланд)", RUSSIAN)
+    assert glued(once, RUSSIAN) == once

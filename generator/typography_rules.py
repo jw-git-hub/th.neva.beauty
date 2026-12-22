@@ -17,6 +17,10 @@ class LanguageRules:
     # Слова диапазона между числами («3 to 6»): число перед ними держится за слово.
     # Русскому не нужны: «от 3 до 6» склеено правилом числа со словом.
     range_words: tuple = ()
+    # Сокращения, за которыми строка не заканчивается, если дальше слово с заглавной
+    # буквы: «о. Самуи» не рвётся после «о.». Перед строчной буквой «о.» — конец
+    # предложения, склейки нет.
+    abbreviations: tuple = ()
 
 
 # Короткие предлоги, союзы и частицы: строка не должна на них заканчиваться.
@@ -34,10 +38,14 @@ ENGLISH_SHORT_WORDS = (
     "but", "as", "if", "so", "up", "is", "i", "with", "from", "&amp;",
 )
 
+# Сокращение «остров» в «(о. Самуи, Таиланд)»; «О.» — то же в начале предложения.
+RUSSIAN_ABBREVIATIONS = ("о.", "О.")
+
 ENGLISH_RANGE_WORDS = ("to",)
 
 RULES_BY_LANGUAGE = {
-    "ru": LanguageRules(RUSSIAN_SHORT_WORDS, RUSSIAN_TRAILING_PARTICLES),
+    "ru": LanguageRules(
+        RUSSIAN_SHORT_WORDS, RUSSIAN_TRAILING_PARTICLES, abbreviations=RUSSIAN_ABBREVIATIONS),
     "en": LanguageRules(
         ENGLISH_SHORT_WORDS, (), word_number_glue=False, range_words=ENGLISH_RANGE_WORDS),
 }

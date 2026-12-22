@@ -25,6 +25,8 @@ body{font-family:var(--font-body);font-size:var(--fs-400);line-height:var(--lh-b
    не влезет, — overflow-wrap: он переносит без дефиса, но и не ломает вёрстку. */
 h1,h2,h3,h4{font-family:var(--font-head);line-height:var(--lh-tight);font-weight:600;
   overflow-wrap:break-word}
+/* Диапазон «3–5» (типограф): без обёртки строка могла оборваться сразу после тире. */
+.nw{white-space:nowrap}
 img,svg{display:block;max-width:100%}
 /* Картинка, чей запрос сорвался: до успешного повтора (retry-скрипт в <head>)
    на её месте ровная плашка в тоне бренда. Иначе Chromium рисует текст alt —
