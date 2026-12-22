@@ -66,6 +66,11 @@ jobs:
           python generator/check_content.py --preview
           python generator/check_i18n.py --preview
 
+      # Вёрстка в Chrome: страницы обоих языков не шире узкого экрана (от 250 px, и с открытым меню),
+      # текст «Популярного» не на цене, шапка помещается на границе 1200 px.
+      - name: Check layout
+        run: python generator/check_layout.py
+
       # Какие страницы изменились, видно только сейчас: после выкладки на сайте уже
       # новые. Сбой здесь не должен остановить деплой — отправка лишь ускоряет обход.
       - name: Changed pages for IndexNow

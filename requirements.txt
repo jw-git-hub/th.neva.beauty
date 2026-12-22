@@ -6,3 +6,7 @@ Pillow==11.0.0
 pytest==8.3.3
 fonttools==4.63.0
 brotli==1.2.0
+# Проверка вёрстки в настоящем браузере (check_layout.py): наезд текста на цену в «Популярном»,
+# огрехи узких экранов и шапка на границе меню. Браузер — установленный Chrome (channel="chrome"),
+# playwright install не нужен.
+playwright==1.60.0
