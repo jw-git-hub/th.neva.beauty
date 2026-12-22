@@ -63,6 +63,17 @@ def test_card_of_the_main_language_stays_russian_by_default(russian_data):
     assert BeautifulSoup(html, "html.parser").html["lang"] == "ru"
 
 
+def test_card_of_the_main_language_keeps_each_direction_unbreakable_too(russian_data):
+    html = make_brand_assets.card_html(russian_data.site, russian_data.content["categories"])
+    soup = BeautifulSoup(html, "html.parser")
+    titles = [category["title"] for category in russian_data.content["categories"]]
+    services = [span.get_text() for span in soup.select(".card__services > .card__service")]
+    style = soup.style.get_text()
+    assert services == titles
+    assert ".card__service{white-space:nowrap}" in style
+    assert ":lang(" not in style
+
+
 def test_card_of_the_main_language_is_refused_before_any_rendering(monkeypatch):
     rendered = []
     monkeypatch.setattr(make_brand_assets, "render_page", lambda *args: rendered.append(args))
