@@ -46,8 +46,10 @@ OG_BOTTLE_HEIGHT = 470   # рост самого высокого флакона
 OG_GAP = 38              # промежуток между флаконами
 OG_FLOOR = 0.90          # линия пола в долях высоты карточки
 OG_SIDE_MARGIN = 0.05    # поля по краям карточки в долях ширины
-OG_LINEUP = ["davines-love-curl-shampoo", "davines-minu-mask", "davines-oi-oil-135",
-             "davines-oi-liquid-luster", "lebel-viege-shampoo"]
+# На карточке все четыре марки витрины
+OG_LINEUP = ["davines-love-curl-shampoo", "ph-hubby-intensive-protection-tube",
+             "davines-oi-oil-135", "from-the-factory-dt-cream",
+             "lebel-viege-shampoo", "ph-hubby-uv-essential-shield"]
 
 # Кадр витрины: 4:5 с запасом по ширине — мастер режется make_images.py,
 # самая большая производная слота `product_card` вдвое меньше.
